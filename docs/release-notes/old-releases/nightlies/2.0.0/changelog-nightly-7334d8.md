@@ -15,4 +15,4 @@ Fix: Corrects scene for Lulu pictures checks
 Fix: Milk and Chateau refills are now small chests instead of decorated
 
 [Previous Nightly](./changelog-nightly-9ecdca.md)  
-[Next Nightly](../../../changelog-latest-nightly.md)  
+[Next Nightly](./changelog-nightly-4460b5c.md)  
