@@ -733,7 +733,7 @@ int VanillaFill() {
     CalculateWotH();
     printf("Done");
     CreateItemOverrides();
-    // CreateEntranceOverrides();
+    CreateEntranceOverrides();
     // CreateAlwaysIncludedMessages();
     if (GossipStoneHints.IsNot(rnd::GossipStoneHintsSetting::HINTS_NO_HINTS)) {
         printf("\x1b[11;10HCreating Hints...");
@@ -1097,7 +1097,7 @@ int Fill() {
             CalculateWotH();
             printf("Done");
             CreateItemOverrides();
-           // CreateEntranceOverrides();
+           CreateEntranceOverrides();
            // CreateAlwaysIncludedMessages();
             if (GossipStoneHints.IsNot(rnd::GossipStoneHintsSetting::HINTS_NO_HINTS)) {
                 printf("\x1b[11;10HCreating Hints...");

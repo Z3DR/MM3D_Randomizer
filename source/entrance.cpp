@@ -14,9 +14,7 @@
 #include <set>
 #include <map>
 
-//#include "../code/src/entrance.h" //defines entrance index values for overrides
-
-//extern std::list<EntranceOverride> entranceOverrides = {}; //entrance overrides list
+std::vector<rnd::EntranceOverride> entranceOverrides = {}; //entrance overrides list
 bool noRandomEntrances = true;
 
 typedef struct {
@@ -499,7 +497,19 @@ void ShuffleAllEntrances() {
 
 //Create the set of entrances that will be overridden
 void CreateEntranceOverrides() {
-  //entranceOverrides.clear();
+  entranceOverrides.clear();
+#if ENTRANCE_TEST == 1
+  //Hard-coded test of the generator -> patch path (make entrance_test=1), same pairs as the patch's test:
+  //Woodfall -> Woodfall Temple door leads to Snowhead Temple, Snowhead Temple's exit leads out to Woodfall.
+  entranceOverrides.push_back({0x3000, 0x3C00, 0, 0});
+  entranceOverrides.push_back({0xB210, 0x8610, 0, 0});
+  return;
+#elif ENTRANCE_TEST == 2
+  //South Clock Town -> North Clock Town leads to Laundry Pool, Laundry Pool's exit leads to North Clock Town.
+  entranceOverrides.push_back({0xD620, 0xDA00, 0, 0});
+  entranceOverrides.push_back({0xD860, 0xD840, 0, 0});
+  return;
+#endif
   if (noRandomEntrances) {
     return;
   }
@@ -520,31 +530,17 @@ void CreateEntranceOverrides() {
     //s16 originalBlueWarp = entrance->GetBlueWarp();
     s16 replacementIndex = entrance->GetReplacement()->GetIndex();
 
-    /*entranceOverrides.push_back({
-      .index = originalIndex,
-      .blueWarp = originalBlueWarp,
-      .override = replacementIndex,
-    });*/
+    entranceOverrides.push_back({
+      .index = static_cast<u16>(originalIndex),
+      .override = static_cast<u16>(replacementIndex),
+      .flags = 0,
+      .reserved = 0,
+    });
 
     message = "\tOriginal: " + std::to_string(originalIndex) + "\n";
     PlacementLog_Msg(message);
     message = "\tReplacement " + std::to_string(replacementIndex) + "\n";
     PlacementLog_Msg(message);
-
-    //Override both land and water entrances for Hyrule Field -> ZR Front and vice versa
-    /*if (originalIndex == 0x00EA) { //Hyrule Field -> ZR Front land entrance
-      entranceOverrides.push_back({
-        .index = 0x01D9, //Hyrule Field -> ZR Front water entrance
-        .blueWarp = originalBlueWarp,
-        .override = replacementIndex,
-      });
-    } else if (originalIndex == 0x0181) { //ZR Front -> Hyrule Field land entrance
-      entranceOverrides.push_back({
-        .index = 0x0311, //ZR Front -> Hyrule Field water entrance
-        .blueWarp = originalBlueWarp,
-        .override = replacementIndex,
-      });
-    }*/
   }
 }
 

@@ -8,9 +8,11 @@
 #include <string>
 #include <list>
 
-//#include "../code/src/entrance.h" //defines entrance index values for overrides
+#include "rnd/entrance.h"
 
-//extern std::list<EntranceOverride> entranceOverrides; //entrance overrides list
+#include <vector>
+
+extern std::vector<rnd::EntranceOverride> entranceOverrides;
 
 enum class EntranceType {
     None,
