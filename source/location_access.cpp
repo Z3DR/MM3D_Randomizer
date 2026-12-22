@@ -1633,8 +1633,22 @@ void AreaTable_Init() {
 		Entrance(WATERFALL_RAPIDS, {[]{return Hookshot;}}),
 		Entrance(GREAT_BAY_FAIRY_FOUNTAIN, {[]{return Hookshot;}}),
 		Entrance(ZORA_CAPE_GROTTO, {[]{return CanBlastOrSmash;}}),
-		Entrance(GREAT_BAY_TEMPLE_ENTRANCE, {[]{return Hookshot && ZoraMask && MagicMeter && CanPlay(NewWaveBossaNova);}}),//Trick to avoid Skullfish without shield?
+		Entrance(ZORA_CAPE_TEMPLE_PLATFORM, {[]{return Hookshot;}}),
 		Entrance(ZORA_HALL_BACK_ENTRANCE, {[]{return (ZoraMask && MagicMeter) || Hookshot;}}),//Trick to avoid Skullfish without shield?
+	});
+
+	//Where Link lands when leaving Great Bay Temple. Kept apart from Zora Cape so the Hookshot needed to
+	//get off it stays here when the temple door is shuffled, instead of moving with the temple's exit.
+	areaTable[ZORA_CAPE_TEMPLE_PLATFORM] = Area("Zora Cape Temple Platform", "Zora Cape", ZORA_CAPE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(ZORA_CAPE, {[]{return Hookshot;}}),
+		Entrance(GREAT_BAY_TEMPLE_ENTRANCE, {[]{return ZoraMask && MagicMeter && CanPlay(NewWaveBossaNova);}}),//Trick to avoid Skullfish without shield?
 	});
 
 	areaTable[WATERFALL_RAPIDS] = Area("Waterfall Rapids", "Waterfall Rapids", NONE, {
@@ -2652,7 +2666,7 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(GREAT_BAY_TEMPLE_WATER_CONTROL_ROOM, {[]{return true;}}),
-		Entrance(ZORA_CAPE, {[]{return Hookshot;}}),
+		Entrance(ZORA_CAPE_TEMPLE_PLATFORM, {[]{return true;}}),
 	});
 
 	areaTable[GREAT_BAY_TEMPLE_WATER_CONTROL_ROOM] = Area("Great Bay Temple Water Control Room", "Great Bay Temple Water Control Room", GREAT_BAY_TEMPLE, {
@@ -4311,7 +4325,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 273> allAreas = {
+	static std::array < const AreaKey, 274> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4399,6 +4413,7 @@ namespace Areas {
 		FISHERMAN_HUT,
 		PINNACLE_ROCK,
 		ZORA_CAPE,
+		ZORA_CAPE_TEMPLE_PLATFORM,
 		WATERFALL_RAPIDS,
 		GREAT_BAY_FAIRY_FOUNTAIN,
 		ZORA_CAPE_GROTTO,

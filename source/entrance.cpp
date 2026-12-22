@@ -368,8 +368,8 @@ void ShuffleAllEntrances() {
      {EntranceType::Dungeon,   WOODFALL_TEMPLE_ENTRANCE,         WOODFALL,                         0x8610}},
     {{EntranceType::Dungeon,   SNOWHEAD,                         SNOWHEAD_TEMPLE_ENTRANCE,         0x3C00},
      {EntranceType::Dungeon,   SNOWHEAD_TEMPLE_ENTRANCE,         SNOWHEAD,                         0xB210}},
-    {{EntranceType::Dungeon,   ZORA_CAPE,                        GREAT_BAY_TEMPLE_ENTRANCE,        0x8C00},
-     {EntranceType::Dungeon,   GREAT_BAY_TEMPLE_ENTRANCE,        ZORA_CAPE,                        0x6A70}},
+    {{EntranceType::Dungeon,   ZORA_CAPE_TEMPLE_PLATFORM,        GREAT_BAY_TEMPLE_ENTRANCE,        0x8C00},
+     {EntranceType::Dungeon,   GREAT_BAY_TEMPLE_ENTRANCE,        ZORA_CAPE_TEMPLE_PLATFORM,        0x6A70}},
     {{EntranceType::Dungeon,   STONE_TOWER,                      STONE_TOWER_TEMPLE_ENTRANCE,      0x2600},
      {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_ENTRANCE,      STONE_TOWER,                      0xAA20}},
   };
