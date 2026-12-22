@@ -554,6 +554,7 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
     case 0x3C00: return {0x3C10};
     case 0x2600: return {0x2610};
     case 0x8C00: return {0x8C10};
+    case 0x8610: return {0x8630}; //Woodfall from the Deku Princess's room
     default:     return {};
   }
 }
