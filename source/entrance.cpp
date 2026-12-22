@@ -546,6 +546,18 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
   }
 }
 
+//Other entrance indexes for the same door as a table index:
+//Snowhead Temple and Stone Tower Temple without their intro, and Great Bay Temple from the
+//Pirates' cutscene (the turtle ride ends there, or there directly with the cutscene skip).
+static std::vector<u16> GetEntranceAliases(u16 index) {
+  switch (index) {
+    case 0x3C00: return {0x3C10};
+    case 0x2600: return {0x2610};
+    case 0x8C00: return {0x8C10};
+    default:     return {};
+  }
+}
+
 //Create the set of entrances that will be overridden
 void CreateEntranceOverrides() {
   entranceOverrides.clear();
