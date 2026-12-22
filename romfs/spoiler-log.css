@@ -60,6 +60,7 @@ starting-inventory,
 gold-skulltulas,
 playthrough,
 way-of-the-hero-locations,
+entrances,
 entrance-playthrough,
 all-locations,
 master-quest-dungeons {
@@ -71,6 +72,7 @@ master-quest-dungeons {
 gold-skulltulas,
 playthrough,
 way-of-the-hero-locations,
+entrances,
 entrance-playthrough,
 all-locations,
 master-quest-dungeons)::before {
@@ -82,6 +84,7 @@ starting-inventory::before { content: "Starting inventory:"; }
 gold-skulltulas::before { content: "Gold Skulltulas:"; }
 playthrough::before { content: "Playthrough:"; }
 way-of-the-hero-locations::before { content: "Way of the Hero locations:"; }
+entrances::before { content: "Entrances:"; }
 entrance-playthrough::before { content: "Entrance playthrough:"; }
 all-locations::before { content: "All locations:"; }
 master-quest-dungeons::before { content: "Master Quest dungeons:"; }

@@ -110,6 +110,10 @@ std::vector<LocationKey> GetAccessibleLocations(const std::vector<LocationKey>& 
             
             for (auto& exit : area->exits) {
 
+                //exits disconnected while entrances are being shuffled lead nowhere
+                if (exit.GetConnectedRegionKey() == NONE) {
+                    continue;
+                }
                 //if the exit is accessable and hasn't been added yet, add it to pool
                 Area* exitArea = exit.GetConnectedRegion();
                 if (!exitArea->addedToPool && exit.GetConditionsMet()) {
@@ -954,6 +958,15 @@ int Fill() {
         GenerateStartingInventory();
         RemoveStartingItemsFromPool();
         FillExcludedLocations();
+
+        //Entrances are shuffled before any item is placed; the validation assumes every
+        //advancement item still in the pool.
+        noRandomEntrances = true;
+        if (ShuffleDungeonEntrances) {
+            printf("\x1b[7;10HShuffling Entrances...");
+            ShuffleAllEntrances();
+            printf("\x1b[7;32H%s", noRandomEntrances ? "Failed" : "Done");
+        }
 
         //Shop prices have to exist before anything is placed: logic checks them (CanBuy) from the
         //first fill on, so an item placed in a shop early can't end up behind a price nobody can pay.

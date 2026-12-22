@@ -512,6 +512,7 @@ namespace Settings {
     &ShuffleHeartContainers,
     &MoonRemainsRequired,
     &MajoraRemainsRequired,
+    &ShuffleDungeonEntrances,
   };
 
   //Item Pool Settings 

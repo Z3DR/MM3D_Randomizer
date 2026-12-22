@@ -5,7 +5,7 @@
 #include "item_list.hpp"
 #include "item_location.hpp"
 #include "music_streams.hpp"
-//#include "entrance.hpp"
+#include "entrance.hpp"
 #include "random.hpp"
 #include "settings.hpp"
 //#include "trial.hpp"
@@ -446,7 +446,6 @@ void SpoilerLog_WriteIngameData() {
     }
 
 
-/*
 //Writes a shuffled entrance to the specified node
 static void WriteShuffledEntrance(
   tinyxml2::XMLElement* parentNode,
@@ -468,7 +467,7 @@ static void WriteShuffledEntrance(
       node->SetAttribute("_", padding.c_str());
     }
   }
-}*/
+}
 
 // Create a checkbox that collapses the next section when checked
 static tinyxml2::XMLElement* CreateCollapseCheckbox(tinyxml2::XMLDocument& spoilerLog,
@@ -662,9 +661,29 @@ static void WritePlaythrough(tinyxml2::XMLDocument& spoilerLog, const bool colla
   }
   spoilerLog.RootElement()->InsertEndChild(playthroughNode);
 }
+static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool collapsible = false) {
+  if (noRandomEntrances) {
+    return;
+  }
+
+  auto parentNode = spoilerLog.NewElement("entrances");
+
+  for (Entrance* entrance : GetShuffleableEntrances(EntranceType::All, false)) {
+    if (!entrance->IsShuffled() || entrance->GetReplacement() == nullptr) {
+      continue;
+    }
+    WriteShuffledEntrance(parentNode, entrance, true);
+  }
+
+  if (collapsible) {
+    spoilerLog.RootElement()->InsertEndChild(CreateCollapseCheckbox(spoilerLog));
+  }
+  spoilerLog.RootElement()->InsertEndChild(parentNode);
+}
+
 /*
 //Write the randomized entrance playthrough to the spoiler log, if applicable
-static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool collapsible = false) {
+static void WriteEntrancePlaythrough(tinyxml2::XMLDocument& spoilerLog, const bool collapsible = false) {
   if (!Settings::ShuffleEntrances || noRandomEntrances) {
     return;
   }
@@ -773,7 +792,7 @@ bool SpoilerLog_Write() {
   wothLocations.clear();
 
   WriteHints(spoilerLog);
-  // WriteShuffledEntrances(spoilerLog, true);
+  WriteShuffledEntrances(spoilerLog, true);
   WriteAllLocations(spoilerLog, true);
 
   auto e = spoilerLog.SaveFile(GetSpoilerLogPath().c_str());

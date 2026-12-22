@@ -2897,6 +2897,7 @@ void AreaTable_Init() {
 		Entrance(STONE_TOWER_TEMPLE_UPRIGHT_DEATH_ARMOS_ROOM, {[]{return true;}}),
 		Entrance(STONE_TOWER_TEMPLE_UPRIGHT_UPDRAFT_ROOM, {[]{return CanUse(LIGHT_ARROWS);}}),
 		Entrance(STONE_TOWER_TEMPLE_EYEGORE_ROOM, {[]{return false;}}),//OneWay
+		Entrance(STONE_TOWER, {[]{return true;}}),
 	});
 
 	areaTable[STONE_TOWER_TEMPLE_UPRIGHT_DEATH_ARMOS_ROOM] = Area("Stone Tower Temple Upright Death Armos Room", "Stone Tower Temple Upright Death Armos Room", STONE_TOWER_TEMPLE, {
@@ -4603,6 +4604,21 @@ namespace Areas {
 		}
 	}
 }//namespace Areas
+
+	std::vector<Entrance*> GetShuffleableEntrances(EntranceType type, bool onlyPrimary) {
+		std::vector<Entrance*> entrancesToShuffle = {};
+		for (AreaKey area = ROOT; area <= THE_MOON; area++) {
+			for (Entrance& exit : areaTable[area].exits) {
+				if (exit.GetType() == EntranceType::None) {
+					continue;
+				}
+				if ((exit.GetType() == type || type == EntranceType::All) && (exit.IsPrimary() || !onlyPrimary)) {
+					entrancesToShuffle.push_back(&exit);
+				}
+			}
+		}
+		return entrancesToShuffle;
+	}
 
 	Area* AreaTable(const AreaKey areaKey) {
 		if (areaKey > KEY_ENUM_MAX) {
