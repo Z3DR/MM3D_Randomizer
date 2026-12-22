@@ -1988,19 +1988,6 @@ namespace Settings {
       ShufflePiecesOfHeart.SetSelectedIndex(0);
       RemoveDoubleDefense.SetSelectedIndex(0);
       ShuffleHeartContainers.SetSelectedIndex(0);
-      GossipStoneHints.SetSelectedIndex(0);
-      ChestAnimations.SetSelectedIndex(1);
-      ColoredKeys.SetSelectedIndex(0);
-      ShowPostmanItem.SetSelectedIndex(0);
-      FastMasks.SetSelectedIndex(0);
-      NotebookAnimations.SetSelectedIndex(0);
-      FastZoraSwim.SetSelectedIndex(0);
-      TwinmoldRestoration.SetSelectedIndex(0);
-      SkipHMSCutscenes.SetSelectedIndex(0);
-      SkipDarmaniCutscenes.SetSelectedIndex(0);
-      SkipMikauCutscenes.SetSelectedIndex(0);
-      SkipGiantCutscenes.SetSelectedIndex(0);
-      SkipPirateCutscenes.SetSelectedIndex(0);
     }
     Music::ShuffleSequences();
     SFX::ShuffleSoundEffects();
