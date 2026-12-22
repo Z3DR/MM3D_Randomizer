@@ -75,7 +75,7 @@ function EnterSnowheadTemple() {
 }
 
 function EnterGreatBayTemple() {
-    return (canPlay(quests.EponasSong) && items.Hookshot && masks.ZoraMask && dungeons.ZoraEgg >= 7 && items.Magic >= 1);
+    return (canPlay(quests.EponasSong) && items.Hookshot && masks.ZoraMask && quests.NewWaveBossaNova && items.Magic >= 1);
 }
 
 function EnterIkana() {
@@ -226,7 +226,7 @@ var areas = [
                 isAvailable: function() {return items.Bomb >=1;},
                 isLogic: function() {return logic.extraminigameslogic;},
             },
-            'Honey and Darling Day 3)': {
+            'Honey and Darling Day 3': {
                 isAvailable: function() {return ((items.Bow >= 1) && (items.Bomb >= 1));},
                 isLogic: function() {return logic.piecelogic;},
             },

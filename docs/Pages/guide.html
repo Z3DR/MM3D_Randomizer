@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Check Logic Guide - MM3D Randomizer</title>
+  <link rel="stylesheet" href="../Scripts/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="../index.html" class="brand">
+        <span class="logo-icon"><img src="../Images/icon.png" alt="Logo" style="width: 24px; height: 24px; object-fit: contain; vertical-align: middle;"></span>
+        <span class="brand-title">MM3D <span class="highlight">Randomizer</span></span>
+      </a>
+      
+      <nav class="nav-links">
+        <a href="guide.html" class="nav-item active"><i class="fa-solid fa-map"></i> Guide</a>
+        <a href="spoilers.html" class="nav-item"><i class="fa-solid fa-magnifying-glass"></i> Spoiler Reader</a>
+        <a href="resources.html" class="nav-item"><i class="fa-solid fa-book"></i> Resources</a>
+        <a href="faq.html" class="nav-item"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+        <a href="features.html" class="nav-item"><i class="fa-solid fa-star"></i> Features</a>
+        <a href="release-notes.html" class="nav-item"><i class="fa-solid fa-bullhorn"></i> Release Notes</a>
+        <div class="nav-dropdown">
+          <button class="nav-link dropdown-btn">
+            <i class="fa-solid fa-book-open"></i> Setup Guides <i class="fa-solid fa-chevron-down" style="font-size: 0.75em; margin-left: 0.2rem;"></i>
+          </button>
+          <div class="dropdown-menu">
+            <a href="emulator.html" class="nav-item"><i class="fa-solid fa-desktop"></i> Emulator</a>
+            <a href="console.html" class="nav-item"><i class="fa-solid fa-gamepad"></i> Console</a>
+          </div>
+        </div>
+        <a href="../Tracker/tracker.html" class="nav-item"><i class="fa-solid fa-compass-drafting"></i> Tracker</a>
+        <a href="https://discord.gg/75sr3xz6He" class="nav-item"><i class="fa-brands fa-discord"></i> Discord</a>
+      </nav>
+
+      <div class="nav-right-group">
+        <button class="nav-menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('show-mobile-menu')">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="version-badge">v1.0.0</div>
+      </div>
+    </div> 
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Check & Logic Guide</h1>
+      <p class="hero-description">
+        Browse every randomized location by region, view location details, and inspect the exact item requirements pulled directly from tracker logic.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Guide Content -->
+  <main class="guide-container">
+    
+    <!-- Search & Region Jump Controls -->
+    <div class="guide-controls">
+      <div class="guide-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="guideSearchInput" placeholder="Search by check name, region, or required item (e.g., Hookshot, Zora Mask)...">
+      </div>
+      <select id="areaJumpSelect" class="area-jump-select">
+        <option value="all">All Regions</option>
+      </select>
+    </div>
+
+    <!-- Dynamically Populated Areas Container -->
+    <div id="guideAreasContainer"></div>
+
+  </main>
+
+  <!-- Full-Size Image Lightbox -->
+  <div id="imageLightbox" class="image-lightbox" role="dialog" aria-modal="true" aria-label="Full-size check image viewer">
+    <button type="button" id="imageLightboxClose" class="image-lightbox-close" aria-label="Close full-size image">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="image-lightbox-content">
+      <img id="imageLightboxImg" src="" alt="">
+      <div id="imageLightboxCaption" class="image-lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>Majora's Mask 3D Randomizer</p>
+    <p class="copyright">Made with Love from the Z3DR Team.</p>
+  </footer>
+
+  <!-- Load checks.js (Adjust path to match where checks.js lives in your repo) -->
+  <script>
+    /**
+     * Complete custom descriptions & image paths map for every check across all 25 areas.
+     * Key format: "Area Name::Check Name"
+     */
+    const checkMetadata = {
+      // North Clock Town
+      "North Clock Town::Keaton Quiz": {
+        image1: "../Images/checks/north-clock-town/keaton-quiz-1.png",
+        image2: "../Images/checks/north-clock-town/keaton-quiz-2.png",
+        description: "Cut the moving grass patch in North Clock Town while wearing the Keaton Mask and answer Keaton's trivia questions correctly.",
+        requirements: "Keaton Mask + Sword/Combat (to cut grass)"
+      },
+      "North Clock Town::Tree HP": {
+        image1: "../Images/checks/north-clock-town/tree-hp-1.png",
+        image2: "../Images/checks/north-clock-town/tree-hp-2.png",
+        description: "Climb the playground structure and jump across to the Piece of Heart resting in the tree.",
+        requirements: "Check description / Standard area access"
+      },
+      "North Clock Town::Old Lady": {
+        image1: "../Images/checks/north-clock-town/old-lady-1.png",
+        image2: "../Images/checks/north-clock-town/old-lady-2.png",
+        description: "Defeat the mugger attacking the old lady in North Clock Town at night.",
+        requirements: "Check description / Standard area access"
+      },
+      "North Clock Town::Tingle Clock Town Map": {
+        image1: "../Images/checks/north-clock-town/tingle-clock-town-map-1.png",
+        image2: "../Images/checks/north-clock-town/tingle-clock-town-map-2.png",
+        description: "Buy the Clock Town map from Tingle while he is floating in North Clock Town.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "North Clock Town::Tingle Woodfall Map": {
+        image1: "../Images/checks/north-clock-town/tingle-woodfall-map-1.png",
+        image2: "../Images/checks/north-clock-town/tingle-clock-town-map-2.png",
+        description: "Buy the Woodfall map from Tingle while he is floating in North Clock Town.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "North Clock Town::Clock Town Fairy (Deku)": {
+        image1: "../Images/checks/north-clock-town/great-fairy-deku-1.png",
+        image2: "../Images/checks/north-clock-town/great-fairy-2.png",
+        description: "Collect the Clock Town Stray Fairy inside North Clock Town as Deku Link and return it to the Clock Town Great Fairy.",
+        requirements: "Deku Mask + Clock Town Stray Fairy"
+      },
+      "North Clock Town::Clock Town Fairy (Human)": {
+        image1: "../Images/checks/north-clock-town/great-fairy-human-1.png",
+        image2: "../Images/checks/north-clock-town/great-fairy-2.png",
+        description: "Collect the Clock Town Stray Fairy inside North Clock Town as human Link and return it to the Clock Town Great Fairy.",
+        requirements: "Clock Town Stray Fairy"
+      },
+      "North Clock Town::Deku Playground Day 1, 2, 3": {
+        image1: "../Images/checks/north-clock-town/deku-playground-1.png",
+        image2: "../Images/checks/north-clock-town/deku-playground-2.png",
+        description: "Complete the Deku Playground minigame on Day 1, 2, and 3 as Deku Link. <br>Note: All 3 challenges must be completed in the same cycle to obtain the reward on Day 3.",
+        requirements: "Deku Mask"
+      },
+      // East Clock Town
+      "East Clock Town::Chest": {
+        image1: "../Images/checks/east-clock-town/chest-1.png",
+        image2: "../Images/checks/east-clock-town/chest-2.png",
+        description: "Open the chest located in East Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "East Clock Town::Postman Freedom": {
+        image1: "../Images/checks/east-clock-town/postman-freedom-1.png",
+        image2: "../Images/checks/east-clock-town/postman-freedom-2.png",
+        description: "Deliver the Letter to Mama and complete the Postman's sidequest in East Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "East Clock Town::Gorman at Bar": {
+        image1: "../Images/checks/east-clock-town/gorman-at-bar-1.png",
+        image2: "../Images/checks/east-clock-town/gorman-at-bar-2.png",
+        description: "Perform for Gorman and the patrons at the Milk Bar while wearing the Romano/Romani Mask.",
+        requirements: "Circus Leader's Mask (Romani/Gorman) + Milk Bar Access"
+      },
+      "East Clock Town::Aroma at Bar": {
+        image1: "../Images/checks/east-clock-town/aroma-at-bar-1.png",
+        image2: "../Images/checks/east-clock-town/aroma-at-bar-2.png",
+        description: "Speak with Madame Aroma at the Milk Bar after delivering the Letter to Mama.",
+        requirements: "Letter to Mama delivered + Milk Bar Access"
+      },
+      "East Clock Town::Milk Bar Milk Purchase": {
+        image1: "../Images/checks/east-clock-town/milk-bar-milk-purchase-1.png",
+        image2: "../Images/checks/east-clock-town/milk-bar-milk-purchase-2.png",
+        description: "Purchase Milk from the Milk Bar counter in East Clock Town.",
+        requirements: "Rupees + Milk Bar Access (or Adult Wallet / Mask as required)"
+      },
+      "East Clock Town::Milk Bar Chateau Purchase": {
+        image1: "../Images/checks/east-clock-town/milk-bar-chateau-purchase-1.png",
+        image2: "../Images/checks/east-clock-town/milk-bar-chateau-purchase-2.png",
+        description: "Purchase Chateau Romani from the Milk Bar counter in East Clock Town.",
+        requirements: "Rupees + Milk Bar Access (or Adult Wallet / Mask as required)"
+      },
+      "East Clock Town::Honey and Darling Day 1, 2, and 3": {
+        image1: "../Images/checks/east-clock-town/honey-and-darling-1.png",
+        image2: "../Images/checks/east-clock-town/honey-and-darling-2.png",
+        description: "Win the Honey and Darling minigame on Day 1, 2, and 3.",
+        requirements: "Day 1: Bow<br>Days 2 + 3: Bomb Bag<br>Note: All 3 challenges must be completed in the same cycle to obtain the reward on Day 3."
+      },
+      "East Clock Town::Treasure Chest Game (Goron, Zora, Deku, Human)": {
+        image1: "../Images/checks/east-clock-town/treasure-chest-game.png",
+        image2: "../Images/checks/east-clock-town/treasure-chest-game-2.png",
+        description: "Complete the East Clock Town Treasure Chest Game as Goron, Zora, Deku, or Human Link.<br>Note: Each form must complete the game separately to obtain all rewards.",
+        requirements: "Goron Mask, Zora Mask, or Deku Mask"
+      },
+      "East Clock Town::Archery 1 + 2": {
+        image1: "../Images/checks/east-clock-town/archery-1.png",
+        image2: "../Images/checks/east-clock-town/archery-2.png",
+        description: "Earn between 40-49 points to receive the first reward.<br>Earn a perfect score of 50 points to receive the second reward.",
+        requirements: "Hero's Bow"
+      },
+      "East Clock Town::Mayor Reward": {
+        image1: "../Images/checks/east-clock-town/mayor-reward-1.png",
+        image2: "../Images/checks/east-clock-town/mayor-reward-2.png",
+        description: "Speak to Mayor Dotour in the Mayor's Residence while wearing the Couple's Mask.",
+        requirements: "Couple's Mask"
+      },
+      "East Clock Town::Aroma in Office": {
+        image1: "../Images/checks/east-clock-town/aroma-in-office-1.png",
+        image2: "../Images/checks/east-clock-town/aroma-in-office-2.png",
+        description: "Speak with Madame Aroma inside the Mayor's Office in East Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      // StockPotInn
+      "StockPotInn::Reservation": {
+        image1: "../Images/checks/stockpotinn/reservation-1.png",
+        image2: "../Images/checks/stockpotinn/reservation-2.png",
+        description: "Book a room reservation at the Stock Pot Inn reception desk.",
+        requirements: "Check description / Standard area access"
+      },
+      "StockPotInn::Toilet Hand": {
+        image1: "../Images/checks/stockpotinn/toilet-hand-1.png",
+        image2: "../Images/checks/stockpotinn/toilet-hand-2.png",
+        description: "Hand a qualifying letter or deed to the mysterious hand inside the Stock Pot Inn restroom.",
+        requirements: "Letter to Kafei OR Title Deed / Bottle item"
+      },
+      "StockPotInn::Guest Room Chest": {
+        image1: "../Images/checks/stockpotinn/guest-room-chest-1.png",
+        image2: "../Images/checks/stockpotinn/guest-room-chest-2.png",
+        description: "Unlock and open the chest inside the Stock Pot Inn guest room using the Room Key.",
+        requirements: "Room Key"
+      },
+      "StockPotInn::Staff Room Chest": {
+        image1: "../Images/checks/stockpotinn/staff-room-chest-1.png",
+        image2: "../Images/checks/stockpotinn/staff-room-chest-2.png",
+        description: "Open the chest inside the Stock Pot Inn staff room.",
+        requirements: "Check description / Standard area access"
+      },
+      "StockPotInn::Midnight Meeting": {
+        image1: "../Images/checks/stockpotinn/midnight-meeting-1.png",
+        image2: "../Images/checks/stockpotinn/midnight-meeting-2.png",
+        description: "Witness the midnight meeting between Kafei and Anju at the Stock Pot Inn.",
+        requirements: "Check description / Standard area access"
+      },
+      "StockPotInn::Anju and Kafei": {
+        image1: "../Images/checks/stockpotinn/anju-and-kafei-1.png",
+        image2: "../Images/checks/stockpotinn/anju-and-kafei-2.png",
+        description: "Complete the Anju and Kafei questline through to the Final Day at the Stock Pot Inn.",
+        requirements: "Letter to Kafei + Pendant of Memories + Sun's Mask"
+      },
+      "StockPotInn::Grandma Short Story": {
+        image1: "../Images/checks/stockpotinn/grandma-short-story-1.png",
+        image2: "../Images/checks/stockpotinn/grandma-short-story-2.png",
+        description: "Listen to Grandma's short story at the Stock Pot Inn while wearing the All-Night Mask.",
+        requirements: "All-Night Mask"
+      },
+      "StockPotInn::Grandma Long Story": {
+        image1: "../Images/checks/stockpotinn/grandma-long-story-1.png",
+        image2: "../Images/checks/stockpotinn/grandma-long-story-2.png",
+        description: "Listen to Grandma's long story at the Stock Pot Inn while wearing the All-Night Mask.",
+        requirements: "All-Night Mask"
+      },
+      // West Clock Town
+      "West Clock Town::Rosa Sisters": {
+        image1: "../Images/checks/west-clock-town/rosa-sisters-1.png",
+        image2: "../Images/checks/west-clock-town/rosa-sisters-2.png",
+        description: "Perform Kamaro's dance for the Rosa Sisters in West Clock Town at night.",
+        requirements: "Kamaro's Mask"
+      },
+      "West Clock Town::Swordsman School": {
+        image1: "../Images/checks/west-clock-town/swordsman-school-1.png",
+        image2: "../Images/checks/west-clock-town/swordsman-school-2.png",
+        description: "Complete the training course at the Swordsman's School in West Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "West Clock Town::Postman Game": {
+        image1: "../Images/checks/west-clock-town/postman-game-1.png",
+        image2: "../Images/checks/west-clock-town/postman-game-2.png",
+        description: "Win the Postman's counting minigame while wearing the Bunny Hood.",
+        requirements: "Bunny Hood"
+      },
+      "West Clock Town::All Night Mask": {
+        image1: "../Images/checks/west-clock-town/all-night-mask-1.png",
+        image2: "../Images/checks/west-clock-town/all-night-mask-2.png",
+        description: "Purchase the All-Night Mask from the Curiosity Shop in West Clock Town.",
+        requirements: "Rupees (Curiosity Shop)"
+      },
+      "West Clock Town::Lottery Day 1": {
+        image1: "../Images/checks/west-clock-town/lottery-day-1-1.png",
+        image2: "../Images/checks/west-clock-town/lottery-day-1-2.png",
+        description: "Win the Lottery drawing on Day 1 in West Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "West Clock Town::Lottery Day 2": {
+        image1: "../Images/checks/west-clock-town/lottery-day-2-1.png",
+        image2: "../Images/checks/west-clock-town/lottery-day-2-2.png",
+        description: "Win the Lottery drawing on Day 2 in West Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "West Clock Town::Lottery Day 3": {
+        image1: "../Images/checks/west-clock-town/lottery-day-3-1.png",
+        image2: "../Images/checks/west-clock-town/lottery-day-3-2.png",
+        description: "Win the Lottery drawing on Day 3 in West Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "West Clock Town::Bomb Shop Item 1": {
+        image1: "../Images/checks/west-clock-town/bomb-shop-item-1.png",
+        image2: "../Images/checks/west-clock-town/bomb-shop-2.png",
+        description: "Purchase the first shop item from the Bomb Shop in West Clock Town.",
+        requirements: "Rupees (Bomb Shop)"
+      },
+      "West Clock Town::Bomb Shop Item 2": {
+        image1: "../Images/checks/west-clock-town/bomb-shop-item-2.png",
+        image2: "../Images/checks/west-clock-town/bomb-shop-2.png",
+        description: "Purchase the second shop item from the Bomb Shop in West Clock Town.",
+        requirements: "Rupees (Bomb Shop)"
+      },
+      "West Clock Town::Bomb Bag": {
+        image1: "../Images/checks/west-clock-town/bomb-shop-item-3.png",
+        image2: "../Images/checks/west-clock-town/bomb-shop-2.png",
+        description: "Purchase the Bomb Bag from the Bomb Shop in West Clock Town.",
+        requirements: "Rupees (Bomb Shop)"
+      },
+      "West Clock Town::Big Bomb Bag": {
+        image1: "../Images/checks/west-clock-town/bomb-shop-item-4.png",
+        image2: "../Images/checks/west-clock-town/bomb-shop-2.png",
+        description: "Purchase the Big Bomb Bag from the Bomb Shop in West Clock Town.",
+        requirements: "Rupees (Bomb Shop)"
+      },
+      "West Clock Town::Trading Post Item 1": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-1.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 1 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      "West Clock Town::Trading Post Item 2": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-2.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 2 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      "West Clock Town::Trading Post Item 3": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-3.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 3 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      "West Clock Town::Trading Post Item 4": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-4.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 4 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      "West Clock Town::Trading Post Item 5": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-5.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 5 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      "West Clock Town::Trading Post Item 6": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-6.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 6 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      "West Clock Town::Trading Post Item 7": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-7.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 7 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      "West Clock Town::Trading Post Item 8": {
+        image1: "../Images/checks/west-clock-town/trading-post-item-8.png",
+        image2: "../Images/checks/west-clock-town/trading-post-2.png",
+        description: "Purchase item 8 from the Trading Post in West Clock Town.",
+        requirements: "Rupees (Trading Post)"
+      },
+      // South Clock Town
+      "South Clock Town::Scrub Trade": {
+        image1: "../Images/checks/south-clock-town/scrub-trade-1.png",
+        image2: "../Images/checks/south-clock-town/scrub-trade-2.png",
+        description: "Trade the Moon's Tear to the Deku Scrub in South Clock Town.",
+        requirements: "Moon's Tear"
+      },
+      "South Clock Town::Scrub Purchase": {
+        image1: "../Images/checks/south-clock-town/scrub-purchase-1.png",
+        image2: "../Images/checks/south-clock-town/scrub-purchase-2.png",
+        description: "Purchase the reward from the South Clock Town Deku Scrub after trading the Moon's Tear.",
+        requirements: "Check description / Standard area access"
+      },
+      "South Clock Town::Postbox": {
+        image1: "../Images/checks/south-clock-town/postbox-1.png",
+        image2: "../Images/checks/south-clock-town/postbox-2.png",
+        description: "Check the postbox in South Clock Town while wearing the Postman's Hat.",
+        requirements: "Postman's Hat"
+      },
+      "South Clock Town::Clock Tower HP": {
+        image1: "../Images/checks/south-clock-town/clock-tower-hp-1.png",
+        image2: "../Images/checks/south-clock-town/clock-tower-hp-2.png",
+        description: "Collect the Piece of Heart on top of the Clock Tower ledge in South Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "South Clock Town::Straw Roof Chest": {
+        image1: "../Images/checks/south-clock-town/straw-roof-chest-1.png",
+        image2: "../Images/checks/south-clock-town/straw-roof-chest-2.png",
+        description: "Reach the straw roof in South Clock Town and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "South Clock Town::Final Day Chest": {
+        image1: "../Images/checks/south-clock-town/final-day-chest-1.png",
+        image2: "../Images/checks/south-clock-town/final-day-chest-2.png",
+        description: "Open the chest on the South Clock Town roof available on the Final Day.",
+        requirements: "Check description / Standard area access"
+      },
+      "South Clock Town::Bank 1": {
+        image1: "../Images/checks/south-clock-town/bank-1-1.png",
+        image2: "../Images/checks/south-clock-town/bank-1-2.png",
+        description: "Claim the first rupee milestone reward from the Clock Town Bank.",
+        requirements: "Rupees deposited in Clock Town Bank"
+      },
+      "South Clock Town::Bank 2": {
+        image1: "../Images/checks/south-clock-town/bank-2-1.png",
+        image2: "../Images/checks/south-clock-town/bank-2-2.png",
+        description: "Claim the second rupee milestone reward from the Clock Town Bank.",
+        requirements: "Rupees deposited in Clock Town Bank"
+      },
+      "South Clock Town::Bank 3": {
+        image1: "../Images/checks/south-clock-town/bank-3-1.png",
+        image2: "../Images/checks/south-clock-town/bank-3-2.png",
+        description: "Claim the third rupee milestone reward from the Clock Town Bank.",
+        requirements: "Rupees deposited in Clock Town Bank"
+      },
+      // Clock Tower
+      "Clock Tower::Song of Healing": {
+        image1: "../Images/checks/clock-tower/song-of-healing-1.png",
+        image2: "../Images/checks/clock-tower/song-of-healing-2.png",
+        description: "Receive the Song of Healing inside the Clock Tower.",
+        requirements: "Check description / Standard area access"
+      },
+      "Clock Tower::Deku Mask": {
+        image1: "../Images/checks/clock-tower/deku-mask-1.png",
+        image2: "../Images/checks/clock-tower/deku-mask-2.png",
+        description: "Obtain the Deku Mask in the Clock Tower sequence.",
+        requirements: "Check description / Standard area access"
+      },
+      "Clock Tower::Bombers Notebook": {
+        image1: "../Images/checks/clock-tower/bombers-notebook-1.png",
+        image2: "../Images/checks/clock-tower/bombers-notebook-2.png",
+        description: "Receive the Bombers' Notebook from a Bomber in Clock Town.",
+        requirements: "Check description / Standard area access"
+      },
+      "Clock Tower::Ocarina of Time": {
+        image1: "../Images/checks/clock-tower/ocarina-of-time-1.png",
+        image2: "../Images/checks/clock-tower/ocarina-of-time-2.png",
+        description: "Recover the Ocarina of Time from the Clock Tower rooftop.",
+        requirements: "Check description / Standard area access"
+      },
+      "Clock Tower::Song of Time": {
+        image1: "../Images/checks/clock-tower/song-of-time-1.png",
+        image2: "../Images/checks/clock-tower/song-of-time-2.png",
+        description: "Learn the Song of Time during the Clock Tower sequence.",
+        requirements: "Check description / Standard area access"
+      },
+      // Laundry Pool
+      "Laundry Pool::Keaton Mask": {
+        image1: "../Images/checks/laundry-pool/keaton-mask-1.png",
+        image2: "../Images/checks/laundry-pool/keaton-mask-2.png",
+        description: "Obtain the Keaton Mask through Kafei's questline at Laundry Pool.",
+        requirements: "Check description / Standard area access"
+      },
+      "Laundry Pool::Letter to Mama": {
+        image1: "../Images/checks/laundry-pool/letter-to-mama-1.png",
+        image2: "../Images/checks/laundry-pool/letter-to-mama-2.png",
+        description: "Receive the Letter to Mama at Laundry Pool to deliver to Kafei.",
+        requirements: "Check description / Standard area access"
+      },
+      "Laundry Pool::Guru Guru": {
+        image1: "../Images/checks/laundry-pool/guru-guru-1.png",
+        image2: "../Images/checks/laundry-pool/guru-guru-2.png",
+        description: "Speak with Guru-Guru at Laundry Pool at night.",
+        requirements: "Check description / Standard area access"
+      },
+      "Laundry Pool::Stray Fairy": {
+        image1: "../Images/checks/laundry-pool/stray-fairy-1.png",
+        image2: "../Images/checks/laundry-pool/stray-fairy-2.png",
+        description: "Collect the Stray Fairy at Laundry Pool.",
+        requirements: "Check description / Standard area access"
+      },
+      "Laundry Pool::Pendant of Memories": {
+        image1: "../Images/checks/laundry-pool/pendant-of-memories-1.png",
+        image2: "../Images/checks/laundry-pool/pendant-of-memories-2.png",
+        description: "Receive the Pendant of Memories from Kafei at Laundry Pool.",
+        requirements: "Check description / Standard area access"
+      },
+      // Termina Field
+      "Termina Field::Kamaro": {
+        image1: "../Images/checks/termina-field/kamaro-1.png",
+        image2: "../Images/checks/termina-field/kamaro-2.png",
+        description: "Heal Kamaro's spirit with the Song of Healing in Termina Field at night.",
+        requirements: "Ocarina + Song of Healing"
+      },
+      "Termina Field::Underwater Chest": {
+        image1: "../Images/checks/termina-field/underwater-chest-1.png",
+        image2: "../Images/checks/termina-field/underwater-chest-2.png",
+        description: "Swim underwater in Termina Field as Zora Link to open the chest.",
+        requirements: "Zora Mask"
+      },
+      "Termina Field::Grass Chest": {
+        image1: "../Images/checks/termina-field/grass-chest-1.png",
+        image2: "../Images/checks/termina-field/grass-chest-2.png",
+        description: "Cut the tall grass in Termina Field to uncover and open the hidden chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Termina Field::Stump Chest": {
+        image1: "../Images/checks/termina-field/stump-chest-1.png",
+        image2: "../Images/checks/termina-field/stump-chest-2.png",
+        description: "Reach the high stump platform in Termina Field and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Termina Field::Moons Tear": {
+        image1: "../Images/checks/termina-field/moons-tear-1.png",
+        image2: "../Images/checks/termina-field/moons-tear-2.png",
+        description: "Watch the Moon's Tear fall into Termina Field and collect it from the Deku Scrub.",
+        requirements: "Check description / Standard area access"
+      },
+      "Termina Field::Peahat Grotto Chest": {
+        image1: "../Images/checks/termina-field/peahat-grotto-chest-1.png",
+        image2: "../Images/checks/termina-field/peahat-grotto-chest-2.png",
+        description: "Defeat the Peahat inside the Termina Field grotto to spawn the chest.",
+        requirements: "Any Combat Method"
+      },
+      "Termina Field::Dodongo Grotto Chest": {
+        images: [
+          "../Images/checks/termina-field/dodongo-grotto-chest-1.png",
+          "../Images/checks/termina-field/dodongo-grotto-chest-2.png",
+          "../Images/checks/termina-field/dodongo-grotto-chest-3.png",
+          "../Images/checks/termina-field/dodongo-grotto-chest-4.png"
+        ],
+        description: "Defeat the Dodongos inside the Termina Field grotto to spawn the chest.",
+        requirements: "Any Combat Method or Explosives"
+      },
+      "Termina Field::BioBaba Grotto HP": {
+        image1: "../Images/checks/termina-field/biobaba-grotto-hp-1.png",
+        image2: "../Images/checks/termina-field/biobaba-grotto-hp-2.png",
+        description: "Defeat the Bio Babas in the Termina Field water grotto to claim the Piece of Heart.",
+        requirements: "Any Combat Method"
+      },
+      "Termina Field::Pillar Grotto Chest": {
+        images: [
+          "../Images/checks/termina-field/pillar-grotto-1.png",
+          "../Images/checks/termina-field/pillar-grotto-2.png",
+          "../Images/checks/termina-field/pillar-grotto-3.png",
+          "../Images/checks/termina-field/pillar-grotto-4.png"
+        ],
+        description: "Open the chest inside the pillar grotto in Termina Field.",
+        requirements: "Check description / Standard area access"
+      },
+      "Termina Field::Grass Grotto Chest": {
+        image1: "../Images/checks/termina-field/grass-grotto-chest-1.png",
+        image2: "../Images/checks/termina-field/grass-grotto-chest-2.png",
+        description: "Open the chest inside the grass grotto in Termina Field.",
+        requirements: "Check description / Standard area access"
+      },
+      "Termina Field::Business Scrub": {
+        images: [
+          "../Images/checks/termina-field/business-scrub-1.png",
+          "../Images/checks/termina-field/business-scrub-2.png",
+          "../Images/checks/termina-field/business-scrub-3.png",
+          "../Images/checks/termina-field/business-scrub-4.png"
+        ],
+        description: "Purchase the item offered by the Business Scrub in Termina Field.",
+        requirements: "Check description / Standard area access"
+      },
+      "Termina Field::Colored Gossip Stones": {
+        image1: "../Images/checks/termina-field/colored-gossip-stones-1.png",
+        image2: "../Images/checks/termina-field/colored-gossip-stones-2.png",
+        description: "Play the four Gossip Stone songs in front of the colored Gossip Stones in Termina Field.",
+        requirements: "Ocarina + 4 Gossip Stone Songs (Sonata, Goron Lullaby, New Wave Bossa Nova, Elegy of Emptiness)"
+      },
+      "Termina Field::Grotto Cow 1 & 2": {
+        images: [
+          "../Images/checks/termina-field/grotto-cow-1.png",
+          "../Images/checks/termina-field/grotto-cow-2.png",
+          "../Images/checks/termina-field/grotto-cow-3.png",
+          "../Images/checks/termina-field/grotto-cow-5.png"
+        ],
+        description: "Use an explosive to open the grotto under the hollow log in Termina Field. Then, play Epona's Song for the cows inside the grotto. <br>Note: The hitboxes of the cows overlap quite a bit, if you encounter difficulty triggering both checks try approaching from different angles (Pic. 4).",
+        requirements: "Ocarina + Epona's Song + Explosives (Bombs or Bombchus or Blast Mask)"
+      },
+      // Road to Southern Swamp
+      "Road to Southern Swamp::Tree HP": {
+        image1: "../Images/checks/road-to-southern-swamp/tree-hp-1.png",
+        image2: "../Images/checks/road-to-southern-swamp/tree-hp-2.png",
+        description: "Hit the target on the high post along the Road to Southern Swamp to drop the Piece of Heart.",
+        requirements: "Check description / Standard area access"
+      },
+      "Road to Southern Swamp::Tingle Woodfall Map": {
+        image1: "../Images/checks/road-to-southern-swamp/tingle-woodfall-map-1.png",
+        image2: "../Images/checks/road-to-southern-swamp/tingle-woodfall-map-2.png",
+        description: "Knock Tingle down with a ranged attack and buy the Woodfall map along the Road to Southern Swamp.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Road to Southern Swamp::Tingle Snowhead Map": {
+        image1: "../Images/checks/road-to-southern-swamp/tingle-snowhead-map-1.png",
+        image2: "../Images/checks/road-to-southern-swamp/tingle-snowhead-map-2.png",
+        description: "Knock Tingle down with a ranged attack and buy the Snowhead map along the Road to Southern Swamp.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Road to Southern Swamp::Swamp Archery 1": {
+        image1: "../Images/checks/road-to-southern-swamp/swamp-archery-1-1.png",
+        image2: "../Images/checks/road-to-southern-swamp/swamp-archery-1-2.png",
+        description: "Score enough points in the Swamp Shooting Gallery to earn the first reward.",
+        requirements: "Hero's Bow + Rupees"
+      },
+      "Road to Southern Swamp::Swamp Archery 2": {
+        image1: "../Images/checks/road-to-southern-swamp/swamp-archery-2-1.png",
+        image2: "../Images/checks/road-to-southern-swamp/swamp-archery-2-2.png",
+        description: "Achieve the high score in the Swamp Shooting Gallery to earn the second reward.",
+        requirements: "Hero's Bow + Rupees"
+      },
+      "Road to Southern Swamp::Grotto Chest": {
+        image1: "../Images/checks/road-to-southern-swamp/grotto-chest-1.png",
+        image2: "../Images/checks/road-to-southern-swamp/grotto-chest-2.png",
+        description: "Open the chest inside the grotto along the Road to Southern Swamp.",
+        requirements: "Check description / Standard area access"
+      },
+      // Southern Swamp
+      "Southern Swamp::Scrub Trade": {
+        image1: "../Images/checks/southern-swamp/scrub-trade-1.png",
+        image2: "../Images/checks/southern-swamp/scrub-trade-2.png",
+        description: "Trade the Land Title Deed to the Deku Scrub near the Tourist Information center in Southern Swamp.",
+        requirements: "Check description / Standard area access"
+      },
+      "Southern Swamp::Scrub Purchase": {
+        image1: "../Images/checks/southern-swamp/scrub-purchase-1.png",
+        image2: "../Images/checks/southern-swamp/scrub-purchase-2.png",
+        description: "Buy the item from the Deku Scrub in Southern Swamp.",
+        requirements: "Check description / Standard area access"
+      },
+      "Southern Swamp::Song of Soaring": {
+        image1: "../Images/checks/southern-swamp/song-of-soaring-1.png",
+        image2: "../Images/checks/southern-swamp/song-of-soaring-2.png",
+        description: "Activate the owl statue and learn the Song of Soaring in Southern Swamp.",
+        requirements: "Ocarina + Swamp Owl Statue"
+      },
+      "Southern Swamp::Tourist Center Roof": {
+        image1: "../Images/checks/southern-swamp/tourist-center-roof-1.png",
+        image2: "../Images/checks/southern-swamp/tourist-center-roof-2.png",
+        description: "Use Deku flower launches with the Swamp Title Deed to reach the Tourist Center roof.",
+        requirements: "Land Title Deed + Deku Mask"
+      },
+      "Southern Swamp::Koume": {
+        image1: "../Images/checks/southern-swamp/koume-1.png",
+        image2: "../Images/checks/southern-swamp/koume-2.png",
+        description: "Rescue Koume in the Woods of Mystery and bring her a Red Potion.",
+        requirements: "Bottle (Red Potion) + Deku Mask / Combat"
+      },
+      "Southern Swamp::Pictograph Winner": {
+        image1: "../Images/checks/southern-swamp/pictograph-winner-1.png",
+        image2: "../Images/checks/southern-swamp/pictograph-winner-2.png",
+        description: "Submit a winning pictograph at the Tourist Information center in Southern Swamp.",
+        requirements: "Pictobox"
+      },
+      "Southern Swamp::Boat Archery": {
+        image1: "../Images/checks/southern-swamp/boat-archery-1.png",
+        image2: "../Images/checks/southern-swamp/boat-archery-2.png",
+        description: "Complete the Boat Cruise archery course after clearing Woodfall Temple.",
+        requirements: "Clear Woodfall Temple + Hero's Bow"
+      },
+      "Southern Swamp::Kotake": {
+        image1: "../Images/checks/southern-swamp/kotake-1.png",
+        image2: "../Images/checks/southern-swamp/kotake-2.png",
+        description: "Receive the reward from Kotake at the Magic Hags' Potion Shop after Koume is rescued.",
+        requirements: "Koume rescued (Red Potion)"
+      },
+      "Southern Swamp::Mushroom Sale": {
+        image1: "../Images/checks/southern-swamp/mushroom-sale-1.png",
+        image2: "../Images/checks/southern-swamp/mushroom-sale-2.png",
+        description: "Bring a mushroom from the Woods of Mystery to Kotake using the Mask of Scents.",
+        requirements: "Mask of Scents + Bottle"
+      },
+      "Southern Swamp::Spider House Grotto Chest": {
+        image1: "../Images/checks/southern-swamp/spider-house-grotto-chest-1.png",
+        image2: "../Images/checks/southern-swamp/spider-house-grotto-chest-2.png",
+        description: "Open the chest inside the grotto near the Swamp Spider House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Southern Swamp::Potion Shop Item 1": {
+        image1: "../Images/checks/southern-swamp/potion-shop-item-1-1.png",
+        image2: "../Images/checks/southern-swamp/potion-shop-item-1-2.png",
+        description: "Purchase the first shop item from the Magic Hags' Potion Shop.",
+        requirements: "Rupees"
+      },
+      "Southern Swamp::Potion Shop Item 2": {
+        image1: "../Images/checks/southern-swamp/potion-shop-item-2-1.png",
+        image2: "../Images/checks/southern-swamp/potion-shop-item-2-2.png",
+        description: "Purchase the second shop item from the Magic Hags' Potion Shop.",
+        requirements: "Rupees"
+      },
+      "Southern Swamp::Potion Shop Item 3": {
+        image1: "../Images/checks/southern-swamp/potion-shop-item-3-1.png",
+        image2: "../Images/checks/southern-swamp/potion-shop-item-3-2.png",
+        description: "Purchase the third shop item from the Magic Hags' Potion Shop.",
+        requirements: "Rupees"
+      },
+      // Deku Palace
+      "Deku Palace::West Garden HP": {
+        image1: "../Images/checks/deku-palace/west-garden-hp-1.png",
+        image2: "../Images/checks/deku-palace/west-garden-hp-2.png",
+        description: "Navigate the Deku Palace gardens to collect the Piece of Heart in the west garden.",
+        requirements: "Check description / Standard area access"
+      },
+      "Deku Palace::Imprisoned Monkey": {
+        image1: "../Images/checks/deku-palace/imprisoned-monkey-1.png",
+        image2: "../Images/checks/deku-palace/imprisoned-monkey-2.png",
+        description: "Plant a Magic Bean and play the Sonata of Awakening in front of the imprisoned monkey.",
+        requirements: "Magic Bean + Ocarina + Sonata of Awakening"
+      },
+      "Deku Palace::Bean Seller": {
+        image1: "../Images/checks/deku-palace/bean-seller-1.png",
+        image2: "../Images/checks/deku-palace/bean-seller-2.png",
+        description: "Buy a Magic Bean from the Deku Scrub near the palace entrance.",
+        requirements: "Check description / Standard area access"
+      },
+      "Deku Palace::Bean Grotto Chest": {
+        image1: "../Images/checks/deku-palace/bean-grotto-chest-1.png",
+        image2: "../Images/checks/deku-palace/bean-grotto-chest-2.png",
+        description: "Open the chest inside the grotto in Deku Palace.",
+        requirements: "Check description / Standard area access"
+      },
+      "Deku Palace::Butler Race": {
+        image1: "../Images/checks/deku-palace/butler-race-1.png",
+        image2: "../Images/checks/deku-palace/butler-race-2.png",
+        description: "Follow the Deku Butler through the palace obstacle course after clearing Woodfall Temple.",
+        requirements: "Clear Woodfall Temple + Deku Mask"
+      },
+      // Woodfall
+      "Woodfall::Entrance Chest": {
+        image1: "../Images/checks/woodfall/entrance-chest-1.png",
+        image2: "../Images/checks/woodfall/entrance-chest-2.png",
+        description: "Open the chest near the Woodfall entrance platform.",
+        requirements: "Check description / Standard area access"
+      },
+      "Woodfall::Bridge Chest": {
+        image1: "../Images/checks/woodfall/bridge-chest-1.png",
+        image2: "../Images/checks/woodfall/bridge-chest-2.png",
+        description: "Cross the Woodfall bridges and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Woodfall::Behind Owl Chest": {
+        image1: "../Images/checks/woodfall/behind-owl-chest-1.png",
+        image2: "../Images/checks/woodfall/behind-owl-chest-2.png",
+        description: "Reach the ledge behind the Woodfall owl statue and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      // Mountain Village
+      "Mountain Village::Frog Choir": {
+        image1: "../Images/checks/mountain-village/frog-choir-1.png",
+        image2: "../Images/checks/mountain-village/frog-choir-2.png",
+        description: "Gather all five frogs across Termina and conduct the Frog Choir wearing the Don Gero Mask.",
+        requirements: "Don Gero's Mask + 5 Frogs"
+      },
+      "Mountain Village::Hungry Goron": {
+        image1: "../Images/checks/mountain-village/hungry-goron-1.png",
+        image2: "../Images/checks/mountain-village/hungry-goron-2.png",
+        description: "Feed the hungry Goron in Mountain Village.",
+        requirements: "Check description / Standard area access"
+      },
+      "Mountain Village::Waterfall Chest": {
+        image1: "../Images/checks/mountain-village/waterfall-chest-1.png",
+        image2: "../Images/checks/mountain-village/waterfall-chest-2.png",
+        description: "Use the Lens of Truth after clearing Snowhead to find and open the chest behind the waterfall.",
+        requirements: "Clear Snowhead Temple + Lens of Truth + Magic"
+      },
+      "Mountain Village::Darmani": {
+        image1: "../Images/checks/mountain-village/darmani-1.png",
+        image2: "../Images/checks/mountain-village/darmani-2.png",
+        description: "Heal Darmani's spirit with the Song of Healing at the Goron Graveyard.",
+        requirements: "Ocarina + Song of Healing"
+      },
+      "Mountain Village::Smith Day 1": {
+        image1: "../Images/checks/mountain-village/smith-day-1-1.png",
+        image2: "../Images/checks/mountain-village/smith-day-1-2.png",
+        description: "Melt the ice over the Mountain Smithy on Day 1 and speak with the blacksmiths.",
+        requirements: "Hot Spring Water / Fire Arrows (melt ice)"
+      },
+      "Mountain Village::Smith Day 2": {
+        image1: "../Images/checks/mountain-village/smith-day-2-1.png",
+        image2: "../Images/checks/mountain-village/smith-day-2-2.png",
+        description: "Give Gold Dust to the Mountain Smithy on Day 2 to upgrade your sword.",
+        requirements: "Gold Dust + Rupees"
+      },
+      "Mountain Village::Spring Water Grotto Chest": {
+        image1: "../Images/checks/mountain-village/spring-water-grotto-chest-1.png",
+        image2: "../Images/checks/mountain-village/spring-water-grotto-chest-2.png",
+        description: "Open the chest inside the spring water grotto in Mountain Village.",
+        requirements: "Check description / Standard area access"
+      },
+      // Twin Islands
+      "Twin Islands::Underwater Ramp Chest": {
+        image1: "../Images/checks/twin-islands/underwater-ramp-chest-1.png",
+        image2: "../Images/checks/twin-islands/underwater-ramp-chest-2.png",
+        description: "Dive underwater as Zora Link in Twin Islands to open the chest near the ramp.",
+        requirements: "Check description / Standard area access"
+      },
+      "Twin Islands::Cave Chest": {
+        image1: "../Images/checks/twin-islands/cave-chest-1.png",
+        image2: "../Images/checks/twin-islands/cave-chest-2.png",
+        description: "Open the chest inside the Twin Islands cave.",
+        requirements: "Check description / Standard area access"
+      },
+      "Twin Islands::Lullaby Intro": {
+        image1: "../Images/checks/twin-islands/lullaby-intro-1.png",
+        image2: "../Images/checks/twin-islands/lullaby-intro-2.png",
+        description: "Warm up the Goron Elder in the Twin Islands cave to learn the intro to Goron Lullaby.",
+        requirements: "Goron Mask + Fire Arrows / Hot Spring Water"
+      },
+      "Twin Islands::Tingle Snowhead Map": {
+        image1: "../Images/checks/twin-islands/tingle-snowhead-map-1.png",
+        image2: "../Images/checks/twin-islands/tingle-snowhead-map-2.png",
+        description: "Buy the Snowhead map from Tingle floating near Twin Islands.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Twin Islands::Tingle Romani Ranch Map": {
+        image1: "../Images/checks/twin-islands/tingle-romani-ranch-map-1.png",
+        image2: "../Images/checks/twin-islands/tingle-romani-ranch-map-2.png",
+        description: "Buy the Romani Ranch map from Tingle floating near Twin Islands.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Twin Islands::Goron Race": {
+        image1: "../Images/checks/twin-islands/goron-race-1.png",
+        image2: "../Images/checks/twin-islands/goron-race-2.png",
+        description: "Win the Goron racetrack race after restoring spring to Mountain Village.",
+        requirements: "Clear Snowhead Temple + Goron Mask"
+      },
+      "Twin Islands::Racetrack Grotto Chest": {
+        image1: "../Images/checks/twin-islands/racetrack-grotto-chest-1.png",
+        image2: "../Images/checks/twin-islands/racetrack-grotto-chest-2.png",
+        description: "Open the chest inside the grotto near the Goron racetrack.",
+        requirements: "Check description / Standard area access"
+      },
+      "Twin Islands::Hot Spring Water Grotto Chest": {
+        image1: "../Images/checks/twin-islands/hot-spring-water-grotto-chest-1.png",
+        image2: "../Images/checks/twin-islands/hot-spring-water-grotto-chest-2.png",
+        description: "Open the chest inside the hot spring water grotto in Twin Islands.",
+        requirements: "Check description / Standard area access"
+      },
+      // Goron Village
+      "Goron Village::Powder Keg Challenge": {
+        image1: "../Images/checks/goron-village/powder-keg-challenge-1.png",
+        image2: "../Images/checks/goron-village/powder-keg-challenge-2.png",
+        description: "Pass the Powder Keg certification test for the Goron elder's son in Goron Village.",
+        requirements: "Goron Mask + Bomb Bag"
+      },
+      "Goron Village::Scrub Purchase": {
+        image1: "../Images/checks/goron-village/scrub-purchase-1.png",
+        image2: "../Images/checks/goron-village/scrub-purchase-2.png",
+        description: "Buy the item from the Deku Scrub in Goron Village.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Scrub Trade": {
+        image1: "../Images/checks/goron-village/scrub-trade-1.png",
+        image2: "../Images/checks/goron-village/scrub-trade-2.png",
+        description: "Trade the Swamp Title Deed to the Deku Scrub in Goron Village.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Ledge HP": {
+        image1: "../Images/checks/goron-village/ledge-hp-1.png",
+        image2: "../Images/checks/goron-village/ledge-hp-2.png",
+        description: "Use the Deku flower launch from the Mountain Title Deed trade to reach the high ledge Piece of Heart.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Lens Cave Chest": {
+        image1: "../Images/checks/goron-village/lens-cave-chest-1.png",
+        image2: "../Images/checks/goron-village/lens-cave-chest-2.png",
+        description: "Use the Lens of Truth inside the Lens Cave in Goron Village to find the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Lens Cave Rock Chest": {
+        image1: "../Images/checks/goron-village/lens-cave-rock-chest-1.png",
+        image2: "../Images/checks/goron-village/lens-cave-rock-chest-2.png",
+        description: "Break the boulders inside the Lens Cave in Goron Village to reach the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Lens Cave Lens Chest": {
+        image1: "../Images/checks/goron-village/lens-cave-lens-chest-1.png",
+        image2: "../Images/checks/goron-village/lens-cave-lens-chest-2.png",
+        description: "Open the chest inside the Lens Cave in Goron Village.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Goron Lullaby": {
+        image1: "../Images/checks/goron-village/goron-lullaby-1.png",
+        image2: "../Images/checks/goron-village/goron-lullaby-2.png",
+        description: "Play the Goron Lullaby intro for the crying baby Goron in Goron Village.",
+        requirements: "Goron Mask + Ocarina + Lullaby Intro"
+      },
+      "Goron Village::Goron Shop Item 1": {
+        image1: "../Images/checks/goron-village/goron-shop-item-1-1.png",
+        image2: "../Images/checks/goron-village/goron-shop-item-1-2.png",
+        description: "Purchase the first item from the Goron Shop in Goron Village.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Goron Shop Item 2": {
+        image1: "../Images/checks/goron-village/goron-shop-item-2-1.png",
+        image2: "../Images/checks/goron-village/goron-shop-item-2-2.png",
+        description: "Purchase the second item from the Goron Shop in Goron Village.",
+        requirements: "Check description / Standard area access"
+      },
+      "Goron Village::Goron Shop Item 3": {
+        image1: "../Images/checks/goron-village/goron-shop-item-3-1.png",
+        image2: "../Images/checks/goron-village/goron-shop-item-3-2.png",
+        description: "Purchase the third item from the Goron Shop in Goron Village.",
+        requirements: "Check description / Standard area access"
+      },
+      // Milk Road
+      "Milk Road::Tingle Milk Road Map": {
+        image1: "../Images/checks/milk-road/tingle-milk-road-map-1.png",
+        image2: "../Images/checks/milk-road/tingle-milk-road-map-2.png",
+        description: "Buy the Milk Road map from Tingle along Milk Road.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Milk Road::Tingle Great Bay Map": {
+        image1: "../Images/checks/milk-road/tingle-great-bay-map-1.png",
+        image2: "../Images/checks/milk-road/tingle-great-bay-map-2.png",
+        description: "Buy the Great Bay map from Tingle along Milk Road.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Milk Road::Gorman Race": {
+        image1: "../Images/checks/milk-road/gorman-race-1.png",
+        image2: "../Images/checks/milk-road/gorman-race-2.png",
+        description: "Win the horse race against Gorman on Milk Road.",
+        requirements: "Epona (Epona's Song)"
+      },
+      "Milk Road::Mystery Milk": {
+        image1: "../Images/checks/milk-road/mystery-milk-1.png",
+        image2: "../Images/checks/milk-road/mystery-milk-2.png",
+        description: "Deliver Mystery Milk to the Gorman Brothers during their Milk Road ambush.",
+        requirements: "Bottle (Mystery Milk)"
+      },
+      "Milk Road::Gorman Milk Buy": {
+        image1: "../Images/checks/milk-road/gorman-milk-buy-1.png",
+        image2: "../Images/checks/milk-road/gorman-milk-buy-2.png",
+        description: "Buy milk from Gorman at the Milk Road stand.",
+        requirements: "Check description / Standard area access"
+      },
+      // Romani Ranch
+      "Romani Ranch::Alien Defense": {
+        image1: "../Images/checks/romani-ranch/alien-defense-1.png",
+        image2: "../Images/checks/romani-ranch/alien-defense-2.png",
+        description: "Defend Romani Ranch from the visiting ghosts/aliens until dawn.",
+        requirements: "Hero's Bow (or Powder Keg)"
+      },
+      "Romani Ranch::Cremia Escort": {
+        image1: "../Images/checks/romani-ranch/cremia-escort-1.png",
+        image2: "../Images/checks/romani-ranch/cremia-escort-2.png",
+        description: "Protect Cremia's milk wagon on the trip to Clock Town.",
+        requirements: "Epona (Epona's Song) + Powder Keg / Bow"
+      },
+      "Romani Ranch::Romanis Game": {
+        image1: "../Images/checks/romani-ranch/romanis-game-1.png",
+        image2: "../Images/checks/romani-ranch/romanis-game-2.png",
+        description: "Score high enough in Romani's balloon shooting game at Romani Ranch.",
+        requirements: "Hero's Bow"
+      },
+      "Romani Ranch::Dog Race Winner": {
+        image1: "../Images/checks/romani-ranch/dog-race-winner-1.png",
+        image2: "../Images/checks/romani-ranch/dog-race-winner-2.png",
+        description: "Win the dog race at Cucco Shack using the Mask of Truth.",
+        requirements: "Mask of Truth + Rupees"
+      },
+      "Romani Ranch::Doggy Racetrack Chest": {
+        image1: "../Images/checks/romani-ranch/doggy-racetrack-chest-1.png",
+        image2: "../Images/checks/romani-ranch/doggy-racetrack-chest-2.png",
+        description: "Open the chest inside the Doggy Racetrack building.",
+        requirements: "Check description / Standard area access"
+      },
+      "Romani Ranch::Grogs Chickens": {
+        image1: "../Images/checks/romani-ranch/grogs-chickens-1.png",
+        image2: "../Images/checks/romani-ranch/grogs-chickens-2.png",
+        description: "Use the Bremen Mask at Cucco Shack to raise Grog's chicks into full-grown cuccos.",
+        requirements: "Bremen Mask"
+      },
+      "Romani Ranch::Barn Cow 1": {
+        image1: "../Images/checks/romani-ranch/barn-cow-1-1.png",
+        image2: "../Images/checks/romani-ranch/barn-cow-1-2.png",
+        description: "Play Epona's Song for the first cow inside the Romani Ranch barn.",
+        requirements: "Ocarina + Epona's Song"
+      },
+      "Romani Ranch::Barn Cow 2": {
+        image1: "../Images/checks/romani-ranch/barn-cow-2-1.png",
+        image2: "../Images/checks/romani-ranch/barn-cow-2-2.png",
+        description: "Play Epona's Song for the second cow inside the Romani Ranch barn.",
+        requirements: "Ocarina + Epona's Song"
+      },
+      // Great Bay Coast
+      "Great Bay Coast::Fisherman Game": {
+        image1: "../Images/checks/great-bay-coast/fisherman-game-1.png",
+        image2: "../Images/checks/great-bay-coast/fisherman-game-2.png",
+        description: "Complete the Fisherman's jumping minigame after clearing Great Bay Temple.",
+        requirements: "Clear Great Bay Temple"
+      },
+      "Great Bay Coast::Ledge HP": {
+        image1: "../Images/checks/great-bay-coast/ledge-hp-1.png",
+        image2: "../Images/checks/great-bay-coast/ledge-hp-2.png",
+        description: "Reach the high ledge on Great Bay Coast to claim the Piece of Heart.",
+        requirements: "Check description / Standard area access"
+      },
+      "Great Bay Coast::Mikau": {
+        image1: "../Images/checks/great-bay-coast/mikau-1.png",
+        image2: "../Images/checks/great-bay-coast/mikau-2.png",
+        description: "Play the Song of Healing for Mikau on the Great Bay Coast shore.",
+        requirements: "Ocarina + Song of Healing"
+      },
+      "Great Bay Coast::Tingle Great Bay Map": {
+        image1: "../Images/checks/great-bay-coast/tingle-great-bay-map-1.png",
+        image2: "../Images/checks/great-bay-coast/tingle-great-bay-map-2.png",
+        description: "Buy the Great Bay map from Tingle floating near Great Bay Coast.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Great Bay Coast::Tingle Stone Tower Map": {
+        image1: "../Images/checks/great-bay-coast/tingle-stone-tower-map-1.png",
+        image2: "../Images/checks/great-bay-coast/tingle-stone-tower-map-2.png",
+        description: "Buy the Stone Tower map from Tingle floating near Great Bay Coast.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Great Bay Coast::Baby Zoras": {
+        image1: "../Images/checks/great-bay-coast/baby-zoras-1.png",
+        image2: "../Images/checks/great-bay-coast/baby-zoras-2.png",
+        description: "Bring all seven Zora Eggs to the Marine Research Lab aquarium and play the New Wave Bossa Nova.",
+        requirements: "7 Zora Eggs + Bottles + Ocarina + New Wave Bossa Nova"
+      },
+      "Great Bay Coast::Lab Fish": {
+        image1: "../Images/checks/great-bay-coast/lab-fish-1.png",
+        image2: "../Images/checks/great-bay-coast/lab-fish-2.png",
+        description: "Feed the four different fish species to the giant fish in the Marine Research Lab.",
+        requirements: "4 Fish Species + Bottles"
+      },
+      "Great Bay Coast::Grotto Chest": {
+        image1: "../Images/checks/great-bay-coast/grotto-chest-1.png",
+        image2: "../Images/checks/great-bay-coast/grotto-chest-2.png",
+        description: "Open the chest inside the grotto along Great Bay Coast.",
+        requirements: "Check description / Standard area access"
+      },
+      "Great Bay Coast::Fisherman Photo": {
+        image1: "../Images/checks/great-bay-coast/fisherman-photo-1.png",
+        image2: "../Images/checks/great-bay-coast/fisherman-photo-2.png",
+        description: "Show the Fisherman a pictograph of Gyorg at the Marine Research Lab.",
+        requirements: "Pictobox (Gyorg pictograph)"
+      },
+      "Great Bay Coast::Grotto Cow 1": {
+        image1: "../Images/checks/great-bay-coast/grotto-cow-1-1.png",
+        image2: "../Images/checks/great-bay-coast/grotto-cow-1-2.png",
+        description: "Play Epona's Song for the first cow inside the Great Bay Coast grotto.",
+        requirements: "Ocarina + Epona's Song"
+      },
+      "Great Bay Coast::Grotto Cow 2": {
+        image1: "../Images/checks/great-bay-coast/grotto-cow-2-1.png",
+        image2: "../Images/checks/great-bay-coast/grotto-cow-2-2.png",
+        description: "Play Epona's Song for the second cow inside the Great Bay Coast grotto.",
+        requirements: "Ocarina + Epona's Song"
+      },
+      // Pinnacle Rock
+      "Pinnacle Rock::Seahorse HP": {
+        image1: "../Images/checks/pinnacle-rock/seahorse-hp-1.png",
+        image2: "../Images/checks/pinnacle-rock/seahorse-hp-2.png",
+        description: "Defeat the Deep Pythons at Pinnacle Rock and return the Seahorse to the fisherman.",
+        requirements: "Bottle + Zora Mask + Combat"
+      },
+      "Pinnacle Rock::Upper Chest": {
+        image1: "../Images/checks/pinnacle-rock/upper-chest-1.png",
+        image2: "../Images/checks/pinnacle-rock/upper-chest-2.png",
+        description: "Open the upper chest inside Pinnacle Rock.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pinnacle Rock::Lower Chest": {
+        image1: "../Images/checks/pinnacle-rock/lower-chest-1.png",
+        image2: "../Images/checks/pinnacle-rock/lower-chest-2.png",
+        description: "Open the lower chest inside Pinnacle Rock.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pinnacle Rock::Zora Egg 1": {
+        image1: "../Images/checks/pinnacle-rock/zora-egg-1-1.png",
+        image2: "../Images/checks/pinnacle-rock/zora-egg-1-2.png",
+        description: "Collect the first Zora Egg inside Pinnacle Rock in a bottle.",
+        requirements: "Bottle + Zora Mask"
+      },
+      "Pinnacle Rock::Zora Egg 2": {
+        image1: "../Images/checks/pinnacle-rock/zora-egg-2-1.png",
+        image2: "../Images/checks/pinnacle-rock/zora-egg-2-2.png",
+        description: "Collect the second Zora Egg inside Pinnacle Rock in a bottle.",
+        requirements: "Bottle + Zora Mask"
+      },
+      "Pinnacle Rock::Zora Egg 3": {
+        image1: "../Images/checks/pinnacle-rock/zora-egg-3-1.png",
+        image2: "../Images/checks/pinnacle-rock/zora-egg-3-2.png",
+        description: "Collect the third Zora Egg inside Pinnacle Rock in a bottle.",
+        requirements: "Bottle + Zora Mask"
+      },
+      // Zora Cape
+      "Zora Cape::Like Like HP": {
+        image1: "../Images/checks/zora-cape/like-like-hp-1.png",
+        image2: "../Images/checks/zora-cape/like-like-hp-2.png",
+        description: "Defeat the Like Like in Zora Cape to claim the Piece of Heart.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Cape::Ledge Chest (No Tree)": {
+        image1: "../Images/checks/zora-cape/ledge-chest-no-tree-1.png",
+        image2: "../Images/checks/zora-cape/ledge-chest-no-tree-2.png",
+        description: "Hookshot up to the ledge without a tree in Zora Cape and open the chest.",
+        requirements: "Hookshot"
+      },
+      "Zora Cape::Ledge Chest (Tree)": {
+        image1: "../Images/checks/zora-cape/ledge-chest-tree-1.png",
+        image2: "../Images/checks/zora-cape/ledge-chest-tree-2.png",
+        description: "Hookshot up to the ledge with a tree in Zora Cape and open the chest.",
+        requirements: "Hookshot"
+      },
+      "Zora Cape::Underwater Chest": {
+        image1: "../Images/checks/zora-cape/underwater-chest-1.png",
+        image2: "../Images/checks/zora-cape/underwater-chest-2.png",
+        description: "Swim underwater as Zora Link near Zora Cape to open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Cape::Beaver Race 1": {
+        image1: "../Images/checks/zora-cape/beaver-race-1-1.png",
+        image2: "../Images/checks/zora-cape/beaver-race-1-2.png",
+        description: "Win the first Beaver Race in Zora Cape waterfall.",
+        requirements: "Zora Mask + Hookshot"
+      },
+      "Zora Cape::Beaver Race 2": {
+        image1: "../Images/checks/zora-cape/beaver-race-2-1.png",
+        image2: "../Images/checks/zora-cape/beaver-race-2-2.png",
+        description: "Win the second, faster Beaver Race in Zora Cape waterfall.",
+        requirements: "Zora Mask + Hookshot"
+      },
+      "Zora Cape::Grotto Chest": {
+        image1: "../Images/checks/zora-cape/grotto-chest-1.png",
+        image2: "../Images/checks/zora-cape/grotto-chest-2.png",
+        description: "Open the chest inside the Zora Cape grotto.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Cape::Jars Minigame": {
+        image1: "../Images/checks/zora-cape/jars-minigame-1.png",
+        image2: "../Images/checks/zora-cape/jars-minigame-2.png",
+        description: "Break the pots in the Zora Cape minigame within the required time/shot limit.",
+        requirements: "Check description / Standard area access"
+      },
+      // Zora Hall
+      "Zora Hall::Evan HP": {
+        image1: "../Images/checks/zora-hall/evan-hp-1.png",
+        image2: "../Images/checks/zora-hall/evan-hp-2.png",
+        description: "Play the song with Evan in Zora Hall as Zora Link to receive the Piece of Heart.",
+        requirements: "Zora Mask"
+      },
+      "Zora Hall::Scrub Trade": {
+        image1: "../Images/checks/zora-hall/scrub-trade-1.png",
+        image2: "../Images/checks/zora-hall/scrub-trade-2.png",
+        description: "Trade the Mountain Title Deed to the Deku Scrub in Zora Hall.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Hall::Scrub Purchase": {
+        image1: "../Images/checks/zora-hall/scrub-purchase-1.png",
+        image2: "../Images/checks/zora-hall/scrub-purchase-2.png",
+        description: "Buy the item from the Deku Scrub in Zora Hall.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Hall::Lulu Room HP": {
+        image1: "../Images/checks/zora-hall/lulu-room-hp-1.png",
+        image2: "../Images/checks/zora-hall/lulu-room-hp-2.png",
+        description: "Use the Deku flower launch from the Ocean Title Deed trade to reach the Piece of Heart above Lulu's room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Hall::Stage Lights": {
+        image1: "../Images/checks/zora-hall/stage-lights-1.png",
+        image2: "../Images/checks/zora-hall/stage-lights-2.png",
+        description: "Light the stage torches in Zora Hall with Fire Arrows.",
+        requirements: "Hero's Bow + Fire Arrows + Magic"
+      },
+      "Zora Hall::Photo of Lulu (Bad)": {
+        image1: "../Images/checks/zora-hall/photo-of-lulu-bad-1.png",
+        image2: "../Images/checks/zora-hall/photo-of-lulu-bad-2.png",
+        description: "Show a low-quality/bad pictograph of Lulu to the Zora Hall judge.",
+        requirements: "Pictobox"
+      },
+      "Zora Hall::Photo of Lulu (Good)": {
+        image1: "../Images/checks/zora-hall/photo-of-lulu-good-1.png",
+        image2: "../Images/checks/zora-hall/photo-of-lulu-good-2.png",
+        description: "Show a good pictograph of Lulu to the Zora Hall judge.",
+        requirements: "Pictobox"
+      },
+      "Zora Hall::Zora Shop Item 1": {
+        image1: "../Images/checks/zora-hall/zora-shop-item-1-1.png",
+        image2: "../Images/checks/zora-hall/zora-shop-item-1-2.png",
+        description: "Purchase the first item from the Zora Shop in Zora Hall.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Hall::Zora Shop Item 2": {
+        image1: "../Images/checks/zora-hall/zora-shop-item-2-1.png",
+        image2: "../Images/checks/zora-hall/zora-shop-item-2-2.png",
+        description: "Purchase the second item from the Zora Shop in Zora Hall.",
+        requirements: "Check description / Standard area access"
+      },
+      "Zora Hall::Zora Shop Item 3": {
+        image1: "../Images/checks/zora-hall/zora-shop-item-3-1.png",
+        image2: "../Images/checks/zora-hall/zora-shop-item-3-2.png",
+        description: "Purchase the third item from the Zora Shop in Zora Hall.",
+        requirements: "Check description / Standard area access"
+      },
+      // Road To Ikana/Graveyard
+      "Road To Ikana/Graveyard::Road to Ikana Pillar Chest": {
+        image1: "../Images/checks/road-to-ikana-graveyard/road-to-ikana-pillar-chest-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/road-to-ikana-pillar-chest-2.png",
+        description: "Hookshot onto the tall pillar along the Road to Ikana and open the chest.",
+        requirements: "Hookshot"
+      },
+      "Road To Ikana/Graveyard::Road to Ikana Grotto Chest": {
+        image1: "../Images/checks/road-to-ikana-graveyard/road-to-ikana-grotto-chest-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/road-to-ikana-grotto-chest-2.png",
+        description: "Open the chest inside the grotto along the Road to Ikana.",
+        requirements: "Check description / Standard area access"
+      },
+      "Road To Ikana/Graveyard::Captain Keeta Chest": {
+        image1: "../Images/checks/road-to-ikana-graveyard/captain-keeta-chest-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/captain-keeta-chest-2.png",
+        description: "Defeat Captain Keeta in the Graveyard race to open his chest.",
+        requirements: "Captain's Hat + Combat"
+      },
+      "Road To Ikana/Graveyard::Graveyard Grotto Chest": {
+        image1: "../Images/checks/road-to-ikana-graveyard/graveyard-grotto-chest-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/graveyard-grotto-chest-2.png",
+        description: "Open the chest inside the Graveyard grotto.",
+        requirements: "Check description / Standard area access"
+      },
+      "Road To Ikana/Graveyard::Day 1 Grave Bats Chest": {
+        image1: "../Images/checks/road-to-ikana-graveyard/day-1-grave-bats-chest-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/day-1-grave-bats-chest-2.png",
+        description: "Enter the Day 1 grave wearing the Captain's Hat, defeat the bats, and open the chest.",
+        requirements: "Captain's Hat + Combat"
+      },
+      "Road To Ikana/Graveyard::Day 1 Grave Tablet": {
+        image1: "../Images/checks/road-to-ikana-graveyard/day-1-grave-tablet-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/day-1-grave-tablet-2.png",
+        description: "Read/interact with the tablet inside the Day 1 grave wearing the Captain's Hat.",
+        requirements: "Captain's Hat + Combat"
+      },
+      "Road To Ikana/Graveyard::Day 2 Iron Knuckle Chest": {
+        image1: "../Images/checks/road-to-ikana-graveyard/day-2-iron-knuckle-chest-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/day-2-iron-knuckle-chest-2.png",
+        description: "Enter the Day 2 grave wearing the Captain's Hat, defeat the Iron Knuckle, and open the chest.",
+        requirements: "Captain's Hat + Combat"
+      },
+      "Road To Ikana/Graveyard::Dampe Digging": {
+        image1: "../Images/checks/road-to-ikana-graveyard/dampe-digging-1.png",
+        image2: "../Images/checks/road-to-ikana-graveyard/dampe-digging-2.png",
+        description: "Guide Dampe through the Day 3 grave to dig up the treasure.",
+        requirements: "Captain's Hat"
+      },
+      // Ikana Canyon
+      "Ikana Canyon::Ledge HP": {
+        image1: "../Images/checks/ikana-canyon/ledge-hp-1.png",
+        image2: "../Images/checks/ikana-canyon/ledge-hp-2.png",
+        description: "Reach the high ledge in Ikana Canyon to collect the Piece of Heart.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ikana Canyon::Secret Shrine Grotto": {
+        image1: "../Images/checks/ikana-canyon/secret-shrine-grotto-1.png",
+        image2: "../Images/checks/ikana-canyon/secret-shrine-grotto-2.png",
+        description: "Enter the Secret Shrine grotto in Ikana Canyon.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ikana Canyon::Scrub Trade": {
+        image1: "../Images/checks/ikana-canyon/scrub-trade-1.png",
+        image2: "../Images/checks/ikana-canyon/scrub-trade-2.png",
+        description: "Trade the Ocean Title Deed to the Deku Scrub in Ikana Canyon.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ikana Canyon::Scrub Purchase": {
+        image1: "../Images/checks/ikana-canyon/scrub-purchase-1.png",
+        image2: "../Images/checks/ikana-canyon/scrub-purchase-2.png",
+        description: "Purchase the item from the Deku Scrub in Ikana Canyon.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ikana Canyon::Tingle Stone Tower Map": {
+        image1: "../Images/checks/ikana-canyon/tingle-stone-tower-map-1.png",
+        image2: "../Images/checks/ikana-canyon/tingle-stone-tower-map-2.png",
+        description: "Buy the Stone Tower map from Tingle floating in Ikana Canyon.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Ikana Canyon::Tingle Clock Town Map": {
+        image1: "../Images/checks/ikana-canyon/tingle-clock-town-map-1.png",
+        image2: "../Images/checks/ikana-canyon/tingle-clock-town-map-2.png",
+        description: "Buy the Clock Town map from Tingle floating in Ikana Canyon.",
+        requirements: "Ranged Attack (to drop) + Rupees"
+      },
+      "Ikana Canyon::Pamelas Father": {
+        image1: "../Images/checks/ikana-canyon/pamelas-father-1.png",
+        image2: "../Images/checks/ikana-canyon/pamelas-father-2.png",
+        description: "Play the Song of Storms and Song of Healing in the Music Box House in Ikana Canyon.",
+        requirements: "Ocarina + Song of Storms + Song of Healing"
+      },
+      "Ikana Canyon::Poe Hut HP": {
+        image1: "../Images/checks/ikana-canyon/poe-hut-hp-1.png",
+        image2: "../Images/checks/ikana-canyon/poe-hut-hp-2.png",
+        description: "Complete the Poe Collector's challenge in Ikana Canyon to receive the Piece of Heart.",
+        requirements: "Hero's Bow + Combat"
+      },
+      // Secret Shrine
+      "Secret Shrine::Dinolfos Chest": {
+        image1: "../Images/checks/secret-shrine/dinolfos-chest-1.png",
+        image2: "../Images/checks/secret-shrine/dinolfos-chest-2.png",
+        description: "Defeat the Dinolfos in the Secret Shrine to spawn and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Secret Shrine::Wizzrobe Chest": {
+        image1: "../Images/checks/secret-shrine/wizzrobe-chest-1.png",
+        image2: "../Images/checks/secret-shrine/wizzrobe-chest-2.png",
+        description: "Defeat the Wizzrobe in the Secret Shrine to spawn and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Secret Shrine::Wart Chest": {
+        image1: "../Images/checks/secret-shrine/wart-chest-1.png",
+        image2: "../Images/checks/secret-shrine/wart-chest-2.png",
+        description: "Defeat the Wart in the Secret Shrine to spawn and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Secret Shrine::Garo Chest": {
+        image1: "../Images/checks/secret-shrine/garo-chest-1.png",
+        image2: "../Images/checks/secret-shrine/garo-chest-2.png",
+        description: "Defeat the Garo Master in the Secret Shrine to spawn and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Secret Shrine::Final Chest": {
+        image1: "../Images/checks/secret-shrine/final-chest-1.png",
+        image2: "../Images/checks/secret-shrine/final-chest-2.png",
+        description: "Complete the Secret Shrine challenges and open the final reward chest.",
+        requirements: "Check description / Standard area access"
+      },
+      // Stone Tower
+      "Stone Tower::Left Inverted Chest": {
+        image1: "../Images/checks/stone-tower/left-inverted-chest-1.png",
+        image2: "../Images/checks/stone-tower/left-inverted-chest-2.png",
+        description: "Flip Stone Tower upside down and open the left inverted chest.",
+        requirements: "Elegy of Emptiness + Light Arrows"
+      },
+      "Stone Tower::Center Inverted Chest": {
+        image1: "../Images/checks/stone-tower/center-inverted-chest-1.png",
+        image2: "../Images/checks/stone-tower/center-inverted-chest-2.png",
+        description: "Flip Stone Tower upside down and open the center inverted chest.",
+        requirements: "Elegy of Emptiness + Light Arrows"
+      },
+      "Stone Tower::Right Inverted Chest": {
+        image1: "../Images/checks/stone-tower/right-inverted-chest-1.png",
+        image2: "../Images/checks/stone-tower/right-inverted-chest-2.png",
+        description: "Flip Stone Tower upside down and open the right inverted chest.",
+        requirements: "Elegy of Emptiness + Light Arrows"
+      },
+      // Woodfall Temple
+      "Woodfall Temple::Small Key Chest": {
+        image1: "../Images/checks/woodfall-temple/small-key-chest-1.png",
+        image2: "../Images/checks/woodfall-temple/small-key-chest-2.png",
+        description: "Open the Small Key chest inside Woodfall Temple.",
+        requirements: "Temple Access"
+      },
+      "Woodfall Temple::Bow Chest": {
+        image1: "../Images/checks/woodfall-temple/bow-chest-1.png",
+        image2: "../Images/checks/woodfall-temple/bow-chest-2.png",
+        description: "Open the Hero's Bow chest inside Woodfall Temple.",
+        requirements: "Check description / Standard area access"
+      },
+      "Woodfall Temple::Boss Key Chest": {
+        image1: "../Images/checks/woodfall-temple/boss-key-chest-1.png",
+        image2: "../Images/checks/woodfall-temple/boss-key-chest-2.png",
+        description: "Open the Boss Key chest inside Woodfall Temple.",
+        requirements: "Temple Access"
+      },
+      "Woodfall Temple::Map Chest": {
+        image1: "../Images/checks/woodfall-temple/map-chest-1.png",
+        image2: "../Images/checks/woodfall-temple/map-chest-2.png",
+        description: "Open the Dungeon Map chest inside Woodfall Temple.",
+        requirements: "Temple Access"
+      },
+      "Woodfall Temple::Compass Chest": {
+        image1: "../Images/checks/woodfall-temple/compass-chest-1.png",
+        image2: "../Images/checks/woodfall-temple/compass-chest-2.png",
+        description: "Open the Compass chest inside Woodfall Temple.",
+        requirements: "Temple Access"
+      },
+      "Woodfall Temple::Heart Container": {
+        image1: "../Images/checks/woodfall-temple/heart-container-1.png",
+        image2: "../Images/checks/woodfall-temple/heart-container-2.png",
+        description: "Defeat Odolwa at the end of Woodfall Temple to claim the Heart Container.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Woodfall Temple::Odolwa Remains": {
+        image1: "../Images/checks/woodfall-temple/odolwa-remains-1.png",
+        image2: "../Images/checks/woodfall-temple/odolwa-remains-2.png",
+        description: "Defeat Odolwa at the end of Woodfall Temple to receive Odolwa's Remains.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Woodfall Temple::Entrance Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/entrance-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/entrance-stray-fairy-2.png",
+        description: "Collect the Stray Fairy near the entrance of Woodfall Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Entrance Chest Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/entrance-chest-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/entrance-chest-stray-fairy-2.png",
+        description: "Open the chest containing this Stray Fairy near Woodfall Temple's entrance.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Main Room Bubble Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/main-room-bubble-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/main-room-bubble-stray-fairy-2.png",
+        description: "Pop the bubble in the main room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Main Room Jar Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/main-room-jar-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/main-room-jar-stray-fairy-2.png",
+        description: "Break the jar in the main room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Main Room Deku Baba Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/main-room-deku-baba-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/main-room-deku-baba-stray-fairy-2.png",
+        description: "Defeat the Deku Baba in the main room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Main Room Switch Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/main-room-switch-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/main-room-switch-stray-fairy-2.png",
+        description: "Hit the switch in the main room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Platform Room Beehive Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/platform-room-beehive-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/platform-room-beehive-stray-fairy-2.png",
+        description: "Knock down the beehive in the platform room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Ranged Attack or Explosives"
+      },
+      "Woodfall Temple::Bridge Room Beehive Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/bridge-room-beehive-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/bridge-room-beehive-stray-fairy-2.png",
+        description: "Knock down the beehive in the bridge room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Ranged Attack or Explosives"
+      },
+      "Woodfall Temple::Bridge Room Skulltula Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/bridge-room-skulltula-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/bridge-room-skulltula-stray-fairy-2.png",
+        description: "Defeat the Skulltula in the bridge room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Dark Room Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/dark-room-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/dark-room-stray-fairy-2.png",
+        description: "Light the torches in the dark room of Woodfall Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Dragonfly Room Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/dragonfly-room-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/dragonfly-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the dragonfly room of Woodfall Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Pre-Boss Room Lower Right Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/pre-boss-room-lower-right-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/pre-boss-room-lower-right-stray-fairy-2.png",
+        description: "Collect the lower-right Stray Fairy in the Woodfall Temple pre-boss room.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Pre-Boss Room Upper Left Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/pre-boss-room-upper-left-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/pre-boss-room-upper-left-stray-fairy-2.png",
+        description: "Collect the upper-left Stray Fairy in the Woodfall Temple pre-boss room.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Pre-Boss Room Upper Right Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/pre-boss-room-upper-right-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/pre-boss-room-upper-right-stray-fairy-2.png",
+        description: "Collect the upper-right Stray Fairy in the Woodfall Temple pre-boss room.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Woodfall Temple::Pre-Boss Room Pillar Stray Fairy": {
+        image1: "../Images/checks/woodfall-temple/pre-boss-room-pillar-stray-fairy-1.png",
+        image2: "../Images/checks/woodfall-temple/pre-boss-room-pillar-stray-fairy-2.png",
+        description: "Collect the pillar Stray Fairy in the Woodfall Temple pre-boss room.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      // Snowhead Temple
+      "Snowhead Temple::Bridge Room Frozen Chest": {
+        image1: "../Images/checks/snowhead-temple/bridge-room-frozen-chest-1.png",
+        image2: "../Images/checks/snowhead-temple/bridge-room-frozen-chest-2.png",
+        description: "Melt the ice encasing the chest in the Snowhead Temple bridge room and open it.",
+        requirements: "Check description / Standard area access"
+      },
+      "Snowhead Temple::Map Chest": {
+        image1: "../Images/checks/snowhead-temple/map-chest-1.png",
+        image2: "../Images/checks/snowhead-temple/map-chest-2.png",
+        description: "Open the Dungeon Map chest inside Snowhead Temple.",
+        requirements: "Temple Access"
+      },
+      "Snowhead Temple::Compass Chest": {
+        image1: "../Images/checks/snowhead-temple/compass-chest-1.png",
+        image2: "../Images/checks/snowhead-temple/compass-chest-2.png",
+        description: "Open the Compass chest inside Snowhead Temple.",
+        requirements: "Temple Access"
+      },
+      "Snowhead Temple::Double Block Room Chest": {
+        image1: "../Images/checks/snowhead-temple/double-block-room-chest-1.png",
+        image2: "../Images/checks/snowhead-temple/double-block-room-chest-2.png",
+        description: "Open the chest inside the double block room of Snowhead Temple.",
+        requirements: "Check description / Standard area access"
+      },
+      "Snowhead Temple::Icicle Room Chest": {
+        image1: "../Images/checks/snowhead-temple/icicle-room-chest-1.png",
+        image2: "../Images/checks/snowhead-temple/icicle-room-chest-2.png",
+        description: "Open the chest inside the icicle room of Snowhead Temple.",
+        requirements: "Check description / Standard area access"
+      },
+      "Snowhead Temple::Fire Arrow Chest": {
+        image1: "../Images/checks/snowhead-temple/fire-arrow-chest-1.png",
+        image2: "../Images/checks/snowhead-temple/fire-arrow-chest-2.png",
+        description: "Open the Fire Arrow chest inside Snowhead Temple.",
+        requirements: "Goron Mask + Hero's Bow"
+      },
+      "Snowhead Temple::Boss Key Chest": {
+        image1: "../Images/checks/snowhead-temple/boss-key-chest-1.png",
+        image2: "../Images/checks/snowhead-temple/boss-key-chest-2.png",
+        description: "Open the Boss Key chest inside Snowhead Temple.",
+        requirements: "Temple Access"
+      },
+      "Snowhead Temple::Goht Remains": {
+        image1: "../Images/checks/snowhead-temple/goht-remains-1.png",
+        image2: "../Images/checks/snowhead-temple/goht-remains-2.png",
+        description: "Defeat Goht at the end of Snowhead Temple to receive Goht's Remains.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Snowhead Temple::Heart Container": {
+        image1: "../Images/checks/snowhead-temple/heart-container-1.png",
+        image2: "../Images/checks/snowhead-temple/heart-container-2.png",
+        description: "Defeat Goht at the end of Snowhead Temple to claim the Heart Container.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Snowhead Temple::Bridge Room Ledge Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/bridge-room-ledge-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/bridge-room-ledge-stray-fairy-2.png",
+        description: "Collect the ledge Stray Fairy in the Snowhead Temple bridge room.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Bridge Room Pillar Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/bridge-room-pillar-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/bridge-room-pillar-stray-fairy-2.png",
+        description: "Collect the pillar Stray Fairy in the Snowhead Temple bridge room.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Lower Map Room Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/lower-map-room-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/lower-map-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the lower map room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Upper Map Room Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/upper-map-room-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/upper-map-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the upper map room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Basement Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/basement-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/basement-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the basement of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Compass Room Ice Puzzle Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/compass-room-ice-puzzle-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/compass-room-ice-puzzle-stray-fairy-2.png",
+        description: "Solve the ice block puzzle near the compass room in Snowhead Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Compass Room Crate": {
+        image1: "../Images/checks/snowhead-temple/compass-room-crate-1.png",
+        image2: "../Images/checks/snowhead-temple/compass-room-crate-2.png",
+        description: "Break the crate near the compass room in Snowhead Temple to collect the Stray Fairy.",
+        requirements: "Check description / Standard area access"
+      },
+      "Snowhead Temple::Double Block Room Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/double-block-room-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/double-block-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the double block room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Icicle Room Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/icicle-room-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/icicle-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the icicle room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Switch Puzzle Ceiling Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/switch-puzzle-ceiling-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/switch-puzzle-ceiling-stray-fairy-2.png",
+        description: "Collect the ceiling Stray Fairy in the switch puzzle room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Main Room Wall Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/main-room-wall-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/main-room-wall-stray-fairy-2.png",
+        description: "Collect the wall Stray Fairy in the main pillar room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Pillar Room Freezards Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/pillar-room-freezards-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/pillar-room-freezards-stray-fairy-2.png",
+        description: "Defeat the Freezards in the pillar room of Snowhead Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Snow Room Stray Fairy": {
+        image1: "../Images/checks/snowhead-temple/snow-room-stray-fairy-1.png",
+        image2: "../Images/checks/snowhead-temple/snow-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy inside the snow room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Dinolfos Room Stray Fairy 1": {
+        image1: "../Images/checks/snowhead-temple/dinolfos-room-stray-fairy-1-1.png",
+        image2: "../Images/checks/snowhead-temple/dinolfos-room-stray-fairy-1-2.png",
+        description: "Collect the first Stray Fairy in the Dinolfos room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Snowhead Temple::Dinolfos Room Stray Fairy 2": {
+        image1: "../Images/checks/snowhead-temple/dinolfos-room-stray-fairy-2-1.png",
+        image2: "../Images/checks/snowhead-temple/dinolfos-room-stray-fairy-2-2.png",
+        description: "Collect the second Stray Fairy in the Dinolfos room of Snowhead Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      // Great Bay Temple
+      "Great Bay Temple::Map Chest": {
+        image1: "../Images/checks/great-bay-temple/map-chest-1.png",
+        image2: "../Images/checks/great-bay-temple/map-chest-2.png",
+        description: "Open the Dungeon Map chest inside Great Bay Temple.",
+        requirements: "Temple Access"
+      },
+      "Great Bay Temple::Compass Chest": {
+        image1: "../Images/checks/great-bay-temple/compass-chest-1.png",
+        image2: "../Images/checks/great-bay-temple/compass-chest-2.png",
+        description: "Open the Compass chest inside Great Bay Temple.",
+        requirements: "Temple Access"
+      },
+      "Great Bay Temple::Small Key Chest": {
+        image1: "../Images/checks/great-bay-temple/small-key-chest-1.png",
+        image2: "../Images/checks/great-bay-temple/small-key-chest-2.png",
+        description: "Open the Small Key chest inside Great Bay Temple.",
+        requirements: "Temple Access"
+      },
+      "Great Bay Temple::Boss Key Chest": {
+        image1: "../Images/checks/great-bay-temple/boss-key-chest-1.png",
+        image2: "../Images/checks/great-bay-temple/boss-key-chest-2.png",
+        description: "Open the Boss Key chest inside Great Bay Temple.",
+        requirements: "Temple Access"
+      },
+      "Great Bay Temple::Ice Arrow Chest": {
+        image1: "../Images/checks/great-bay-temple/ice-arrow-chest-1.png",
+        image2: "../Images/checks/great-bay-temple/ice-arrow-chest-2.png",
+        description: "Open the Ice Arrow chest inside Great Bay Temple.",
+        requirements: "Zora Mask + Hero's Bow"
+      },
+      "Great Bay Temple::Gyorg Remains": {
+        image1: "../Images/checks/great-bay-temple/gyorg-remains-1.png",
+        image2: "../Images/checks/great-bay-temple/gyorg-remains-2.png",
+        description: "Defeat Gyorg at the end of Great Bay Temple to receive Gyorg's Remains.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Great Bay Temple::Heart Container": {
+        image1: "../Images/checks/great-bay-temple/heart-container-1.png",
+        image2: "../Images/checks/great-bay-temple/heart-container-2.png",
+        description: "Defeat Gyorg at the end of Great Bay Temple to claim the Heart Container.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Great Bay Temple::Entrance Torches Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/entrance-torches-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/entrance-torches-stray-fairy-2.png",
+        description: "Light the torches near the entrance of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Water Control Room Skulltula Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/water-control-room-skulltula-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/water-control-room-skulltula-stray-fairy-2.png",
+        description: "Defeat the Skulltula in the water control room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Water Control Room Underwater Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/water-control-room-underwater-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/water-control-room-underwater-stray-fairy-2.png",
+        description: "Dive underwater in the water control room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Whirlpool Jar Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/whirlpool-jar-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/whirlpool-jar-stray-fairy-2.png",
+        description: "Break the jar in the whirlpool room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Whirlpool Barrel Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/whirlpool-barrel-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/whirlpool-barrel-stray-fairy-2.png",
+        description: "Break the barrel in the whirlpool room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Map Room Jar Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/map-room-jar-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/map-room-jar-stray-fairy-2.png",
+        description: "Break the jar in the map room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Bio Baba Chest Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/bio-baba-chest-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/bio-baba-chest-stray-fairy-2.png",
+        description: "Open the chest in the Bio Baba room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Dexihand Jar Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/dexihand-jar-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/dexihand-jar-stray-fairy-2.png",
+        description: "Break the jar in the Dexihand room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Green Valve Room Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/green-valve-room-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/green-valve-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the green valve room of Great Bay Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Lower Waterwheel Room Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/lower-waterwheel-room-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/lower-waterwheel-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the lower waterwheel room of Great Bay Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Upper Waterwheel Room Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/upper-waterwheel-room-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/upper-waterwheel-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the upper waterwheel room of Great Bay Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Seesaw Room Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/seesaw-room-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/seesaw-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the seesaw room of Great Bay Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Seesaw Room Barrel Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/seesaw-room-barrel-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/seesaw-room-barrel-stray-fairy-2.png",
+        description: "Break the barrel in the seesaw room of Great Bay Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Pre-Boss Room Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/pre-boss-room-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/pre-boss-room-stray-fairy-2.png",
+        description: "Collect the Stray Fairy in the Great Bay Temple pre-boss room.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Great Bay Temple::Pre-Boss Room Underwater Stray Fairy": {
+        image1: "../Images/checks/great-bay-temple/pre-boss-room-underwater-stray-fairy-1.png",
+        image2: "../Images/checks/great-bay-temple/pre-boss-room-underwater-stray-fairy-2.png",
+        description: "Dive underwater in the Great Bay Temple pre-boss room to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      // Stone Tower Temple
+      "Stone Tower Temple::Map Chest": {
+        image1: "../Images/checks/stone-tower-temple/map-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/map-chest-2.png",
+        description: "Open the Dungeon Map chest inside Stone Tower Temple.",
+        requirements: "Temple Access"
+      },
+      "Stone Tower Temple::Armos Room Chest": {
+        image1: "../Images/checks/stone-tower-temple/armos-room-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/armos-room-chest-2.png",
+        description: "Open the chest inside the Armos room of Stone Tower Temple.",
+        requirements: "Check description / Standard area access"
+      },
+      "Stone Tower Temple::Bridge Switch Chest": {
+        image1: "../Images/checks/stone-tower-temple/bridge-switch-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/bridge-switch-chest-2.png",
+        description: "Activate the bridge switch in Stone Tower Temple and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Stone Tower Temple::Compass Chest": {
+        image1: "../Images/checks/stone-tower-temple/compass-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/compass-chest-2.png",
+        description: "Open the Compass chest inside Stone Tower Temple.",
+        requirements: "Temple Access"
+      },
+      "Stone Tower Temple::Light Arrow Chest": {
+        image1: "../Images/checks/stone-tower-temple/light-arrow-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/light-arrow-chest-2.png",
+        description: "Open the Light Arrow chest inside Stone Tower Temple.",
+        requirements: "Elegy of Emptiness + Hero's Bow"
+      },
+      "Stone Tower Temple::Inverted Updraft Chest": {
+        image1: "../Images/checks/stone-tower-temple/inverted-updraft-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/inverted-updraft-chest-2.png",
+        description: "Open the chest in the updraft room after flipping Stone Tower Temple.",
+        requirements: "Elegy of Emptiness + Light Arrows"
+      },
+      "Stone Tower Temple::Death Armos Chest": {
+        image1: "../Images/checks/stone-tower-temple/death-armos-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/death-armos-chest-2.png",
+        description: "Defeat the Death Armos in Stone Tower Temple to spawn and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Stone Tower Temple::Big Key Chest": {
+        image1: "../Images/checks/stone-tower-temple/big-key-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/big-key-chest-2.png",
+        description: "Open the Boss Key chest inside Stone Tower Temple.",
+        requirements: "Temple Access"
+      },
+      "Stone Tower Temple::Twinmold Remains": {
+        image1: "../Images/checks/stone-tower-temple/twinmold-remains-1.png",
+        image2: "../Images/checks/stone-tower-temple/twinmold-remains-2.png",
+        description: "Defeat Twinmold at the top of inverted Stone Tower Temple to receive Twinmold's Remains.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Stone Tower Temple::Heart Container": {
+        image1: "../Images/checks/stone-tower-temple/heart-container-1.png",
+        image2: "../Images/checks/stone-tower-temple/heart-container-2.png",
+        description: "Defeat Twinmold at the top of inverted Stone Tower Temple to claim the Heart Container.",
+        requirements: "Boss Key + Temple Combat Gear"
+      },
+      "Stone Tower Temple::Statue Eye Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/statue-eye-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/statue-eye-stray-fairy-2.png",
+        description: "Collect the Stray Fairy near the statue eye in Stone Tower Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Death Armos Switch Stray Fairy Chest": {
+        image1: "../Images/checks/stone-tower-temple/death-armos-switch-stray-fairy-chest-1.png",
+        image2: "../Images/checks/stone-tower-temple/death-armos-switch-stray-fairy-chest-2.png",
+        description: "Hit the Death Armos switch in Stone Tower Temple and open the chest containing the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Basement Ledge Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/basement-ledge-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/basement-ledge-stray-fairy-2.png",
+        description: "Collect the ledge Stray Fairy in the basement of Stone Tower Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Bridge Crystal Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/bridge-crystal-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/bridge-crystal-stray-fairy-2.png",
+        description: "Hit the crystal switch near the bridge in Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Underwater Chest Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/underwater-chest-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/underwater-chest-stray-fairy-2.png",
+        description: "Open the underwater chest in Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Mirror Room Sun Block Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/mirror-room-sun-block-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/mirror-room-sun-block-stray-fairy-2.png",
+        description: "Melt the sun block in the mirror room of Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Mirror Room Sun Switch Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/mirror-room-sun-switch-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/mirror-room-sun-switch-stray-fairy-2.png",
+        description: "Hit the sun switch in the mirror room of Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Lava Room Ledge Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/lava-room-ledge-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/lava-room-ledge-stray-fairy-2.png",
+        description: "Collect the ledge Stray Fairy in the lava room of Stone Tower Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Lava Room Fire Ring Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/lava-room-fire-ring-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/lava-room-fire-ring-stray-fairy-2.png",
+        description: "Collect the fire ring Stray Fairy in the lava room of Stone Tower Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Thin Bridge Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/thin-bridge-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/thin-bridge-stray-fairy-2.png",
+        description: "Cross the thin bridge in Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Eyegore Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/eyegore-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/eyegore-stray-fairy-2.png",
+        description: "Defeat the Eyegore in Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Chest Infront of Boss Warp Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/chest-infront-of-boss-warp-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/chest-infront-of-boss-warp-stray-fairy-2.png",
+        description: "Open the chest in front of the boss warp in Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Updraft Room Frozen Eye Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/updraft-room-frozen-eye-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/updraft-room-frozen-eye-stray-fairy-2.png",
+        description: "Melt the frozen eye in the updraft room of Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Updraft Room Fire Ring Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/updraft-room-fire-ring-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/updraft-room-fire-ring-stray-fairy-2.png",
+        description: "Collect the fire ring Stray Fairy in the updraft room of Stone Tower Temple.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      "Stone Tower Temple::Wizzrobe Room Stray Fairy": {
+        image1: "../Images/checks/stone-tower-temple/wizzrobe-room-stray-fairy-1.png",
+        image2: "../Images/checks/stone-tower-temple/wizzrobe-room-stray-fairy-2.png",
+        description: "Defeat the Wizzrobe in Stone Tower Temple to collect the Stray Fairy.",
+        requirements: "Temple Access + Room-Specific Gear"
+      },
+      // Pirate Fortress
+      "Pirate Fortress::Exterior Ledge Chest": {
+        image1: "../Images/checks/pirate-fortress/exterior-ledge-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/exterior-ledge-chest-2.png",
+        description: "Open the exterior ledge chest at Pirate Fortress.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Exterior Sand Chest": {
+        image1: "../Images/checks/pirate-fortress/exterior-sand-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/exterior-sand-chest-2.png",
+        description: "Open the exterior sand chest at Pirate Fortress.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Exterior Corner Chest": {
+        image1: "../Images/checks/pirate-fortress/exterior-corner-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/exterior-corner-chest-2.png",
+        description: "Open the exterior corner chest at Pirate Fortress.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Maze Chest": {
+        image1: "../Images/checks/pirate-fortress/maze-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/maze-chest-2.png",
+        description: "Navigate the Pirate Fortress courtyard maze and open the chest.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Cage Shallow Chest": {
+        image1: "../Images/checks/pirate-fortress/cage-shallow-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/cage-shallow-chest-2.png",
+        description: "Open the shallow chest inside the Pirate Fortress cage area.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Cage Deep Chest": {
+        image1: "../Images/checks/pirate-fortress/cage-deep-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/cage-deep-chest-2.png",
+        description: "Open the deep chest inside the Pirate Fortress cage area.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Cage HP": {
+        image1: "../Images/checks/pirate-fortress/cage-hp-1.png",
+        image2: "../Images/checks/pirate-fortress/cage-hp-2.png",
+        description: "Collect the Piece of Heart inside the Pirate Fortress cage area.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Interior Lower Chest": {
+        image1: "../Images/checks/pirate-fortress/interior-lower-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/interior-lower-chest-2.png",
+        description: "Open the lower interior chest inside Pirate Fortress.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Interior Upper Chest": {
+        image1: "../Images/checks/pirate-fortress/interior-upper-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/interior-upper-chest-2.png",
+        description: "Open the upper interior chest inside Pirate Fortress.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Invisible Soldier": {
+        image1: "../Images/checks/pirate-fortress/invisible-soldier-1.png",
+        image2: "../Images/checks/pirate-fortress/invisible-soldier-2.png",
+        description: "Use the Lens of Truth in Pirate Fortress to find and help the invisible soldier.",
+        requirements: "Lens of Truth + Magic"
+      },
+      "Pirate Fortress::Hookshot Chest": {
+        image1: "../Images/checks/pirate-fortress/hookshot-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/hookshot-chest-2.png",
+        description: "Open the Hookshot chest inside Pirate Fortress.",
+        requirements: "Fortress Access"
+      },
+      "Pirate Fortress::Guard Room Chest": {
+        image1: "../Images/checks/pirate-fortress/guard-room-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/guard-room-chest-2.png",
+        description: "Open the chest inside the Pirate Fortress guard room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Tank Chest": {
+        image1: "../Images/checks/pirate-fortress/tank-chest-1.png",
+        image2: "../Images/checks/pirate-fortress/tank-chest-2.png",
+        description: "Open the chest inside the Pirate Fortress tank room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Pirate Fortress::Barrel Maze Zora Egg": {
+        image1: "../Images/checks/pirate-fortress/barrel-maze-zora-egg-1.png",
+        image2: "../Images/checks/pirate-fortress/barrel-maze-zora-egg-2.png",
+        description: "Collect the Zora Egg from the barrel maze in Pirate Fortress.",
+        requirements: "Hookshot + Bottle + Fortress Access"
+      },
+      "Pirate Fortress::Lava Room Zora Egg": {
+        image1: "../Images/checks/pirate-fortress/lava-room-zora-egg-1.png",
+        image2: "../Images/checks/pirate-fortress/lava-room-zora-egg-2.png",
+        description: "Collect the Zora Egg from the lava room in Pirate Fortress.",
+        requirements: "Hookshot + Bottle + Fortress Access"
+      },
+      "Pirate Fortress::Guard Room Zora Egg": {
+        image1: "../Images/checks/pirate-fortress/guard-room-zora-egg-1.png",
+        image2: "../Images/checks/pirate-fortress/guard-room-zora-egg-2.png",
+        description: "Collect the Zora Egg from the guard room in Pirate Fortress.",
+        requirements: "Hookshot + Bottle + Fortress Access"
+      },
+      "Pirate Fortress::Hookshot Room Zora Egg": {
+        image1: "../Images/checks/pirate-fortress/hookshot-room-zora-egg-1.png",
+        image2: "../Images/checks/pirate-fortress/hookshot-room-zora-egg-2.png",
+        description: "Collect the Zora Egg from the hookshot room in Pirate Fortress.",
+        requirements: "Hookshot + Bottle + Fortress Access"
+      },
+      // Beneath The Well
+      "Beneath The Well::Left Path Chest": {
+        image1: "../Images/checks/beneath-the-well/left-path-chest-1.png",
+        image2: "../Images/checks/beneath-the-well/left-path-chest-2.png",
+        description: "Open the chest along the left path Beneath the Well.",
+        requirements: "Check description / Standard area access"
+      },
+      "Beneath The Well::Right Path Chest": {
+        image1: "../Images/checks/beneath-the-well/right-path-chest-1.png",
+        image2: "../Images/checks/beneath-the-well/right-path-chest-2.png",
+        description: "Open the chest along the right path Beneath the Well.",
+        requirements: "Check description / Standard area access"
+      },
+      "Beneath The Well::Mirror Shield Chest": {
+        image1: "../Images/checks/beneath-the-well/mirror-shield-chest-1.png",
+        image2: "../Images/checks/beneath-the-well/mirror-shield-chest-2.png",
+        description: "Open the Mirror Shield chest Beneath the Well.",
+        requirements: "Captain's Hat / Combat"
+      },
+      "Beneath The Well::Cow": {
+        image1: "../Images/checks/beneath-the-well/cow-1.png",
+        image2: "../Images/checks/beneath-the-well/cow-2.png",
+        description: "Feed the Gibdo Beneath the Well and play Epona's Song for the cow.",
+        requirements: "Ocarina + Epona's Song"
+      },
+      // Ikana Castle
+      "Ikana Castle::Pillar HP": {
+        image1: "../Images/checks/ikana-castle/pillar-hp-1.png",
+        image2: "../Images/checks/ikana-castle/pillar-hp-2.png",
+        description: "Climb or reach the high pillar inside Ikana Castle to claim the Piece of Heart.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ikana Castle::Elegy of Emptiness": {
+        image1: "../Images/checks/ikana-castle/elegy-of-emptiness-1.png",
+        image2: "../Images/checks/ikana-castle/elegy-of-emptiness-2.png",
+        description: "Defeat Igos du Ikana in Ikana Castle to learn the Elegy of Emptiness.",
+        requirements: "Mirror Shield + Combat"
+      },
+      // The Moon
+      "The Moon::Deku Bonus HP": {
+        image1: "../Images/checks/the-moon/deku-bonus-hp-1.png",
+        image2: "../Images/checks/the-moon/deku-bonus-hp-2.png",
+        description: "Complete the Deku trial inside the Moon to earn the Piece of Heart.",
+        requirements: "Deku Mask"
+      },
+      "The Moon::Goron Bonus HP": {
+        image1: "../Images/checks/the-moon/goron-bonus-hp-1.png",
+        image2: "../Images/checks/the-moon/goron-bonus-hp-2.png",
+        description: "Complete the Goron trial inside the Moon to earn the Piece of Heart.",
+        requirements: "Goron Mask"
+      },
+      "The Moon::Zora Bonus HP": {
+        image1: "../Images/checks/the-moon/zora-bonus-hp-1.png",
+        image2: "../Images/checks/the-moon/zora-bonus-hp-2.png",
+        description: "Complete the Zora trial inside the Moon to earn the Piece of Heart.",
+        requirements: "Zora Mask"
+      },
+      "The Moon::Link Garo Chest": {
+        image1: "../Images/checks/the-moon/link-garo-chest-1.png",
+        image2: "../Images/checks/the-moon/link-garo-chest-2.png",
+        description: "Defeat the Garo in the Link trial inside the Moon to open the chest.",
+        requirements: "Sword / Combat + Required Gear"
+      },
+      "The Moon::Link Iron Knuckle Chest": {
+        image1: "../Images/checks/the-moon/link-iron-knuckle-chest-1.png",
+        image2: "../Images/checks/the-moon/link-iron-knuckle-chest-2.png",
+        description: "Defeat the Iron Knuckle in the Link trial inside the Moon to open the chest.",
+        requirements: "Sword / Combat + Required Gear"
+      },
+      "The Moon::Link Bonus HP": {
+        image1: "../Images/checks/the-moon/link-bonus-hp-1.png",
+        image2: "../Images/checks/the-moon/link-bonus-hp-2.png",
+        description: "Complete the Link trial inside the Moon to earn the Piece of Heart.",
+        requirements: "Sword / Combat + Required Gear"
+      },
+      "The Moon::Fierce Deity Mask": {
+        image1: "../Images/checks/the-moon/fierce-deity-mask-1.png",
+        image2: "../Images/checks/the-moon/fierce-deity-mask-2.png",
+        description: "Give up all qualifying masks to the child wearing Majora's Mask on the Moon to receive the Fierce Deity's Mask.",
+        requirements: "All Qualifying Masks"
+      },
+      "The Moon::Majora": {
+        image1: "../Images/checks/the-moon/majora-1.png",
+        image2: "../Images/checks/the-moon/majora-2.png",
+        description: "Defeat Majora on the Moon to complete the seed.",
+        requirements: "Oath to Order + Required Boss Remains"
+      },
+      // Swamp Skulltula House
+      "Swamp Skulltula House::Main Room Water Spider": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-water-spider-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-water-spider-2.png",
+        description: "Defeat the Gold Skulltula near the water in the main room of Swamp Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Main Room Lower Left Soil": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-lower-left-soil-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-lower-left-soil-2.png",
+        description: "Plant a bug in the lower-left soft soil patch in the main room and defeat the Skulltula.",
+        requirements: "Bottle (Bugs) + Combat"
+      },
+      "Swamp Skulltula House::Main Room Lower Right Soil": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-lower-right-soil-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-lower-right-soil-2.png",
+        description: "Plant a bug in the lower-right soft soil patch in the main room and defeat the Skulltula.",
+        requirements: "Bottle (Bugs) + Combat"
+      },
+      "Swamp Skulltula House::Main Room Pillar": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-pillar-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-pillar-2.png",
+        description: "Defeat the Gold Skulltula on the pillar in the main room of Swamp Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Main Room Jar": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-jar-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-jar-2.png",
+        description: "Break the jar in the main room of Swamp Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Main Room Upper Soil": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-upper-soil-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-upper-soil-2.png",
+        description: "Plant a bug in the upper soft soil patch in the main room and defeat the Skulltula.",
+        requirements: "Bottle (Bugs) + Combat"
+      },
+      "Swamp Skulltula House::Main Room Upper Pillar": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-upper-pillar-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-upper-pillar-2.png",
+        description: "Defeat the Gold Skulltula on the upper pillar in the main room of Swamp Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Main Room Near Ceiling": {
+        image1: "../Images/checks/swamp-skulltula-house/main-room-near-ceiling-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/main-room-near-ceiling-2.png",
+        description: "Defeat the Gold Skulltula near the ceiling in the main room of Swamp Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Monument Crate 1": {
+        image1: "../Images/checks/swamp-skulltula-house/monument-crate-1-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/monument-crate-1-2.png",
+        description: "Break the first crate in the monument room of Swamp Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Monument Crate 2": {
+        image1: "../Images/checks/swamp-skulltula-house/monument-crate-2-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/monument-crate-2-2.png",
+        description: "Break the second crate in the monument room of Swamp Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Monument Lower Wall": {
+        image1: "../Images/checks/swamp-skulltula-house/monument-lower-wall-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/monument-lower-wall-2.png",
+        description: "Defeat the Gold Skulltula on the lower wall of the monument room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Monument Torch": {
+        image1: "../Images/checks/swamp-skulltula-house/monument-torch-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/monument-torch-2.png",
+        description: "Defeat the Gold Skulltula near the torch in the monument room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Monument Spider": {
+        image1: "../Images/checks/swamp-skulltula-house/monument-spider-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/monument-spider-2.png",
+        description: "Defeat the Gold Skulltula in the monument room of Swamp Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Pot Room Jar": {
+        image1: "../Images/checks/swamp-skulltula-house/pot-room-jar-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/pot-room-jar-2.png",
+        description: "Break the jar in the pot room of Swamp Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Pot Room Pot 1": {
+        image1: "../Images/checks/swamp-skulltula-house/pot-room-pot-1-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/pot-room-pot-1-2.png",
+        description: "Break the first pot in the pot room of Swamp Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Pot Room Pot 2": {
+        image1: "../Images/checks/swamp-skulltula-house/pot-room-pot-2-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/pot-room-pot-2-2.png",
+        description: "Break the second pot in the pot room of Swamp Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Pot Room Behind Vines": {
+        image1: "../Images/checks/swamp-skulltula-house/pot-room-behind-vines-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/pot-room-behind-vines-2.png",
+        description: "Cut the vines in the pot room of Swamp Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Pot Room Wall": {
+        image1: "../Images/checks/swamp-skulltula-house/pot-room-wall-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/pot-room-wall-2.png",
+        description: "Defeat the Gold Skulltula on the wall of the pot room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Pot Room Beehive 1": {
+        image1: "../Images/checks/swamp-skulltula-house/pot-room-beehive-1-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/pot-room-beehive-1-2.png",
+        description: "Knock down the first beehive in the pot room to reveal the Gold Skulltula.",
+        requirements: "Ranged Attack or Explosives"
+      },
+      "Swamp Skulltula House::Pot Room Beehive 2": {
+        image1: "../Images/checks/swamp-skulltula-house/pot-room-beehive-2-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/pot-room-beehive-2-2.png",
+        description: "Knock down the second beehive in the pot room to reveal the Gold Skulltula.",
+        requirements: "Ranged Attack or Explosives"
+      },
+      "Swamp Skulltula House::Gold Room Pillar": {
+        image1: "../Images/checks/swamp-skulltula-house/gold-room-pillar-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/gold-room-pillar-2.png",
+        description: "Defeat the Gold Skulltula on the pillar in the gold room of Swamp Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Gold Room Beehive": {
+        image1: "../Images/checks/swamp-skulltula-house/gold-room-beehive-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/gold-room-beehive-2.png",
+        description: "Knock down the beehive in the gold room to reveal the Gold Skulltula.",
+        requirements: "Ranged Attack or Explosives"
+      },
+      "Swamp Skulltula House::Gold Room Wall": {
+        image1: "../Images/checks/swamp-skulltula-house/gold-room-wall-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/gold-room-wall-2.png",
+        description: "Defeat the Gold Skulltula on the wall of the gold room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Gold Room Near Ceiling": {
+        image1: "../Images/checks/swamp-skulltula-house/gold-room-near-ceiling-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/gold-room-near-ceiling-2.png",
+        description: "Defeat the Gold Skulltula near the ceiling in the gold room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Tree Room Tree 1": {
+        image1: "../Images/checks/swamp-skulltula-house/tree-room-tree-1-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/tree-room-tree-1-2.png",
+        description: "Knock the first tree in the tree room to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Tree Room Tree 2": {
+        image1: "../Images/checks/swamp-skulltula-house/tree-room-tree-2-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/tree-room-tree-2-2.png",
+        description: "Knock the second tree in the tree room to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Tree Room Tree 3": {
+        image1: "../Images/checks/swamp-skulltula-house/tree-room-tree-3-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/tree-room-tree-3-2.png",
+        description: "Knock the third tree in the tree room to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Tree Room Grass 1": {
+        image1: "../Images/checks/swamp-skulltula-house/tree-room-grass-1-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/tree-room-grass-1-2.png",
+        description: "Cut the grass in the first patch of the tree room to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Tree Room Grass 2": {
+        image1: "../Images/checks/swamp-skulltula-house/tree-room-grass-2-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/tree-room-grass-2-2.png",
+        description: "Cut the grass in the second patch of the tree room to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Swamp Skulltula House::Tree Room Beehive": {
+        image1: "../Images/checks/swamp-skulltula-house/tree-room-beehive-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/tree-room-beehive-2.png",
+        description: "Knock down the beehive in the tree room to reveal the Gold Skulltula.",
+        requirements: "Ranged Attack or Explosives"
+      },
+      "Swamp Skulltula House::Mask of Truth": {
+        image1: "../Images/checks/swamp-skulltula-house/mask-of-truth-1.png",
+        image2: "../Images/checks/swamp-skulltula-house/mask-of-truth-2.png",
+        description: "Collect 30 Swamp Skulltula tokens and speak with the cursed man by the exit of Swamp Skulltula House.",
+        requirements: "30 Swamp Skulltula Tokens"
+      },
+      // Ocean Skulltula House
+      "Ocean Skulltula House::Entrance Left Wall": {
+        image1: "../Images/checks/ocean-skulltula-house/entrance-left-wall-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/entrance-left-wall-2.png",
+        description: "Defeat the Gold Skulltula on the left entrance wall of Ocean Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Entrance Right Wall": {
+        image1: "../Images/checks/ocean-skulltula-house/entrance-right-wall-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/entrance-right-wall-2.png",
+        description: "Defeat the Gold Skulltula on the right entrance wall of Ocean Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Entrance Web": {
+        image1: "../Images/checks/ocean-skulltula-house/entrance-web-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/entrance-web-2.png",
+        description: "Burn the cobweb near the entrance of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Fire Arrows / Deku Stick / Fire"
+      },
+      "Ocean Skulltula House::Second Room Ceiling Edge": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-ceiling-edge-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-ceiling-edge-2.png",
+        description: "Defeat the Gold Skulltula along the ceiling edge of the second room in Ocean Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Second Room Ceiling Plank": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-ceiling-plank-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-ceiling-plank-2.png",
+        description: "Defeat the Gold Skulltula on the ceiling plank of the second room in Ocean Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Second Room Jar": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-jar-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-jar-2.png",
+        description: "Break the jar in the second room of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Second Room Webbed Hole": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-webbed-hole-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-webbed-hole-2.png",
+        description: "Burn the web covering the hole in the second room to reveal the Gold Skulltula.",
+        requirements: "Fire Arrows / Deku Stick / Fire"
+      },
+      "Ocean Skulltula House::Second Room Webbed Pot": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-webbed-pot-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-webbed-pot-2.png",
+        description: "Burn the web over the pot in the second room to reveal the Gold Skulltula.",
+        requirements: "Fire Arrows / Deku Stick / Fire"
+      },
+      "Ocean Skulltula House::Second Room Upper Pot": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-upper-pot-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-upper-pot-2.png",
+        description: "Break the upper pot in the second room of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Second Room Behind Skull 1": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-behind-skull-1-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-behind-skull-1-2.png",
+        description: "Defeat the Gold Skulltula behind the first skull ornament in the second room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Second Room Behind Skull 2": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-behind-skull-2-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-behind-skull-2-2.png",
+        description: "Defeat the Gold Skulltula behind the second skull ornament in the second room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Second Room Lower Pot": {
+        image1: "../Images/checks/ocean-skulltula-house/second-room-lower-pot-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/second-room-lower-pot-2.png",
+        description: "Break the lower pot in the second room of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Library Behind Picture": {
+        image1: "../Images/checks/ocean-skulltula-house/library-behind-picture-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/library-behind-picture-2.png",
+        description: "Check behind the picture in the Ocean Skulltula House library to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Library Behind Cabinet": {
+        image1: "../Images/checks/ocean-skulltula-house/library-behind-cabinet-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/library-behind-cabinet-2.png",
+        description: "Check behind the cabinet in the Ocean Skulltula House library to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Library On Bookshelf": {
+        image1: "../Images/checks/ocean-skulltula-house/library-on-bookshelf-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/library-on-bookshelf-2.png",
+        description: "Defeat the Gold Skulltula atop the bookshelf in the Ocean Skulltula House library.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Library Ceiling Edge": {
+        image1: "../Images/checks/ocean-skulltula-house/library-ceiling-edge-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/library-ceiling-edge-2.png",
+        description: "Defeat the Gold Skulltula along the ceiling edge of the Ocean Skulltula House library.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Library Behind Bookcase 1": {
+        image1: "../Images/checks/ocean-skulltula-house/library-behind-bookcase-1-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/library-behind-bookcase-1-2.png",
+        description: "Check behind the first bookcase in the Ocean Skulltula House library to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Library Behind Bookcase 2": {
+        image1: "../Images/checks/ocean-skulltula-house/library-behind-bookcase-2-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/library-behind-bookcase-2-2.png",
+        description: "Check behind the second bookcase in the Ocean Skulltula House library to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Library Hole Behind Picture": {
+        image1: "../Images/checks/ocean-skulltula-house/library-hole-behind-picture-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/library-hole-behind-picture-2.png",
+        description: "Check the hole behind the picture in the Ocean Skulltula House library to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Colored Skulls Ceiling Edge": {
+        image1: "../Images/checks/ocean-skulltula-house/colored-skulls-ceiling-edge-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/colored-skulls-ceiling-edge-2.png",
+        description: "Defeat the Gold Skulltula along the ceiling edge in the colored skulls room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Colored Skulls Chandelier 1": {
+        image1: "../Images/checks/ocean-skulltula-house/colored-skulls-chandelier-1-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/colored-skulls-chandelier-1-2.png",
+        description: "Defeat the Gold Skulltula on the first chandelier in the colored skulls room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Colored Skulls Chandelier 2": {
+        image1: "../Images/checks/ocean-skulltula-house/colored-skulls-chandelier-2-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/colored-skulls-chandelier-2-2.png",
+        description: "Defeat the Gold Skulltula on the second chandelier in the colored skulls room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Colored Skulls Chandelier 3": {
+        image1: "../Images/checks/ocean-skulltula-house/colored-skulls-chandelier-3-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/colored-skulls-chandelier-3-2.png",
+        description: "Defeat the Gold Skulltula on the third chandelier in the colored skulls room.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Colored Skulls Behind Picture": {
+        image1: "../Images/checks/ocean-skulltula-house/colored-skulls-behind-picture-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/colored-skulls-behind-picture-2.png",
+        description: "Check behind the picture in the colored skulls room to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Colored Skulls Pot": {
+        image1: "../Images/checks/ocean-skulltula-house/colored-skulls-pot-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/colored-skulls-pot-2.png",
+        description: "Break the pot in the colored skulls room to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Storage Web": {
+        image1: "../Images/checks/ocean-skulltula-house/storage-web-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/storage-web-2.png",
+        description: "Burn the web in the storage room of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Fire Arrows / Deku Stick / Fire"
+      },
+      "Ocean Skulltula House::Storage Crate": {
+        image1: "../Images/checks/ocean-skulltula-house/storage-crate-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/storage-crate-2.png",
+        description: "Break the crate in the storage room of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Storage Wall": {
+        image1: "../Images/checks/ocean-skulltula-house/storage-wall-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/storage-wall-2.png",
+        description: "Defeat the Gold Skulltula on the wall in the storage room of Ocean Skulltula House.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Storage Barrel": {
+        image1: "../Images/checks/ocean-skulltula-house/storage-barrel-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/storage-barrel-2.png",
+        description: "Break the barrel in the storage room of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Storage Behind Crate": {
+        image1: "../Images/checks/ocean-skulltula-house/storage-behind-crate-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/storage-behind-crate-2.png",
+        description: "Check behind the crate in the storage room of Ocean Skulltula House to reveal the Gold Skulltula.",
+        requirements: "Check description / Standard area access"
+      },
+      "Ocean Skulltula House::Wallet Upgrade": {
+        image1: "../Images/checks/ocean-skulltula-house/wallet-upgrade-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/wallet-upgrade-2.png",
+        description: "Collect 30 Ocean Skulltula tokens and speak with the cursed man in Ocean Skulltula House.",
+        requirements: "30 Ocean Skulltula Tokens"
+      },
+      "Ocean Skulltula House::Colored Skulls Chest": {
+        image1: "../Images/checks/ocean-skulltula-house/colored-skulls-chest-1.png",
+        image2: "../Images/checks/ocean-skulltula-house/colored-skulls-chest-2.png",
+        description: "Solve the colored skulls puzzle in Ocean Skulltula House to unlock and open the chest.",
+        requirements: "Check description / Standard area access"
+      }
+    };
+
+    function slugify(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+    }
+
+    function renderGuide() {
+      const container = document.getElementById("guideAreasContainer");
+      const jumpSelect = document.getElementById("areaJumpSelect");
+
+      const areaMap = new Map();
+      Object.entries(checkMetadata).forEach(([key, meta]) => {
+        const sepIndex = key.indexOf("::");
+        if (sepIndex === -1) return;
+        const areaName = key.slice(0, sepIndex);
+        const checkName = key.slice(sepIndex + 2);
+        if (!areaMap.has(areaName)) {
+          areaMap.set(areaName, []);
+        }
+        areaMap.get(areaName).push({ checkName, meta });
+      });
+
+      const areaEntries = Array.from(areaMap.entries());
+      jumpSelect.innerHTML = `<option value="all">All Regions (${areaEntries.length})</option>`;
+      let html = "";
+
+      areaEntries.forEach(([areaName, checks]) => {
+        const areaId = `area-${slugify(areaName)}`;
+
+        const option = document.createElement("option");
+        option.value = areaId;
+        option.textContent = `${areaName} (${checks.length})`;
+        jumpSelect.appendChild(option);
+
+        const cardsHtml = checks.map(({ checkName, meta }) => {
+          const areaSlug = slugify(areaName);
+          const checkSlug = slugify(checkName);
+          const fallbackPaths = [
+            meta.image1 || meta.image || `../Images/checks/${areaSlug}/${checkSlug}-1.png`,
+            meta.image2 || `../Images/checks/${areaSlug}/${checkSlug}-2.png`
+          ];
+          const imagePaths = Array.isArray(meta.images) && meta.images.length > 0
+            ? meta.images
+            : fallbackPaths;
+          const isCarousel = imagePaths.length > 2;
+          const slotsHtml = imagePaths.map((imgPath, idx) => {
+            const fileName = imgPath.split("/").pop();
+            return `
+              <div class="check-image-slot">
+                <img src="${imgPath}" alt="${checkName} (${idx + 1})" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <div class="check-image-placeholder" style="display: none;">
+                  <i class="fa-regular fa-image"></i>
+                  <span>${fileName}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+          const description = meta.description || `Location check inside ${areaName}.`;
+          const readableReq = meta.requirements || "No special requirements.";
+
+          return `
+            <article class="check-card" data-search="${(areaName + " " + checkName + " " + description + " " + readableReq).toLowerCase()}">
+              <div class="check-images-wrapper" data-total-images="${imagePaths.length}">
+                <div class="${isCarousel ? "check-images-carousel" : "check-images-row"}">
+                  ${slotsHtml}
+                </div>
+                ${isCarousel ? `
+                  <button type="button" class="carousel-nav-btn carousel-prev" aria-label="Previous photos">
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button type="button" class="carousel-nav-btn carousel-next" aria-label="Next photos">
+                    <i class="fa-solid fa-chevron-right"></i>
+                  </button>
+                  <div class="carousel-counter">1–2 / ${imagePaths.length}</div>
+                ` : ""}
+              </div>
+              <div class="check-body">
+                <h3 class="check-title">${checkName}</h3>
+                <p class="check-description">${description}</p>
+                <div class="obtain-box">
+                  <div class="obtain-header">
+                    <i class="fa-solid fa-key"></i> Items Needed
+                  </div>
+                  <div class="obtain-text">${readableReq}</div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        html += `
+          <details class="area-section" id="${areaId}">
+            <summary class="area-header">
+              <h2><i class="fa-solid fa-location-dot"></i> ${areaName}</h2>
+              <div class="area-meta">
+                <span class="check-count-badge">${checks.length} Checks</span>
+                <i class="fa-solid fa-chevron-down area-chevron"></i>
+              </div>
+            </summary>
+            <div class="checklist-grid">
+              ${cardsHtml}
+            </div>
+          </details>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Full-size Image Lightbox Controls
+    function openImageLightbox(srcUrl, captionText) {
+      const lightbox = document.getElementById("imageLightbox");
+      const img = document.getElementById("imageLightboxImg");
+      const caption = document.getElementById("imageLightboxCaption");
+      img.src = srcUrl;
+      img.alt = captionText;
+      caption.textContent = captionText;
+      lightbox.classList.add("open");
+    }
+
+    function closeImageLightbox() {
+      const lightbox = document.getElementById("imageLightbox");
+      const img = document.getElementById("imageLightboxImg");
+      lightbox.classList.remove("open");
+      img.src = "";
+    }
+
+    // Live Search & Region Filtering
+    document.addEventListener("DOMContentLoaded", () => {
+      renderGuide();
+
+      const container = document.getElementById("guideAreasContainer");
+      const lightbox = document.getElementById("imageLightbox");
+      const lightboxClose = document.getElementById("imageLightboxClose");
+
+      container.addEventListener("click", (event) => {
+        const navBtn = event.target.closest(".carousel-nav-btn");
+        if (navBtn) {
+          const wrapper = navBtn.closest(".check-images-wrapper");
+          const track = wrapper?.querySelector(".check-images-carousel");
+          if (!track) return;
+          const step = Math.max(track.clientWidth * 0.5, 200);
+          track.scrollBy({
+            left: navBtn.classList.contains("carousel-prev") ? -step : step,
+            behavior: "smooth"
+          });
+          return;
+        }
+
+        const slot = event.target.closest(".check-image-slot");
+        if (!slot) return;
+        const img = slot.querySelector("img");
+        if (!img || img.style.display === "none" || !img.getAttribute("src")) return;
+        const card = slot.closest(".check-card");
+        const title = card ? card.querySelector(".check-title")?.textContent?.trim() : "";
+        const caption = title ? `${title} — ${img.alt}` : img.alt;
+        openImageLightbox(img.getAttribute("src"), caption);
+      });
+
+      lightboxClose.addEventListener("click", closeImageLightbox);
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) {
+          closeImageLightbox();
+        }
+      });
+
+      container.addEventListener("scroll", (event) => {
+        const track = event.target.closest(".check-images-carousel");
+        if (!track) return;
+        const wrapper = track.closest(".check-images-wrapper");
+        const counter = wrapper?.querySelector(".carousel-counter");
+        const total = Number(wrapper?.dataset.totalImages || 0);
+        if (!counter || total <= 2) return;
+        const slotWidth = track.clientWidth * 0.5 || 1;
+        const firstVisible = Math.min(total - 1, Math.max(0, Math.round(track.scrollLeft / slotWidth)));
+        const secondVisible = Math.min(total, firstVisible + 2);
+        counter.textContent = `${firstVisible + 1}–${secondVisible} / ${total}`;
+      }, true);
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && lightbox.classList.contains("open")) {
+          closeImageLightbox();
+        }
+      });
+
+      const searchInput = document.getElementById("guideSearchInput");
+      const jumpSelect = document.getElementById("areaJumpSelect");
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        const selectedArea = jumpSelect.value;
+
+        document.querySelectorAll(".area-section").forEach(section => {
+          const matchesArea = selectedArea === "all" || section.id === selectedArea;
+          if (!matchesArea) {
+            section.style.display = "none";
+            return;
+          }
+
+          let visibleCards = 0;
+          section.querySelectorAll(".check-card").forEach(card => {
+            const haystack = card.getAttribute("data-search") || "";
+            const isMatch = !query || haystack.includes(query);
+            card.style.display = isMatch ? "flex" : "none";
+            if (isMatch) visibleCards++;
+          });
+
+          section.style.display = visibleCards > 0 ? "block" : "none";
+          if (query && visibleCards > 0) {
+            section.setAttribute("open", "true");
+          }
+        });
+      }
+
+      searchInput.addEventListener("input", applyFilters);
+      jumpSelect.addEventListener("change", applyFilters);
+    });
+  </script>
+</body>
+</html>
