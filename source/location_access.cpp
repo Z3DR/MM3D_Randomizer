@@ -2900,6 +2900,7 @@ void AreaTable_Init() {
 
 	areaTable[STONE_TOWER_TEMPLE_ENTRANCE] = Area("Stone Tower Temple Entrance", "Stone Tower Temple Entrance", STONE_TOWER_TEMPLE, {
 		//Events
+		EventAccess(&EntranceSunSwitchUpright, {[]{return CanUse(LIGHT_ARROWS);}}),
 	},
 	{
 		//Locations
@@ -3039,17 +3040,18 @@ void AreaTable_Init() {
 		Entrance(STONE_TOWER_TEMPLE_THIN_BRIDGE_ROOM, {[]{return false;}}),//One Way Door
 	});
 
-	areaTable[STONE_TOWER_TEMPLE_INVERTED_ENTRANCE] = Area("Inverted Stone Tower Temple Entrance Room", "Inverted Stone Tower Temple Entrance Room", STONE_TOWER_TEMPLE, {
+	areaTable[STONE_TOWER_TEMPLE_INVERTED_ENTRANCE] = Area("Inverted Stone Tower Temple Entrance", "Inverted Stone Tower Temple Entrance", STONE_TOWER_TEMPLE, {
 		//Events
 	},
 	{
 		//Locations
-		LocationAccess(ST_SF_BOSS_WARP, {[] {return CanUse(LIGHT_ARROWS);}}),//Shoot sun switch while upright
+		LocationAccess(ST_SF_BOSS_WARP, {[] {return EntranceSunSwitchUpright;}}),//Shoot sun switch while upright
 	},
 	{
 		//Exits
 		Entrance(STONE_TOWER_TEMPLE_UPDRAFT_ROOM, {[]{return true;}}),
 		Entrance(STONE_TOWER_TEMPLE_INVERTED_EYEGORE_ROOM, {[]{return Hookshot && InvertedChestSpawn && SmallKeys(StoneTowerTempleKeys, 4);}}),
+		Entrance(INVERTED_STONE_TOWER, {[]{return true;}}),
 	});
 
 	areaTable[STONE_TOWER_TEMPLE_UPDRAFT_ROOM] = Area("Inverted Stone Tower Temple Updraft Room", "Inverted Stone Tower Temple Updraft Room", STONE_TOWER_TEMPLE, {

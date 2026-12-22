@@ -183,10 +183,11 @@ struct BlueWarpLanding {
   AreaKey landing;
   u16 index;
 };
-static const std::array<BlueWarpLanding, 4> blueWarpLandings = {{
+static const std::array<BlueWarpLanding, 5> blueWarpLandings = {{
   {WOODFALL,                  WOODFALL,                      0x8610},
   {SNOWHEAD,                  SNOWHEAD,                      0xB210},
   {STONE_TOWER,               STONE_TOWER,                   0xAA20},
+  {INVERTED_STONE_TOWER,      INVERTED_STONE_TOWER,          0xAC10},
   {ZORA_CAPE_TEMPLE_PLATFORM, ZORA_CAPE_TEMPLE_PLATFORM,     0x6A70},
 }};
 
@@ -199,7 +200,7 @@ struct BlueWarpDungeon {
 static const std::array<BlueWarpDungeon, BLUE_WARP_OVERRIDES_COUNT> blueWarpDungeons = {{
   {WOODFALL_TEMPLE_ENTRANCE,    WOODFALL,                  WOODFALL_TEMPLE_BOSS_ROOM,    WOODFALL_TEMPLE_PRINCESS_ROOM},
   {SNOWHEAD_TEMPLE_ENTRANCE,    SNOWHEAD,                  SNOWHEAD_TEMPLE_BOSS_ROOM,    SNOWHEAD},
-  //Twinmold is reached through the inverted temple, whose door isn't shuffled, so its warp stays vanilla
+  //Twinmold is reached through the inverted temple, so its warp follows that door and not the upright one
   {STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER, STONE_TOWER_TEMPLE_BOSS_ROOM, IKANA_CANYON},
   {GREAT_BAY_TEMPLE_ENTRANCE,   ZORA_CAPE_TEMPLE_PLATFORM, GREAT_BAY_TEMPLE_BOSS_ROOM,   ZORA_CAPE},
 }};
@@ -441,7 +442,7 @@ void ShuffleAllEntrances() {
   noRandomEntrances = true;
 
   //Index: the entrance the game uses for this door (scene << 9 | spawn << 4). Values from
-  //mm3d-practice-tools entrances.h. Blue warps stay vanilla for now (phase 1b).
+  //mm3d-practice-tools entrances.h.
   std::vector<EntranceInfoPair> entranceShuffleTable = {
                              //Parent Region                     Connected Region                  index
     {{EntranceType::Dungeon,   WOODFALL,                         WOODFALL_TEMPLE_ENTRANCE,         0x3000},
@@ -452,6 +453,8 @@ void ShuffleAllEntrances() {
      {EntranceType::Dungeon,   GREAT_BAY_TEMPLE_ENTRANCE,        ZORA_CAPE_TEMPLE_PLATFORM,        0x6A70}},
     {{EntranceType::Dungeon,   STONE_TOWER,                      STONE_TOWER_TEMPLE_ENTRANCE,      0x2600},
      {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_ENTRANCE,      STONE_TOWER,                      0xAA20}},
+    {{EntranceType::Dungeon,   INVERTED_STONE_TOWER,             STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, 0x2A00},
+     {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER,         0xAC10}},
   };
 
   SetAllEntrancesData(entranceShuffleTable);
