@@ -550,18 +550,6 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
 void CreateEntranceOverrides() {
   entranceOverrides.clear();
   blueWarpOverrides = {};
-#if ENTRANCE_TEST == 1
-  //Hard-coded test of the generator -> patch path (make entrance_test=1), same pairs as the patch's test:
-  //Woodfall -> Woodfall Temple door leads to Snowhead Temple, Snowhead Temple's exit leads out to Woodfall.
-  entranceOverrides.push_back({0x3000, 0x3C00, 0, 0});
-  entranceOverrides.push_back({0xB210, 0x8610, 0, 0});
-  return;
-#elif ENTRANCE_TEST == 2
-  //South Clock Town -> North Clock Town leads to Laundry Pool, Laundry Pool's exit leads to North Clock Town.
-  entranceOverrides.push_back({0xD620, 0xDA00, 0, 0});
-  entranceOverrides.push_back({0xD860, 0xD840, 0, 0});
-  return;
-#endif
   if (noRandomEntrances) {
     return;
   }

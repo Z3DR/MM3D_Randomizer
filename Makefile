@@ -68,12 +68,6 @@ ifneq ($(debug_app),0)
 	CXXFLAGS += -g -DENABLE_DEBUG
 endif
 
-# Hard-coded entrance overrides written by the generator, for testing (see CreateEntranceOverrides).
-entrance_test ?= 0
-ifneq ($(entrance_test), 0)
-	CFLAGS += -DENTRANCE_TEST=$(entrance_test)
-	CXXFLAGS += -DENTRANCE_TEST=$(entrance_test)
-endif
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing
@@ -181,8 +175,8 @@ all: $(BUILD) $(GFXBUILD) $(DEPSDIR) $(ROMFS_T3XFILES) $(T3XHFILES)
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 
 $(BUILD):
-#	@git submodule update --init
-	$(MAKE) -C Z3DR/code/ entrance_test=0
+	@git submodule update --init
+	$(MAKE) -C Z3DR/code/
 	@$(TOPDIR)/write_version.sh
 	@mv Z3DR/code/basecode.ips $(ROMFS)/basecode.ips
 	@mv Z3DR/code/basecode1.1.ips $(ROMFS)/basecode1.1.ips
