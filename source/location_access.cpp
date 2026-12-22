@@ -3217,7 +3217,7 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(GIANTS_OATH_AREA, {[]{return StoneTowerClear;}}),
-		Entrance(STONE_TOWER_TEMPLE, {[]{return CanUse(LIGHT_ARROWS) && CanUse(GIANTS_MASK);}}),
+		Entrance(IKANA_CANYON, {[]{return CanUse(LIGHT_ARROWS) && CanUse(GIANTS_MASK);}}),//Blue warp
 	});
 
 	areaTable[GIANTS_OATH_AREA] = Area("Oath to Order", "Oath to Order", GIANTS_OATH_AREA, {

@@ -15,6 +15,7 @@
 #include <map>
 
 std::vector<rnd::EntranceOverride> entranceOverrides = {}; //entrance overrides list
+std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides = {}; //per boss blue warp destination, 0 for vanilla
 bool noRandomEntrances = true;
 
 typedef struct {
@@ -177,6 +178,84 @@ static void ConfirmReplacement(Entrance* entrance, Entrance* targetEntrance) {
   }
 }
 
+struct BlueWarpLanding {
+  AreaKey outside;
+  AreaKey landing;
+  u16 index;
+};
+static const std::array<BlueWarpLanding, 4> blueWarpLandings = {{
+  {WOODFALL,                  WOODFALL,                      0x8610},
+  {SNOWHEAD,                  SNOWHEAD,                      0xB210},
+  {STONE_TOWER,               STONE_TOWER,                   0xAA20},
+  {ZORA_CAPE_TEMPLE_PLATFORM, ZORA_CAPE_TEMPLE_PLATFORM,     0x6A70},
+}};
+
+struct BlueWarpDungeon {
+  AreaKey entrance;
+  AreaKey outside;
+  AreaKey bossRoom;
+  AreaKey vanillaTarget;
+};
+static const std::array<BlueWarpDungeon, BLUE_WARP_OVERRIDES_COUNT> blueWarpDungeons = {{
+  {WOODFALL_TEMPLE_ENTRANCE,    WOODFALL,                  WOODFALL_TEMPLE_BOSS_ROOM,    WOODFALL_TEMPLE_PRINCESS_ROOM},
+  {SNOWHEAD_TEMPLE_ENTRANCE,    SNOWHEAD,                  SNOWHEAD_TEMPLE_BOSS_ROOM,    SNOWHEAD},
+  //Twinmold is reached through the inverted temple, whose door isn't shuffled, so its warp stays vanilla
+  {STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER, STONE_TOWER_TEMPLE_BOSS_ROOM, IKANA_CANYON},
+  {GREAT_BAY_TEMPLE_ENTRANCE,   ZORA_CAPE_TEMPLE_PLATFORM, GREAT_BAY_TEMPLE_BOSS_ROOM,   ZORA_CAPE},
+}};
+static std::array<Entrance*, BLUE_WARP_OVERRIDES_COUNT> blueWarpExits = {};
+static Entrance* princessRoomExit = nullptr;
+
+static Entrance* GetDungeonExit(AreaKey dungeonEntrance) {
+  for (Entrance& exit : AreaTable(dungeonEntrance)->exits) {
+    if (exit.GetType() == EntranceType::Dungeon) {
+      return &exit;
+    }
+  }
+  return nullptr;
+}
+
+//Region outside the door that now leads to this dungeon, or NONE if its exit isn't placed yet
+static AreaKey GetDungeonOutside(const BlueWarpDungeon& dungeon) {
+  Entrance* dungeonExit = GetDungeonExit(dungeon.entrance);
+  return dungeonExit == nullptr ? NONE : dungeonExit->GetConnectedRegionKey();
+}
+
+static const BlueWarpLanding* GetBlueWarpLanding(AreaKey outside) {
+  for (const BlueWarpLanding& landing : blueWarpLandings) {
+    if (landing.outside == outside) {
+      return &landing;
+    }
+  }
+  return nullptr;
+}
+
+static void FindBlueWarpExits() {
+  for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
+    blueWarpExits[i] = AreaTable(blueWarpDungeons[i].bossRoom)->GetExit(blueWarpDungeons[i].vanillaTarget);
+  }
+  princessRoomExit = AreaTable(WOODFALL_TEMPLE_PRINCESS_ROOM)->GetExit(WOODFALL);
+}
+
+static void SetBlueWarps() {
+  const AreaKey woodfallTempleOutside = GetDungeonOutside(blueWarpDungeons[0]);
+  princessRoomExit->Connect(woodfallTempleOutside == NONE ? WOODFALL : woodfallTempleOutside);
+
+  for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
+    const BlueWarpDungeon& dungeon = blueWarpDungeons[i];
+    if (dungeon.bossRoom == WOODFALL_TEMPLE_BOSS_ROOM) {
+      continue;
+    }
+    const AreaKey outside = GetDungeonOutside(dungeon);
+    const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
+    if (outside == dungeon.outside || landing == nullptr) {
+      blueWarpExits[i]->Connect(dungeon.vanillaTarget);
+    } else {
+      blueWarpExits[i]->Connect(landing->landing);
+    }
+  }
+}
+
 //Locations reachable in the vanilla world with every advancement item still in the pool.
 //Not every location is reachable before the dungeon rewards and other fixed items are placed,
 //so a shuffle is checked against this instead of against all locations.
@@ -200,6 +279,7 @@ static bool ValidateWorld(Entrance* entrancePlaced) {
   PlacementLog_Msg("Validating world\n");
 
   // Check that every location reachable before the shuffle still is
+  SetBlueWarps();
   SearchWithAllAdvancementItems();
   for (LocationKey loc : reachableBeforeShuffle) {
     if (!Location(loc)->IsAddedToPool()) {
@@ -375,6 +455,7 @@ void ShuffleAllEntrances() {
   };
 
   SetAllEntrancesData(entranceShuffleTable);
+  FindBlueWarpExits();
   RecordReachableBeforeShuffle();
   // one_way_entrance_pools = OrderedDict()
   std::map<EntranceType, std::vector<Entrance*>> entrancePools = {};
@@ -446,6 +527,7 @@ void ShuffleAllEntrances() {
   for (auto& pool : entrancePools) {
     ShuffleEntrancePool(pool.second, targetEntrancePools[pool.first]);
   }
+  SetBlueWarps();
 }
 
 //Other entrance indexes for the same door as a table index:
@@ -456,6 +538,7 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
     case 0x3C00: return {0x3C10};
     case 0x2600: return {0x2610};
     case 0x8C00: return {0x8C10};
+    case 0x8610: return {0x8630}; //Woodfall from the Deku Princess's room
     default:     return {};
   }
 }
@@ -463,6 +546,7 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
 //Create the set of entrances that will be overridden
 void CreateEntranceOverrides() {
   entranceOverrides.clear();
+  blueWarpOverrides = {};
 #if ENTRANCE_TEST == 1
   //Hard-coded test of the generator -> patch path (make entrance_test=1), same pairs as the patch's test:
   //Woodfall -> Woodfall Temple door leads to Snowhead Temple, Snowhead Temple's exit leads out to Woodfall.
@@ -518,6 +602,22 @@ void CreateEntranceOverrides() {
     message = "\tReplacement " + std::to_string(replacementIndex) + "\n";
     PlacementLog_Msg(message);
   }
+
+  for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
+    const AreaKey outside = GetDungeonOutside(blueWarpDungeons[i]);
+    const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
+    if (outside != blueWarpDungeons[i].outside && landing != nullptr) {
+      blueWarpOverrides[i] = landing->index;
+    }
+  }
+}
+
+std::vector<Entrance*> GetBlueWarpExits() {
+  return std::vector<Entrance*>(blueWarpExits.begin(), blueWarpExits.end());
+}
+
+Entrance* GetPrincessRoomExit() {
+  return princessRoomExit;
 }
 
 std::vector<std::list<Entrance*>> playthroughEntrances;

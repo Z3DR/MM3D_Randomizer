@@ -10,9 +10,11 @@
 
 #include "rnd/entrance.h"
 
+#include <array>
 #include <vector>
 
 extern std::vector<rnd::EntranceOverride> entranceOverrides;
+extern std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides;
 
 enum class EntranceType {
     None,
@@ -232,3 +234,5 @@ void CreateEntranceOverrides();
 
 extern std::vector<std::list<Entrance*>> playthroughEntrances;
 extern bool noRandomEntrances;
+std::vector<Entrance*> GetBlueWarpExits();
+Entrance* GetPrincessRoomExit();

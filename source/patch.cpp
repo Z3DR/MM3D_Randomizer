@@ -165,6 +165,12 @@ bool WriteAllPatches() {
     return false;
   }
 
+  patchOffset = V_TO_P(RBLUEWARPOVERRIDES_ADDR);
+  patchSize = sizeof(u16) * blueWarpOverrides.size();
+  if (!WritePatch(patchOffset, patchSize, (char*)blueWarpOverrides.data(), code, bytesWritten, totalRW, buf)) {
+    return false;
+  }
+
   /*-------------------------
   |     gSettingsContext    |
   --------------------------*/
