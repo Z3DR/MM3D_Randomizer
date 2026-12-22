@@ -311,6 +311,7 @@ namespace Logic {
 	bool WoodfallLadder = false;
 	bool UpdraftRoomSwitchUpright = false;
 	bool UpdraftRoomSwitchInverted = false;
+	bool EntranceSunSwitchUpright = false;
 	bool DekuTrialClear = false;
 	bool GoronTrialClear = false;
 	bool ZoraTrialClear = false;
@@ -895,6 +896,7 @@ namespace Logic {
 	WoodfallLadder = false;
 	UpdraftRoomSwitchUpright = false;
 	UpdraftRoomSwitchInverted = false;
+	EntranceSunSwitchUpright = false;
 	DekuTrialClear = false;
 	GoronTrialClear = false;
 	ZoraTrialClear = false;

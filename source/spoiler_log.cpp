@@ -5,7 +5,7 @@
 #include "item_list.hpp"
 #include "item_location.hpp"
 #include "music_streams.hpp"
-//#include "entrance.hpp"
+#include "entrance.hpp"
 #include "random.hpp"
 #include "settings.hpp"
 //#include "trial.hpp"
@@ -446,29 +446,25 @@ void SpoilerLog_WriteIngameData() {
     }
 
 
-/*
-//Writes a shuffled entrance to the specified node
-static void WriteShuffledEntrance(
-  tinyxml2::XMLElement* parentNode,
-  Entrance* entrance,
-  const bool withPadding = false
-) {
-  auto node = parentNode->InsertNewChildElement("entrance");
-  node->SetAttribute("name", entrance->GetName().c_str());
-  auto text = entrance->GetConnectedRegion()->regionName + " from " + entrance->GetReplacement()->GetParentRegion()->regionName;
-  node->SetText(text.c_str());
-
-  if (withPadding) {
-    constexpr int16_t LONGEST_NAME = 56; //The longest name of a vanilla entrance
-
-    //Insert padding so we get a kind of table in the XML document
-    int16_t requiredPadding = LONGEST_NAME - entrance->GetName().length();
-    if (requiredPadding > 0) {
-      std::string padding(requiredPadding, ' ');
-      node->SetAttribute("_", padding.c_str());
-    }
+//Region name without the given suffix, e.g. "Snowhead Temple Entrance" -> "Snowhead Temple"
+static std::string RegionNameWithout(const Area* region, const std::string& suffix) {
+  const std::string& name = region->regionName;
+  if (name.length() > suffix.length() && name.compare(name.length() - suffix.length(), suffix.length(), suffix) == 0) {
+    return name.substr(0, name.length() - suffix.length());
   }
-}*/
+  return name;
+}
+
+static void WriteEntranceRow(tinyxml2::XMLElement* parentNode, const std::string& name, const std::string& destination) {
+  constexpr size_t LONGEST_NAME = 32;
+
+  auto node = parentNode->InsertNewChildElement("entrance");
+  node->SetAttribute("name", name.c_str());
+  if (name.length() < LONGEST_NAME) {
+    node->SetAttribute("_", std::string(LONGEST_NAME - name.length(), ' ').c_str());
+  }
+  node->SetText(destination.c_str());
+}
 
 // Create a checkbox that collapses the next section when checked
 static tinyxml2::XMLElement* CreateCollapseCheckbox(tinyxml2::XMLDocument& spoilerLog,
@@ -662,9 +658,43 @@ static void WritePlaythrough(tinyxml2::XMLDocument& spoilerLog, const bool colla
   }
   spoilerLog.RootElement()->InsertEndChild(playthroughNode);
 }
+static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool collapsible = false) {
+  if (noRandomEntrances) {
+    return;
+  }
+
+  auto parentNode = spoilerLog.NewElement("entrances");
+
+  for (Entrance* entrance : GetShuffleableEntrances(EntranceType::All, false)) {
+    if (!entrance->IsShuffled() || entrance->GetReplacement() == nullptr) {
+      continue;
+    }
+    const std::string from = RegionNameWithout(entrance->GetParentRegion(), " Entrance");
+    const std::string to = RegionNameWithout(entrance->GetConnectedRegion(), " Entrance");
+    WriteEntranceRow(parentNode, from + (entrance->IsPrimary() ? " door" : " exit"), to);
+  }
+
+  //Blue warps follow the dungeon doors; list where each boss's warp leads
+  for (Entrance* blueWarp : GetBlueWarpExits()) {
+    if (blueWarp != nullptr) {
+      WriteEntranceRow(parentNode, RegionNameWithout(blueWarp->GetParentRegion(), " Boss Room") + " boss warp",
+                       blueWarp->GetConnectedRegion()->regionName);
+    }
+  }
+  if (Entrance* princessRoomExit = GetPrincessRoomExit(); princessRoomExit != nullptr) {
+    WriteEntranceRow(parentNode, princessRoomExit->GetParentRegion()->regionName + " exit",
+                     princessRoomExit->GetConnectedRegion()->regionName);
+  }
+
+  if (collapsible) {
+    spoilerLog.RootElement()->InsertEndChild(CreateCollapseCheckbox(spoilerLog));
+  }
+  spoilerLog.RootElement()->InsertEndChild(parentNode);
+}
+
 /*
 //Write the randomized entrance playthrough to the spoiler log, if applicable
-static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool collapsible = false) {
+static void WriteEntrancePlaythrough(tinyxml2::XMLDocument& spoilerLog, const bool collapsible = false) {
   if (!Settings::ShuffleEntrances || noRandomEntrances) {
     return;
   }
@@ -773,7 +803,7 @@ bool SpoilerLog_Write() {
   wothLocations.clear();
 
   WriteHints(spoilerLog);
-  // WriteShuffledEntrances(spoilerLog, true);
+  WriteShuffledEntrances(spoilerLog, true);
   WriteAllLocations(spoilerLog, true);
 
   auto e = spoilerLog.SaveFile(GetSpoilerLogPath().c_str());

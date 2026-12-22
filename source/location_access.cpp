@@ -1633,8 +1633,22 @@ void AreaTable_Init() {
 		Entrance(WATERFALL_RAPIDS, {[]{return Hookshot;}}),
 		Entrance(GREAT_BAY_FAIRY_FOUNTAIN, {[]{return Hookshot;}}),
 		Entrance(ZORA_CAPE_GROTTO, {[]{return CanBlastOrSmash;}}),
-		Entrance(GREAT_BAY_TEMPLE_ENTRANCE, {[]{return Hookshot && ZoraMask && MagicMeter && CanPlay(NewWaveBossaNova);}}),//Trick to avoid Skullfish without shield?
+		Entrance(ZORA_CAPE_TEMPLE_PLATFORM, {[]{return Hookshot;}}),
 		Entrance(ZORA_HALL_BACK_ENTRANCE, {[]{return (ZoraMask && MagicMeter) || Hookshot;}}),//Trick to avoid Skullfish without shield?
+	});
+
+	//Where Link lands when leaving Great Bay Temple. Kept apart from Zora Cape so the Hookshot needed to
+	//get off it stays here when the temple door is shuffled, instead of moving with the temple's exit.
+	areaTable[ZORA_CAPE_TEMPLE_PLATFORM] = Area("Zora Cape Temple Platform", "Zora Cape", ZORA_CAPE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(ZORA_CAPE, {[]{return Hookshot;}}),
+		Entrance(GREAT_BAY_TEMPLE_ENTRANCE, {[]{return ZoraMask && MagicMeter && CanPlay(NewWaveBossaNova);}}),//Trick to avoid Skullfish without shield?
 	});
 
 	areaTable[WATERFALL_RAPIDS] = Area("Waterfall Rapids", "Waterfall Rapids", NONE, {
@@ -2652,7 +2666,7 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(GREAT_BAY_TEMPLE_WATER_CONTROL_ROOM, {[]{return true;}}),
-		Entrance(ZORA_CAPE, {[]{return Hookshot;}}),
+		Entrance(ZORA_CAPE_TEMPLE_PLATFORM, {[]{return true;}}),
 	});
 
 	areaTable[GREAT_BAY_TEMPLE_WATER_CONTROL_ROOM] = Area("Great Bay Temple Water Control Room", "Great Bay Temple Water Control Room", GREAT_BAY_TEMPLE, {
@@ -2886,6 +2900,7 @@ void AreaTable_Init() {
 
 	areaTable[STONE_TOWER_TEMPLE_ENTRANCE] = Area("Stone Tower Temple Entrance", "Stone Tower Temple Entrance", STONE_TOWER_TEMPLE, {
 		//Events
+		EventAccess(&EntranceSunSwitchUpright, {[]{return CanUse(LIGHT_ARROWS);}}),
 	},
 	{
 		//Locations
@@ -2897,6 +2912,7 @@ void AreaTable_Init() {
 		Entrance(STONE_TOWER_TEMPLE_UPRIGHT_DEATH_ARMOS_ROOM, {[]{return true;}}),
 		Entrance(STONE_TOWER_TEMPLE_UPRIGHT_UPDRAFT_ROOM, {[]{return CanUse(LIGHT_ARROWS);}}),
 		Entrance(STONE_TOWER_TEMPLE_EYEGORE_ROOM, {[]{return false;}}),//OneWay
+		Entrance(STONE_TOWER, {[]{return true;}}),
 	});
 
 	areaTable[STONE_TOWER_TEMPLE_UPRIGHT_DEATH_ARMOS_ROOM] = Area("Stone Tower Temple Upright Death Armos Room", "Stone Tower Temple Upright Death Armos Room", STONE_TOWER_TEMPLE, {
@@ -3024,17 +3040,18 @@ void AreaTable_Init() {
 		Entrance(STONE_TOWER_TEMPLE_THIN_BRIDGE_ROOM, {[]{return false;}}),//One Way Door
 	});
 
-	areaTable[STONE_TOWER_TEMPLE_INVERTED_ENTRANCE] = Area("Inverted Stone Tower Temple Entrance Room", "Inverted Stone Tower Temple Entrance Room", STONE_TOWER_TEMPLE, {
+	areaTable[STONE_TOWER_TEMPLE_INVERTED_ENTRANCE] = Area("Inverted Stone Tower Temple Entrance", "Inverted Stone Tower Temple Entrance", STONE_TOWER_TEMPLE, {
 		//Events
 	},
 	{
 		//Locations
-		LocationAccess(ST_SF_BOSS_WARP, {[] {return CanUse(LIGHT_ARROWS);}}),//Shoot sun switch while upright
+		LocationAccess(ST_SF_BOSS_WARP, {[] {return EntranceSunSwitchUpright;}}),//Shoot sun switch while upright
 	},
 	{
 		//Exits
 		Entrance(STONE_TOWER_TEMPLE_UPDRAFT_ROOM, {[]{return true;}}),
 		Entrance(STONE_TOWER_TEMPLE_INVERTED_EYEGORE_ROOM, {[]{return Hookshot && InvertedChestSpawn && SmallKeys(StoneTowerTempleKeys, 4);}}),
+		Entrance(INVERTED_STONE_TOWER, {[]{return true;}}),
 	});
 
 	areaTable[STONE_TOWER_TEMPLE_UPDRAFT_ROOM] = Area("Inverted Stone Tower Temple Updraft Room", "Inverted Stone Tower Temple Updraft Room", STONE_TOWER_TEMPLE, {
@@ -3202,7 +3219,7 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(GIANTS_OATH_AREA, {[]{return StoneTowerClear;}}),
-		Entrance(STONE_TOWER_TEMPLE, {[]{return CanUse(LIGHT_ARROWS) && CanUse(GIANTS_MASK);}}),
+		Entrance(IKANA_CANYON, {[]{return CanUse(LIGHT_ARROWS) && CanUse(GIANTS_MASK);}}),//Blue warp
 	});
 
 	areaTable[GIANTS_OATH_AREA] = Area("Oath to Order", "Oath to Order", GIANTS_OATH_AREA, {
@@ -4310,7 +4327,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 273> allAreas = {
+	static std::array < const AreaKey, 274> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4398,6 +4415,7 @@ namespace Areas {
 		FISHERMAN_HUT,
 		PINNACLE_ROCK,
 		ZORA_CAPE,
+		ZORA_CAPE_TEMPLE_PLATFORM,
 		WATERFALL_RAPIDS,
 		GREAT_BAY_FAIRY_FOUNTAIN,
 		ZORA_CAPE_GROTTO,
@@ -4603,6 +4621,21 @@ namespace Areas {
 		}
 	}
 }//namespace Areas
+
+	std::vector<Entrance*> GetShuffleableEntrances(EntranceType type, bool onlyPrimary) {
+		std::vector<Entrance*> entrancesToShuffle = {};
+		for (AreaKey area = ROOT; area <= THE_MOON; area++) {
+			for (Entrance& exit : areaTable[area].exits) {
+				if (exit.GetType() == EntranceType::None) {
+					continue;
+				}
+				if ((exit.GetType() == type || type == EntranceType::All) && (exit.IsPrimary() || !onlyPrimary)) {
+					entrancesToShuffle.push_back(&exit);
+				}
+			}
+		}
+		return entrancesToShuffle;
+	}
 
 	Area* AreaTable(const AreaKey areaKey) {
 		if (areaKey > KEY_ENUM_MAX) {

@@ -8,9 +8,13 @@
 #include <string>
 #include <list>
 
-//#include "../code/src/entrance.h" //defines entrance index values for overrides
+#include "rnd/entrance.h"
 
-//extern std::list<EntranceOverride> entranceOverrides; //entrance overrides list
+#include <array>
+#include <vector>
+
+extern std::vector<rnd::EntranceOverride> entranceOverrides;
+extern std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides;
 
 enum class EntranceType {
     None,
@@ -136,19 +140,19 @@ public:
         return primary;
     }
 
-    s16 GetIndex() const {
+    u16 GetIndex() const {
         return index;
     }
 
-    void SetIndex(s16 newIndex) {
+    void SetIndex(u16 newIndex) {
         index = newIndex;
     }
 
-    s16 GetBlueWarp() const {
+    u16 GetBlueWarp() const {
         return blueWarp;
     }
 
-    void SetBlueWarp(s16 newBlueWarp) {
+    void SetBlueWarp(u16 newBlueWarp) {
         blueWarp = newBlueWarp;
     }
 
@@ -217,8 +221,8 @@ private:
     Entrance* reverse = nullptr;
     Entrance* assumed = nullptr;
     Entrance* replacement = nullptr;
-    s16 index = 0xFFFF;
-    s16 blueWarp = 0;
+    u16 index = 0xFFFF;
+    u16 blueWarp = 0;
     bool shuffled = false;
     bool primary = false;
     bool addedToPool = false;
@@ -230,3 +234,5 @@ void CreateEntranceOverrides();
 
 extern std::vector<std::list<Entrance*>> playthroughEntrances;
 extern bool noRandomEntrances;
+std::vector<Entrance*> GetBlueWarpExits();
+Entrance* GetPrincessRoomExit();

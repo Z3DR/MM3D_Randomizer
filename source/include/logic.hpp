@@ -320,6 +320,7 @@ namespace Logic {
 	extern bool WoodfallLadder;
 	extern bool UpdraftRoomSwitchUpright;
 	extern bool UpdraftRoomSwitchInverted;
+	extern bool EntranceSunSwitchUpright;
 	extern bool DekuTrialClear;
 	extern bool GoronTrialClear;
 	extern bool ZoraTrialClear;

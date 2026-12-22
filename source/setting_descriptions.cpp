@@ -59,8 +59,7 @@ string_view dungeonRandomize          = "Randomize all Dungeon Settings";       
 /*------------------------------                                                           //
 |    SHUFFLE DUNGEON ENTRANCES |                                                           //
 ------------------------------*/                                                           //
-string_view shuffleDungeonEntrancesDesc = "**OPTION CURRENTLY WIP**\n"                     //
-                                        "Shuffles Dungeon Entrances amongst themselves";   //
+string_view shuffleDungeonEntrancesDesc = "Shuffles Dungeon Entrances amongst themselves"; //
 /*------------------------------                                                           //
 |      BOMBCHUS IN LOGIC       |                                                           //
 ------------------------------*/                                                           //

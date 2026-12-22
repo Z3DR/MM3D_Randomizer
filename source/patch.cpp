@@ -7,7 +7,7 @@
 #include "shops.hpp"
 #include "sound_effects.hpp"
 #include "spoiler_log.hpp"
-//#include "entrance.hpp"
+#include "entrance.hpp"
 #include "item_location.hpp"
 #include "utils.hpp"
 
@@ -152,20 +152,25 @@ bool WriteAllPatches() {
   /*--------------------------
   |    rEntranceOverrides    |
   --------------------------*/
-/*
-  patchOffset = V_TO_P(RENTRANCEOVERRIDES_ADDR);
-  patchSize = sizeof(EntranceOverride) * entranceOverrides.size();
-  EntranceOverride eOvrPatchData[entranceOverrides.size()] = {};
-  //generate entrance override patch data
-  i = 0;
-  for (const auto& entranceOverride : entranceOverrides) {
-    eOvrPatchData[i] = entranceOverride;
-    i++;
-  }
-  if (!WritePatch(patchOffset, patchSize, (char*)eOvrPatchData, code, bytesWritten, totalRW, buf)) {
+
+  //The patch stops at the first all-zero entry, so always write one after the list.
+  if (entranceOverrides.size() >= ENTRANCE_OVERRIDES_MAX_COUNT) {
     return false;
   }
-  */
+  std::vector<rnd::EntranceOverride> eOvrPatchData(entranceOverrides);
+  eOvrPatchData.push_back({0, 0, 0, 0});
+  patchOffset = V_TO_P(RENTRANCEOVERRIDES_ADDR);
+  patchSize = sizeof(rnd::EntranceOverride) * eOvrPatchData.size();
+  if (!WritePatch(patchOffset, patchSize, (char*)eOvrPatchData.data(), code, bytesWritten, totalRW, buf)) {
+    return false;
+  }
+
+  patchOffset = V_TO_P(RBLUEWARPOVERRIDES_ADDR);
+  patchSize = sizeof(u16) * blueWarpOverrides.size();
+  if (!WritePatch(patchOffset, patchSize, (char*)blueWarpOverrides.data(), code, bytesWritten, totalRW, buf)) {
+    return false;
+  }
+
   /*-------------------------
   |     gSettingsContext    |
   --------------------------*/
