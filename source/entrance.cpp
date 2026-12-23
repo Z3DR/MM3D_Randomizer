@@ -9,6 +9,7 @@
 
 #include <unistd.h>
 
+#include <algorithm>
 #include <vector>
 #include <utility>
 #include <set>
@@ -232,15 +233,18 @@ struct BlueWarpDungeon {
   AreaKey outside;
   AreaKey bossRoom;
   AreaKey vanillaTarget;
+  AreaKey bossDoor; //Region with the temple's boss door
+  const char* boss;
 };
 static const std::array<BlueWarpDungeon, BLUE_WARP_OVERRIDES_COUNT> blueWarpDungeons = {{
-  {WOODFALL_TEMPLE_ENTRANCE,    WOODFALL,                  WOODFALL_TEMPLE_BOSS_ROOM,    WOODFALL_TEMPLE_PRINCESS_ROOM},
-  {SNOWHEAD_TEMPLE_ENTRANCE,    SNOWHEAD,                  SNOWHEAD_TEMPLE_BOSS_ROOM,    SNOWHEAD},
+  {WOODFALL_TEMPLE_ENTRANCE,    WOODFALL,                  WOODFALL_TEMPLE_BOSS_ROOM,    WOODFALL_TEMPLE_PRINCESS_ROOM, WOODFALL_TEMPLE_PRE_BOSS_ROOM,    "Odolwa"},
+  {SNOWHEAD_TEMPLE_ENTRANCE,    SNOWHEAD,                  SNOWHEAD_TEMPLE_BOSS_ROOM,    SNOWHEAD,                      SNOWHEAD_TEMPLE_MAIN_ROOM_4F,     "Goht"},
   //Twinmold is reached through the inverted temple, so its warp follows that door and not the upright one
-  {STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER, STONE_TOWER_TEMPLE_BOSS_ROOM, IKANA_CANYON},
-  {GREAT_BAY_TEMPLE_ENTRANCE,   ZORA_CAPE_TEMPLE_PLATFORM, GREAT_BAY_TEMPLE_BOSS_ROOM,   ZORA_CAPE},
+  {STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER, STONE_TOWER_TEMPLE_BOSS_ROOM, IKANA_CANYON,                  STONE_TOWER_TEMPLE_PRE_BOSS_ROOM, "Twinmold"},
+  {GREAT_BAY_TEMPLE_ENTRANCE,   ZORA_CAPE_TEMPLE_PLATFORM, GREAT_BAY_TEMPLE_BOSS_ROOM,   ZORA_CAPE,                     GREAT_BAY_TEMPLE_PRE_BOSS_ROOM,   "Gyorg"},
 }};
 static std::array<Entrance*, BLUE_WARP_OVERRIDES_COUNT> blueWarpExits = {};
+static std::array<Entrance*, BLUE_WARP_OVERRIDES_COUNT> bossDoors = {};
 static Entrance* princessRoomExit = nullptr;
 
 static Entrance* GetDungeonExit(AreaKey dungeonEntrance) {
@@ -252,9 +256,19 @@ static Entrance* GetDungeonExit(AreaKey dungeonEntrance) {
   return nullptr;
 }
 
-//Region outside the door that now leads to this dungeon, or NONE if its exit isn't placed yet
-static AreaKey GetDungeonOutside(const BlueWarpDungeon& dungeon) {
-  Entrance* dungeonExit = GetDungeonExit(dungeon.entrance);
+//Temple whose boss door leads to this boss room, or nullptr if the boss isn't placed yet
+static const BlueWarpDungeon* GetBossTemple(AreaKey bossRoom) {
+  for (size_t i = 0; i < bossDoors.size(); i++) {
+    if (bossDoors[i]->GetConnectedRegionKey() == bossRoom) {
+      return &blueWarpDungeons[i];
+    }
+  }
+  return nullptr;
+}
+
+static AreaKey GetBossOutside(const BlueWarpDungeon& dungeon) {
+  const BlueWarpDungeon* temple = GetBossTemple(dungeon.bossRoom);
+  Entrance* dungeonExit = temple == nullptr ? nullptr : GetDungeonExit(temple->entrance);
   return dungeonExit == nullptr ? NONE : dungeonExit->GetConnectedRegionKey();
 }
 
@@ -270,20 +284,21 @@ static const BlueWarpLanding* GetBlueWarpLanding(AreaKey outside) {
 static void FindBlueWarpExits() {
   for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
     blueWarpExits[i] = AreaTable(blueWarpDungeons[i].bossRoom)->GetExit(blueWarpDungeons[i].vanillaTarget);
+    bossDoors[i] = AreaTable(blueWarpDungeons[i].bossDoor)->GetExit(blueWarpDungeons[i].bossRoom);
   }
   princessRoomExit = AreaTable(WOODFALL_TEMPLE_PRINCESS_ROOM)->GetExit(WOODFALL);
 }
 
 static void SetBlueWarps() {
-  const AreaKey woodfallTempleOutside = GetDungeonOutside(blueWarpDungeons[0]);
-  princessRoomExit->Connect(woodfallTempleOutside == NONE ? WOODFALL : woodfallTempleOutside);
+  const AreaKey odolwaOutside = GetBossOutside(blueWarpDungeons[0]);
+  princessRoomExit->Connect(odolwaOutside == NONE ? WOODFALL : odolwaOutside);
 
   for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
     const BlueWarpDungeon& dungeon = blueWarpDungeons[i];
     if (dungeon.bossRoom == WOODFALL_TEMPLE_BOSS_ROOM) {
       continue;
     }
-    const AreaKey outside = GetDungeonOutside(dungeon);
+    const AreaKey outside = GetBossOutside(dungeon);
     const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
     if (outside == dungeon.outside || landing == nullptr) {
       blueWarpExits[i]->Connect(dungeon.vanillaTarget);
@@ -590,6 +605,15 @@ void ShuffleAllEntrances() {
     });
   }
 
+  //Boss doors are one-way
+  const std::array<u16, BLUE_WARP_OVERRIDES_COUNT> bossIndexes = {0x3800, 0x8200, 0x6600, 0xB800};
+  for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
+    entranceShuffleTable.push_back({
+      {EntranceType::Boss, blueWarpDungeons[i].bossDoor, blueWarpDungeons[i].bossRoom, bossIndexes[i]},
+      {EntranceType::Boss, NONE, NONE, 0},
+    });
+  }
+
   SetAllEntrancesData(entranceShuffleTable);
   FindBlueWarpExits();
   RecordReachableBeforeShuffle();
@@ -614,6 +638,11 @@ void ShuffleAllEntrances() {
     }*/
 
     //decoupled entrances stuff
+  }
+
+  //boss doors
+  if (Settings::ShuffleBossEntrances) {
+    entrancePools[EntranceType::Boss] = GetShuffleableEntrances(EntranceType::Boss);
   }
 
   //interior entrances
@@ -699,7 +728,6 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
     case 0x3C00: return {0x3C10};
     case 0x2600: return {0x2610};
     case 0x8C00: return {0x8C10};
-    case 0x8610: return {0x8630}; //Woodfall from the Deku Princess's room
     case 0x8450: return {0x0C50}; //Thrown out of the potion shop once the swamp is clean
     default:     return {};
   }
@@ -713,10 +741,26 @@ std::string RegionNameWithout(const Area* region, const std::string& suffix) {
   return name;
 }
 
+std::string GetBossName(AreaKey bossRoom) {
+  for (const BlueWarpDungeon& dungeon : blueWarpDungeons) {
+    if (dungeon.bossRoom == bossRoom) {
+      return dungeon.boss;
+    }
+  }
+  return "";
+}
+
 //What the spoiler log and the in-game tracker call this door
 std::string GetEntranceSpoilerName(const Entrance* entrance) {
   if (entrance->GetType() == EntranceType::Dungeon) {
     return RegionNameWithout(entrance->GetParentRegion(), " Entrance") + (entrance->IsPrimary() ? " door" : " exit");
+  }
+  if (entrance->GetType() == EntranceType::Boss) {
+    for (const BlueWarpDungeon& dungeon : blueWarpDungeons) {
+      if (dungeon.bossDoor == entrance->GetParentRegionKey()) {
+        return RegionNameWithout(AreaTable(dungeon.bossRoom), " Boss Room") + " boss door";
+      }
+    }
   }
   if (!entrance->IsPrimary()) {
     return entrance->GetParentRegion()->regionName + " exit";
@@ -729,6 +773,9 @@ std::string GetEntranceSpoilerName(const Entrance* entrance) {
 std::string GetEntranceSpoilerDestination(const Entrance* entrance) {
   if (entrance->GetType() == EntranceType::Dungeon) {
     return RegionNameWithout(entrance->GetConnectedRegion(), " Entrance");
+  }
+  if (entrance->GetType() == EntranceType::Boss) {
+    return GetBossName(entrance->GetConnectedRegionKey());
   }
   const std::string& destination = entrance->GetConnectedRegion()->regionName;
   if (entrance->IsPrimary()) {
@@ -834,13 +881,64 @@ void CreateEntranceOverrides() {
     PlacementLog_Msg(message);
   }
 
+  if (Settings::ShuffleDungeonEntrances || Settings::ShuffleBossEntrances) {
+    constexpr u16 PRINCESS_ROOM_EXIT = 0x8630;
+    const AreaKey outside = GetBossOutside(blueWarpDungeons[0]);
+    const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
+    entranceOverrides.push_back({
+      .index = PRINCESS_ROOM_EXIT,
+      .override = outside == WOODFALL || landing == nullptr ? PRINCESS_ROOM_EXIT : landing->index,
+      .flags = 0,
+      .trackerRow = trackerRows[GetDungeonExit(GetBossTemple(WOODFALL_TEMPLE_BOSS_ROOM)->entrance)],
+    });
+  }
+
   for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
-    const AreaKey outside = GetDungeonOutside(blueWarpDungeons[i]);
+    const AreaKey outside = GetBossOutside(blueWarpDungeons[i]);
     const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
     if (outside != blueWarpDungeons[i].outside && landing != nullptr) {
       blueWarpOverrides[i] = landing->index;
     }
   }
+}
+
+//For a shuffled boss's room, the region with the door that leads to it. Other regions are returned as they are.
+AreaKey GetBossDoorRegion(AreaKey region) {
+  if (noRandomEntrances) {
+    return region;
+  }
+  const BlueWarpDungeon* temple = GetBossTemple(region);
+  return temple == nullptr || temple->bossRoom == region ? region : temple->bossDoor;
+}
+
+//Replaces the locations of a temple's own boss with those of the boss that is now in it
+std::vector<LocationKey> SwapBossLocations(const std::vector<LocationKey>& dungeonLocations) {
+  if (noRandomEntrances) {
+    return dungeonLocations;
+  }
+  std::vector<LocationKey> swapped = {};
+  for (LocationKey loc : dungeonLocations) {
+    const AreaKey region = Location(loc)->GetParentRegionKey();
+    size_t boss = 0;
+    while (boss < blueWarpDungeons.size() && blueWarpDungeons[boss].bossRoom != region) {
+      boss++;
+    }
+    if (boss == blueWarpDungeons.size()) {
+      swapped.push_back(loc);
+      continue;
+    }
+    const AreaKey newRoom = bossDoors[boss]->GetConnectedRegionKey();
+    if (newRoom == region) {
+      swapped.push_back(loc);
+      continue;
+    }
+    for (const LocationAccess& access : AreaTable(newRoom)->locations) {
+      if (std::find(swapped.begin(), swapped.end(), access.GetLocation()) == swapped.end()) {
+        swapped.push_back(access.GetLocation());
+      }
+    }
+  }
+  return swapped;
 }
 
 std::vector<Entrance*> GetBlueWarpExits() {

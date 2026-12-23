@@ -2956,7 +2956,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(GREAT_BAY_TEMPLE_PRE_BOSS_ROOM, {[]{return true;}}),
+		Entrance(GREAT_BAY_TEMPLE_PRE_BOSS_ROOM, {[]{return false;}}),//One-way door
 		Entrance(GIANTS_OATH_AREA, {[]{return GreatBayClear;}}),
 		Entrance(ZORA_CAPE, {[]{return ZoraMask && MagicMeter && CanUseProjectile;}}),
 	});

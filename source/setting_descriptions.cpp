@@ -70,6 +70,11 @@ string_view randomEntranceSettingsDesc  = "Picks each entrance setting at random
 ------------------------------*/                                                           //
 string_view shuffleDungeonEntrancesDesc = "Shuffles Dungeon Entrances amongst themselves"; //
 /*------------------------------                                                           //
+|     SHUFFLE BOSS ENTRANCES   |                                                           //
+------------------------------*/                                                           //
+string_view shuffleBossEntrancesDesc    = "Shuffles which boss is behind each temple's\n"  //
+                                          "boss door.";                                    //
+/*------------------------------                                                           //
 |   SHUFFLE INTERIOR ENTRANCES |                                                           //
 ------------------------------*/                                                           //
 string_view interiorEntrancesOffDesc    = "Interior entrances are not shuffled.";          //

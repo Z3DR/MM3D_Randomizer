@@ -570,6 +570,7 @@ namespace Settings {
   //Entrance Randomizer stuff
   extern Option RandomEntranceSettings;
   extern Option ShuffleDungeonEntrances;
+  extern Option ShuffleBossEntrances;
   extern Option ShuffleInteriorEntrances;
   extern Option ShuffleShopEntrances;
   extern Option ShuffleFountainEntrances;

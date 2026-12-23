@@ -206,6 +206,7 @@ extern string_view startingSpinDesc;
 extern string_view entranceSettingsDesc;
 extern string_view randomEntranceSettingsDesc;
 extern string_view shuffleDungeonEntrancesDesc;
+extern string_view shuffleBossEntrancesDesc;
 extern string_view interiorEntrancesOffDesc;
 extern string_view interiorEntrancesSimpleDesc;
 extern string_view interiorEntrancesAllDesc;

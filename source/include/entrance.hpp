@@ -33,6 +33,7 @@ enum class EntrancePoolSetting : u8 {
 enum class EntranceType {
     None,
     Dungeon,
+    Boss,
     Interior,
     SpecialInterior,
     Shop,
@@ -249,10 +250,13 @@ private:
 void ShuffleAllEntrances();
 void CreateEntranceOverrides();
 std::string RegionNameWithout(const Area* region, const std::string& suffix);
+std::string GetBossName(AreaKey bossRoom);
 std::string GetEntranceSpoilerName(const Entrance* entrance);
 std::string GetEntranceSpoilerDestination(const Entrance* entrance);
 
 extern std::vector<std::list<Entrance*>> playthroughEntrances;
 extern bool noRandomEntrances;
+AreaKey GetBossDoorRegion(AreaKey region);
+std::vector<LocationKey> SwapBossLocations(const std::vector<LocationKey>& dungeonLocations);
 std::vector<Entrance*> GetBlueWarpExits();
 Entrance* GetPrincessRoomExit();

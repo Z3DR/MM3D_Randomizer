@@ -687,6 +687,7 @@ namespace Settings {
   /*Entrance Randomizer Stuff*/
   Option RandomEntranceSettings = Option::Bool("Random Entrance Settings", { "No", "Yes" }, { randomEntranceSettingsDesc });
   Option ShuffleDungeonEntrances = Option::Bool("Shuffle Dungeon Entrances", { "Off", "On" }, { shuffleDungeonEntrancesDesc });
+  Option ShuffleBossEntrances = Option::Bool("Shuffle Boss Entrances", { "Off", "On" }, { shuffleBossEntrancesDesc });
   Option ShuffleInteriorEntrances = Option::U8("Shuffle Interior Entrances", { "Off", "Simple", "All" }, { interiorEntrancesOffDesc, interiorEntrancesSimpleDesc, interiorEntrancesAllDesc });
   Option ShuffleShopEntrances = Option::U8("Shuffle Shop Entrances", { "Off", "Themselves", "All Interiors" }, { shopEntrancesOffDesc, shopEntrancesThemselvesDesc, shopEntrancesInteriorsDesc });
   Option ShuffleFountainEntrances = Option::U8("Shuffle Fountain Entrances", { "Off", "Themselves", "All Interiors" }, { fountainEntrancesOffDesc, fntEntrancesSelfDesc, fntEntrancesIntDesc });
@@ -696,6 +697,7 @@ namespace Settings {
   std::vector<Option*> entranceSettingsOptions = {
     &RandomEntranceSettings,
     &ShuffleDungeonEntrances,
+    &ShuffleBossEntrances,
     &ShuffleInteriorEntrances,
     &ShuffleShopEntrances,
     &ShuffleFountainEntrances,

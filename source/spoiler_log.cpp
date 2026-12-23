@@ -667,7 +667,7 @@ static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool
   //Blue warps follow the dungeon doors; list where each boss's warp leads
   for (Entrance* blueWarp : GetBlueWarpExits()) {
     if (blueWarp != nullptr) {
-      WriteEntranceRow(parentNode, RegionNameWithout(blueWarp->GetParentRegion(), " Boss Room") + " boss warp",
+      WriteEntranceRow(parentNode, GetBossName(blueWarp->GetParentRegionKey()) + "'s warp",
                        blueWarp->GetConnectedRegion()->regionName);
     }
   }
