@@ -446,15 +446,6 @@ void SpoilerLog_WriteIngameData() {
     }
 
 
-//Region name without the given suffix, e.g. "Snowhead Temple Entrance" -> "Snowhead Temple"
-static std::string RegionNameWithout(const Area* region, const std::string& suffix) {
-  const std::string& name = region->regionName;
-  if (name.length() > suffix.length() && name.compare(name.length() - suffix.length(), suffix.length(), suffix) == 0) {
-    return name.substr(0, name.length() - suffix.length());
-  }
-  return name;
-}
-
 static void WriteEntranceRow(tinyxml2::XMLElement* parentNode, const std::string& name, const std::string& destination) {
   constexpr size_t LONGEST_NAME = 32;
 
@@ -670,21 +661,7 @@ static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool
     if (!entrance->IsShuffled() || entrance->GetReplacement() == nullptr) {
       continue;
     }
-    //Many interiors share a region outside, so name their doors after the vanilla building
-    if (entrance->GetType() == EntranceType::Interior || entrance->GetType() == EntranceType::SpecialInterior) {
-      if (entrance->IsPrimary()) {
-        WriteEntranceRow(parentNode, entrance->GetReverse()->GetParentRegion()->regionName + " door",
-                         entrance->GetConnectedRegion()->regionName);
-      } else {
-        WriteEntranceRow(parentNode, entrance->GetParentRegion()->regionName + " exit",
-                         entrance->GetConnectedRegion()->regionName + " (" +
-                             entrance->GetReplacement()->GetParentRegion()->regionName + " door)");
-      }
-      continue;
-    }
-    const std::string from = RegionNameWithout(entrance->GetParentRegion(), " Entrance");
-    const std::string to = RegionNameWithout(entrance->GetConnectedRegion(), " Entrance");
-    WriteEntranceRow(parentNode, from + (entrance->IsPrimary() ? " door" : " exit"), to);
+    WriteEntranceRow(parentNode, GetEntranceSpoilerName(entrance), GetEntranceSpoilerDestination(entrance));
   }
 
   //Blue warps follow the dungeon doors; list where each boss's warp leads

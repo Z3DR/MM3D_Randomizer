@@ -15,6 +15,8 @@
 #include <map>
 
 std::vector<rnd::EntranceOverride> entranceOverrides = {}; //entrance overrides list
+std::vector<rnd::GrottoOverride> grottoOverrides = {}; //holes that lead to another grotto
+rnd::EntranceTracker entranceTracker = {}; //in-game list of shuffled doors
 std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides = {}; //per boss blue warp destination, 0 for vanilla
 bool noRandomEntrances = true;
 
@@ -47,16 +49,12 @@ void SetAllEntrancesData(std::vector<EntranceInfoPair>& entranceShuffleTable) {
     forwardEntrance->SetBlueWarp(forwardEntry.blueWarp);
     forwardEntrance->SetType(forwardEntry.type);
     forwardEntrance->SetAsPrimary();
-    // if type == 'Grotto':
-    //     forward_entrance.data['index'] = 0x1000 + forward_entrance.data['grotto_id']
     if (returnEntry.parentRegion != NONE) {
       Entrance* returnEntrance = AreaTable(returnEntry.parentRegion)->GetExit(returnEntry.connectedRegion);
       returnEntrance->SetIndex(returnEntry.index);
       returnEntrance->SetBlueWarp(returnEntry.blueWarp);
       returnEntrance->SetType(returnEntry.type);
       forwardEntrance->BindTwoWay(returnEntrance);
-      // if type == 'Grotto':
-      //     return_entrance.data['index'] = 0x2000 + return_entrance.data['grotto_id']
     }
   }
 }
@@ -177,6 +175,44 @@ static void ConfirmReplacement(Entrance* entrance, Entrance* targetEntrance) {
     DeleteTargetEntrance(replacedReverse->GetReverse()->GetAssumed());
   }
 }
+
+
+struct Grotto {
+  AreaKey outside;
+  AreaKey region;
+  u16 entrance;
+  u8 data;
+};
+static const std::vector<Grotto> grottos = {
+  {TERMINA_FIELD,                TERMINA_FIELD_PEAHAT_GROTTO,               0x14D0, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_DODONGO_GROTTO,              0x1470, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_BIO_BABA_GROTTO,             0x14B0, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_PILLAR_GROTTO,               0x1440, 0x9A},
+  {TERMINA_FIELD,                TERMINA_FIELD_GRASS_GROTTO,                0x1440, 0x3F},
+  {TERMINA_FIELD,                TERMINA_FIELD_BUSINESS_SCRUB_GROTTO,       0x1490, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_COW_GROTTO,                  0x14A0, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO,   0x1400, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO,  0x1410, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO,   0x1420, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO,  0x1430, 0x1F},
+  {ROAD_TO_SOUTHERN_SWAMP,       ROAD_TO_SWAMP_GROTTO,                      0x1440, 0x3E},
+  {SOUTHERN_SWAMP_PALACE_SIDE,   SOUTHERN_SWAMP_NEAR_SPIDER_HOUSE_GROTTO,   0x1440, 0x3D},
+  {MYSTERY_WOODS,                SOUTHERN_SWAMP_MYSTERY_WOODS_GROTTO,       0x1440, 0x5C},
+  {DEKU_PALACE,                  DEKU_PALACE_BEAN_GROTTO,                   0x14C0, 0x00},
+  {MOUNTAIN_VILLAGE,             MOUNTAIN_VILLAGE_SPRING_WATER_GROTTO,      0x1440, 0x3B},
+  {TWIN_ISLANDS,                 TWIN_ISLANDS_SPRING_WATER_GROTTO,          0x1450, 0xFF},
+  {GORON_RACETRACK,              TWIN_ISLANDS_GORON_RACETRACK_GROTTO,       0x1440, 0x99},
+  {ROAD_TO_SNOWHEAD,             ROAD_TO_SNOWHEAD_GROTTO,                   0x1440, 0x33},
+  {GREAT_BAY_COAST,              GREAT_BAY_COAST_GROTTO,                    0x1440, 0x37},
+  {GREAT_BAY_COAST,              GREAT_BAY_COAST_COW_GROTTO,                0x14A0, 0xFF},
+  {ZORA_CAPE,                    ZORA_CAPE_GROTTO,                          0x1440, 0x95},
+  {ROAD_TO_IKANA,                ROAD_TO_IKANA_GROTTO,                      0x1440, 0x96},
+  {IKANA_GRAVEYARD,              IKANA_GRAVEYARD_GROTTO,                    0x1440, 0xB8},
+  {IKANA_CANYON,                 IKANA_CANYON_SECRET_SHRINE_GROTTO,         0x1440, 0xB4},
+};
+//Grottos get made-up indexes, as their entrances aren't unique
+constexpr u16 GROTTO_INDEX = 0xE000;
+constexpr u16 GROTTO_RETURN_INDEX = 0xE100;
 
 struct BlueWarpLanding {
   AreaKey outside;
@@ -453,10 +489,6 @@ void ShuffleAllEntrances() {
      {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER,         0xAC10}},
 
     //Rooms with a single door
-    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_TRADING_POST,          0x6200},
-     {EntranceType::Interior,  CLOCK_TOWN_TRADING_POST,         W_CLOCK_TOWN,                     0xD450}},
-    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_BOMB_SHOP,             0xCA00},
-     {EntranceType::Interior,  CLOCK_TOWN_BOMB_SHOP,            W_CLOCK_TOWN,                     0xD460}},
     {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_POSTMAN_HOUSE,         0x5600},
      {EntranceType::Interior,  CLOCK_TOWN_POSTMAN_HOUSE,        W_CLOCK_TOWN,                     0xD470}},
     {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_LOTTERY,               0x6C00},
@@ -473,18 +505,12 @@ void ShuffleAllEntrances() {
      {EntranceType::Interior,  CLOCK_TOWN_MAYOR_HOUSE,          E_CLOCK_TOWN,                     0xD270}},
     {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_BAR,                   0x2400},
      {EntranceType::Interior,  CLOCK_TOWN_BAR,                  E_CLOCK_TOWN,                     0xD2B0}},
-    {{EntranceType::Interior,  N_CLOCK_TOWN,                    CLOCK_TOWN_FAIRY_FOUNTAIN,        0x4600},
-     {EntranceType::Interior,  CLOCK_TOWN_FAIRY_FOUNTAIN,       N_CLOCK_TOWN,                     0xD630}},
     {{EntranceType::Interior,  N_CLOCK_TOWN,                    CLOCK_TOWN_DEKU_PLAYGROUND,       0x3600},
      {EntranceType::Interior,  CLOCK_TOWN_DEKU_PLAYGROUND,      N_CLOCK_TOWN,                     0xD640}},
     {{EntranceType::Interior,  ROAD_TO_SOUTHERN_SWAMP,          ROAD_TO_SOUTHERN_SWAMP_ARCHERY,   0x4200},
      {EntranceType::Interior,  ROAD_TO_SOUTHERN_SWAMP_ARCHERY,  ROAD_TO_SOUTHERN_SWAMP,           0x7A20}},
     {{EntranceType::Interior,  SOUTHERN_SWAMP_TERMINA_SIDE,     SWAMP_TOURIST_CENTER,             0xA800},
      {EntranceType::Interior,  SWAMP_TOURIST_CENTER,            SOUTHERN_SWAMP_TERMINA_SIDE,      0x8410}},
-    {{EntranceType::Interior,  SOUTHERN_SWAMP_TERMINA_SIDE,     SOUTHERN_SWAMP_HAGS_POTION_SHOP,  0x0400},
-     {EntranceType::Interior,  SOUTHERN_SWAMP_HAGS_POTION_SHOP, SOUTHERN_SWAMP_TERMINA_SIDE,      0x8450}},
-    {{EntranceType::Interior,  WOODFALL,                        WOODFALL_FAIRY_FOUNTAIN,          0x4610},
-     {EntranceType::Interior,  WOODFALL_FAIRY_FOUNTAIN,         WOODFALL,                         0x8620}},
     {{EntranceType::Interior,  ROMANI_RANCH,                    ROMANI_RANCH_BARN,                0x0600},
      {EntranceType::Interior,  ROMANI_RANCH_BARN,               ROMANI_RANCH,                     0x6420}},
     {{EntranceType::Interior,  ROMANI_RANCH,                    ROMANI_RANCH_HOUSE,               0x0610},
@@ -497,16 +523,10 @@ void ShuffleAllEntrances() {
      {EntranceType::Interior,  MOUNTAIN_SMITHY,                 MOUNTAIN_VILLAGE,                 0x9A10}},
     {{EntranceType::Interior,  MOUNTAIN_VILLAGE,                GORON_GRAVEYARD,                  0x9600},
      {EntranceType::Interior,  GORON_GRAVEYARD,                 MOUNTAIN_VILLAGE,                 0x9A30}},
-    {{EntranceType::Interior,  GORON_VILLAGE_INTERIOR,          GORON_VILLAGE_SHOP,               0x7400},
-     {EntranceType::Interior,  GORON_VILLAGE_SHOP,              GORON_VILLAGE_INTERIOR,           0x5E10}},
-    {{EntranceType::Interior,  SNOWHEAD,                        SNOWHEAD_FAIRY_FOUNTAIN,          0x4620},
-     {EntranceType::Interior,  SNOWHEAD_FAIRY_FOUNTAIN,         SNOWHEAD,                         0xB220}},
     {{EntranceType::Interior,  GREAT_BAY_COAST,                 FISHERMAN_HUT,                    0x7200},
      {EntranceType::Interior,  FISHERMAN_HUT,                   GREAT_BAY_COAST,                  0x6840}},
     {{EntranceType::Interior,  GREAT_BAY_COAST,                 GREAT_BAY_COAST_MARINE_LAB,       0x5800},
      {EntranceType::Interior,  GREAT_BAY_COAST_MARINE_LAB,      GREAT_BAY_COAST,                  0x6870}},
-    {{EntranceType::Interior,  ZORA_CAPE,                       GREAT_BAY_FAIRY_FOUNTAIN,         0x4630},
-     {EntranceType::Interior,  GREAT_BAY_FAIRY_FOUNTAIN,        ZORA_CAPE,                        0x6A50}},
     {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_TIJOS_ROOM,             0x9200},
      {EntranceType::Interior,  ZORA_HALL_TIJOS_ROOM,            ZORA_HALL,                        0x6060}},
     {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_JAPAS_ROOM,             0x9210},
@@ -515,19 +535,38 @@ void ShuffleAllEntrances() {
      {EntranceType::Interior,  ZORA_HALL_LULUS_ROOM,            ZORA_HALL,                        0x6030}},
     {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_EVANS_ROOM,             0x9230},
      {EntranceType::Interior,  ZORA_HALL_EVANS_ROOM,            ZORA_HALL,                        0x6040}},
-    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_SHOP,                   0x9250},
-     {EntranceType::Interior,  ZORA_HALL_SHOP,                  ZORA_HALL,                        0x6020}},
     {{EntranceType::Interior,  IKANA_CANYON_UPPER,              IKANA_CANYON_POE_HUT,             0x9C00},
      {EntranceType::Interior,  IKANA_CANYON_POE_HUT,            IKANA_CANYON_UPPER,               0x2010}},
     {{EntranceType::Interior,  IKANA_CANYON_UPPER,              MUSIC_BOX_HOUSE,                  0xA400},
      {EntranceType::Interior,  MUSIC_BOX_HOUSE,                 IKANA_CANYON_UPPER,               0x2020}},
-    {{EntranceType::Interior,  IKANA_CANYON_UPPER,              IKANA_CANYON_GREAT_FAIRY_FOUNTAIN,0x4640},
-     {EntranceType::Interior,  IKANA_CANYON_GREAT_FAIRY_FOUNTAIN,IKANA_CANYON_UPPER,               0x20B0}},
-    //The shop and the hideout share a scene, but only a peephole joins them
-    {{EntranceType::Interior,        W_CLOCK_TOWN,                      CLOCK_TOWN_CURIOSITY_SHOP,         0x0E00},
-     {EntranceType::Interior,        CLOCK_TOWN_CURIOSITY_SHOP,         W_CLOCK_TOWN,                      0xD440}},
     {{EntranceType::Interior,        LAUNDRY_POOL,                      LAUNDRY_POOL_KAFEI_HIDEOUT,        0x0E10},
      {EntranceType::Interior,        LAUNDRY_POOL_KAFEI_HIDEOUT,        LAUNDRY_POOL,                      0xDA10}},
+
+    //Shops. The curiosity shop shares a scene with the hideout above, but only a peephole joins them
+    {{EntranceType::Shop,          W_CLOCK_TOWN,                     CLOCK_TOWN_TRADING_POST,           0x6200},
+     {EntranceType::Shop,          CLOCK_TOWN_TRADING_POST,          W_CLOCK_TOWN,                      0xD450}},
+    {{EntranceType::Shop,          W_CLOCK_TOWN,                     CLOCK_TOWN_BOMB_SHOP,              0xCA00},
+     {EntranceType::Shop,          CLOCK_TOWN_BOMB_SHOP,             W_CLOCK_TOWN,                      0xD460}},
+    {{EntranceType::Shop,          SOUTHERN_SWAMP_TERMINA_SIDE,      SOUTHERN_SWAMP_HAGS_POTION_SHOP,   0x0400},
+     {EntranceType::Shop,          SOUTHERN_SWAMP_HAGS_POTION_SHOP,  SOUTHERN_SWAMP_TERMINA_SIDE,       0x8450}},
+    {{EntranceType::Shop,          GORON_VILLAGE_INTERIOR,           GORON_VILLAGE_SHOP,                0x7400},
+     {EntranceType::Shop,          GORON_VILLAGE_SHOP,               GORON_VILLAGE_INTERIOR,            0x5E10}},
+    {{EntranceType::Shop,          ZORA_HALL,                        ZORA_HALL_SHOP,                    0x9250},
+     {EntranceType::Shop,          ZORA_HALL_SHOP,                   ZORA_HALL,                         0x6020}},
+    {{EntranceType::Shop,          W_CLOCK_TOWN,                     CLOCK_TOWN_CURIOSITY_SHOP,         0x0E00},
+     {EntranceType::Shop,          CLOCK_TOWN_CURIOSITY_SHOP,        W_CLOCK_TOWN,                      0xD440}},
+
+    //Great Fairy fountains
+    {{EntranceType::FairyFountain, N_CLOCK_TOWN,                     CLOCK_TOWN_FAIRY_FOUNTAIN,         0x4600},
+     {EntranceType::FairyFountain, CLOCK_TOWN_FAIRY_FOUNTAIN,        N_CLOCK_TOWN,                      0xD630}},
+    {{EntranceType::FairyFountain, WOODFALL,                         WOODFALL_FAIRY_FOUNTAIN,           0x4610},
+     {EntranceType::FairyFountain, WOODFALL_FAIRY_FOUNTAIN,          WOODFALL,                          0x8620}},
+    {{EntranceType::FairyFountain, SNOWHEAD,                         SNOWHEAD_FAIRY_FOUNTAIN,           0x4620},
+     {EntranceType::FairyFountain, SNOWHEAD_FAIRY_FOUNTAIN,          SNOWHEAD,                          0xB220}},
+    {{EntranceType::FairyFountain, ZORA_CAPE,                        GREAT_BAY_FAIRY_FOUNTAIN,          0x4630},
+     {EntranceType::FairyFountain, GREAT_BAY_FAIRY_FOUNTAIN,         ZORA_CAPE,                         0x6A50}},
+    {{EntranceType::FairyFountain, IKANA_CANYON_UPPER,               IKANA_CANYON_GREAT_FAIRY_FOUNTAIN, 0x4640},
+     {EntranceType::FairyFountain, IKANA_CANYON_GREAT_FAIRY_FOUNTAIN,IKANA_CANYON_UPPER,                0x20B0}},
 
     //Buildings with two doors, each door its own entrance: once shuffled, the building joins two places
     {{EntranceType::SpecialInterior, E_CLOCK_TOWN,                      STOCKPOTINN,                       0xBC00},
@@ -539,6 +578,14 @@ void ShuffleAllEntrances() {
     {{EntranceType::SpecialInterior, TERMINA_FIELD_OUTSIDE_OBSERVATORY, CLOCK_TOWN_OBSERVATORY,            0x4C10},
      {EntranceType::SpecialInterior, CLOCK_TOWN_OBSERVATORY,            TERMINA_FIELD_OUTSIDE_OBSERVATORY, 0x5490}},
   };
+
+  for (size_t i = 0; i < grottos.size(); i++) {
+    const Grotto& grotto = grottos[i];
+    entranceShuffleTable.push_back({
+      {EntranceType::Grotto, grotto.outside, grotto.region, static_cast<u16>(GROTTO_INDEX + i)},
+      {EntranceType::Grotto, grotto.region, grotto.outside, static_cast<u16>(GROTTO_RETURN_INDEX + i)},
+    });
+  }
 
   SetAllEntrancesData(entranceShuffleTable);
   FindBlueWarpExits();
@@ -574,7 +621,20 @@ void ShuffleAllEntrances() {
     }
   }
 
+  const auto addToPool = [&](const Option& setting, EntranceType type) {
+    if (setting.Is((u8)EntrancePoolSetting::Off)) {
+      return;
+    }
+    const bool joinsInteriors = setting.Is((u8)EntrancePoolSetting::AllInteriors);
+    AddElementsToPool(entrancePools[joinsInteriors ? EntranceType::Interior : type], GetShuffleableEntrances(type));
+  };
+  addToPool(Settings::ShuffleShopEntrances, EntranceType::Shop);
+  addToPool(Settings::ShuffleFountainEntrances, EntranceType::FairyFountain);
+
   //grotto entrances
+  if (Settings::ShuffleGrottoEntrances) {
+    entrancePools[EntranceType::Grotto] = GetShuffleableEntrances(EntranceType::Grotto);
+  }
 
   //overworld entrances
   /*if (Settings::ShuffleOverworldEntrances) {
@@ -639,15 +699,82 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
   }
 }
 
+std::string RegionNameWithout(const Area* region, const std::string& suffix) {
+  const std::string& name = region->regionName;
+  if (name.length() > suffix.length() && name.compare(name.length() - suffix.length(), suffix.length(), suffix) == 0) {
+    return name.substr(0, name.length() - suffix.length());
+  }
+  return name;
+}
+
+//What the spoiler log and the in-game tracker call this door
+std::string GetEntranceSpoilerName(const Entrance* entrance) {
+  if (entrance->GetType() == EntranceType::Dungeon) {
+    return RegionNameWithout(entrance->GetParentRegion(), " Entrance") + (entrance->IsPrimary() ? " door" : " exit");
+  }
+  if (!entrance->IsPrimary()) {
+    return entrance->GetParentRegion()->regionName + " exit";
+  }
+  //Many of these share a region outside, so name them after what they lead to in the vanilla game
+  return entrance->GetReverse()->GetParentRegion()->regionName +
+         (entrance->GetType() == EntranceType::Grotto ? " hole" : " door");
+}
+
+std::string GetEntranceSpoilerDestination(const Entrance* entrance) {
+  if (entrance->GetType() == EntranceType::Dungeon) {
+    return RegionNameWithout(entrance->GetConnectedRegion(), " Entrance");
+  }
+  const std::string& destination = entrance->GetConnectedRegion()->regionName;
+  if (entrance->IsPrimary()) {
+    return destination;
+  }
+  return destination + " (" + GetEntranceSpoilerName(entrance->GetReplacement()->GetReverse()) + ")";
+}
+
+static u16 AddTrackerString(size_t& used, const std::string& text) {
+  constexpr size_t LONGEST_TEXT = 49; //What fits on the bottom screen
+  const std::string shown = text.substr(0, LONGEST_TEXT);
+  if (used + shown.size() + 1 > ENTRANCE_TRACKER_STRING_SIZE) {
+    return 0; //Offset of the empty string
+  }
+  const size_t offset = used;
+  shown.copy(&entranceTracker.stringData[offset], shown.size());
+  used += shown.size() + 1;
+  return offset;
+}
+
+//One row per shuffled door. Returns each door's row number, counted from 1. The way out of a building
+//belongs to the row of the door it leads to.
+static std::map<const Entrance*, u16> CreateEntranceTracker() {
+  std::map<const Entrance*, u16> rows = {};
+  size_t used = 1;
+  for (Entrance* entrance : GetShuffleableEntrances(EntranceType::All)) {
+    if (!entrance->IsShuffled() || entranceTracker.rowCount >= SAVEFILE_ENTRANCES_MAX) {
+      continue;
+    }
+    auto& row = entranceTracker.rows[entranceTracker.rowCount++];
+    row.doorStrOffset = AddTrackerString(used, GetEntranceSpoilerName(entrance));
+    row.leadsToStrOffset = AddTrackerString(used, GetEntranceSpoilerDestination(entrance));
+    rows[entrance] = entranceTracker.rowCount;
+    if (entrance->GetReplacement()->GetReverse() != nullptr) {
+      rows[entrance->GetReplacement()->GetReverse()] = entranceTracker.rowCount;
+    }
+  }
+  return rows;
+}
+
 //Create the set of entrances that will be overridden
 void CreateEntranceOverrides() {
   entranceOverrides.clear();
+  grottoOverrides.clear();
+  entranceTracker = {};
   blueWarpOverrides = {};
   if (noRandomEntrances) {
     return;
   }
   PlacementLog_Msg("\nCREATING ENTRANCE OVERRIDES\n");
   auto allShuffleableEntrances = GetShuffleableEntrances(EntranceType::All, false);
+  auto trackerRows = CreateEntranceTracker();
 
   for (Entrance* entrance : allShuffleableEntrances) {
 
@@ -661,23 +788,37 @@ void CreateEntranceOverrides() {
 
     u16 originalIndex = entrance->GetIndex();
     u16 replacementIndex = entrance->GetReplacement()->GetIndex();
-    if (originalIndex == replacementIndex) {
+    const u16 trackerRow = trackerRows[entrance];
+
+    if (entrance->GetType() == EntranceType::Grotto) {
+      if (entrance->IsPrimary()) {
+        const Grotto& hole = grottos[originalIndex - GROTTO_INDEX];
+        const Grotto& destination = grottos[replacementIndex - GROTTO_INDEX];
+        grottoOverrides.push_back({
+          .entrance = hole.entrance,
+          .override = destination.entrance,
+          .data = hole.data,
+          .overrideData = destination.data,
+          .trackerRow = trackerRow,
+        });
+      }
       continue;
     }
 
+    //Doors that kept their own destination are listed too, so the tracker notices them being used
     entranceOverrides.push_back({
       .index = originalIndex,
       .override = replacementIndex,
       .flags = 0,
-      .reserved = 0,
+      .trackerRow = trackerRow,
     });
     //Other indexes the game uses for the same door lead to the same replacement
     for (u16 alias : GetEntranceAliases(originalIndex)) {
       entranceOverrides.push_back({
         .index = alias,
-        .override = replacementIndex,
+        .override = originalIndex == replacementIndex ? alias : replacementIndex,
         .flags = 0,
-        .reserved = 0,
+        .trackerRow = trackerRow,
       });
     }
 

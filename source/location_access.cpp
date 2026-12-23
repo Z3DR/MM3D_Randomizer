@@ -711,7 +711,10 @@ void AreaTable_Init() {
 		Entrance(TERMINA_FIELD_GRASS_GROTTO, {[]{return true;}}),
 		Entrance(TERMINA_FIELD_BUSINESS_SCRUB_GROTTO, {[]{return true;}}),
 		Entrance(TERMINA_FIELD_COW_GROTTO, {[]{return HasExplosives && MaskOfTruth;}}),//Trick for no MoT?
-		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return CanBlastOrSmash;}}),//Something to break rocks
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO, {[]{return CanBlastOrSmash;}}),//Something to break rocks
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO, {[]{return true;}}),
 		Entrance(ROAD_TO_SOUTHERN_SWAMP, {[]{return true;}}),
 		Entrance(PATH_TO_MOUNTAIN_VILLAGE, {[]{return Bow;}}),// || (HotSpringWater && AnyBottle)
 		Entrance(MILK_ROAD, {[]{return true;}}),
@@ -833,6 +836,7 @@ void AreaTable_Init() {
 		//Exits
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
 	});
+	//The four grottos hold the same stones, and any one of them gives the reward
 	areaTable[TERMINA_FIELD_GOSSIP_STONES_GROTTO] = Area("Termina Field Gossip Stones Grotto","Termina Field Gossip Stones Grotto", NONE, {
 		//Events
 		EventAccess(&Bugs, {[]{return AnyBottle;}}),
@@ -851,6 +855,34 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO, {[]{return false;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO, {[]{return false;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO, {[]{return false;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO, {[]{return false;}}),
+	});
+
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO] = Area("Termina Field West Gossip Stones Grotto","Termina Field West Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD, {[]{return true;}}),
+	});
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO] = Area("Termina Field South Gossip Stones Grotto","Termina Field South Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD, {[]{return true;}}),
+	});
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO] = Area("Termina Field East Gossip Stones Grotto","Termina Field East Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD, {[]{return true;}}),
+	});
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO] = Area("Termina Field North Gossip Stones Grotto","Termina Field North Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
 	});
 
@@ -1193,7 +1225,7 @@ void AreaTable_Init() {
 
 	areaTable[GORON_GRAVEYARD] = Area("Goron Graveyard", "Goron Graveyard", NONE, {
 		//Events
-		EventAccess(&HotSpringWater, {[]{return GoronMask && AnyBottle;}}),
+		EventAccess(&HotSpringWater, {[]{return GoronMask && AnyBottle && !ShuffleInteriorEntrances;}}),
 	},
 	{
 		//Locations
@@ -1289,7 +1321,7 @@ void AreaTable_Init() {
 
 	areaTable[TWIN_ISLANDS_SPRING_WATER_GROTTO] = Area("Twin Islands Hot Spring Water Grotto", "Twin Islands Hot Spring Water Grotto", NONE, {
 		//Events
-		EventAccess(&HotSpringWater, {[]{return AnyBottle;}}),
+		EventAccess(&HotSpringWater, {[]{return AnyBottle && !ShuffleGrottoEntrances;}}),
 		EventAccess(&DekuBabaSticks, {[]{return Fighting;}}),
 		EventAccess(&Mushroom, {[]{return false;}}),//Trick for obscure mushroom?
 	},
@@ -4362,7 +4394,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 278> allAreas = {
+	static std::array < const AreaKey, 282> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4404,6 +4436,10 @@ namespace Areas {
 		TERMINA_FIELD_BUSINESS_SCRUB_GROTTO,
 		TERMINA_FIELD_COW_GROTTO,
 		TERMINA_FIELD_GOSSIP_STONES_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO,
 		ROAD_TO_SOUTHERN_SWAMP,
 		ROAD_TO_SOUTHERN_SWAMP_ARCHERY,
 		ROAD_TO_SWAMP_GROTTO,
