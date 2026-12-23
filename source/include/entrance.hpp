@@ -30,6 +30,12 @@ enum class EntrancePoolSetting : u8 {
     AllInteriors,
 };
 
+enum class InteriorEntrancesSetting : u8 {
+    Off,
+    Simple,
+    All,    //Special entrances (stock pot and observatory)
+};
+
 enum class EntranceType {
     None,
     Dungeon,
