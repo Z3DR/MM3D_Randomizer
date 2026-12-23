@@ -16,6 +16,12 @@
 extern std::vector<rnd::EntranceOverride> entranceOverrides;
 extern std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides;
 
+enum class InteriorEntrancesSetting : u8 {
+    Off,
+    Simple,
+    All,    //Special entrances (stock pot and observatory)
+};
+
 enum class EntranceType {
     None,
     Dungeon,

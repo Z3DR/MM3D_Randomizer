@@ -19,6 +19,7 @@
 #include "pool_functions.hpp"
 
 using namespace rnd;
+class Menu;
 class Option {
 public:
     static Option Bool(std::string name_, std::vector<std::string> options_, std::vector<std::string_view> optionDescriptions_, OptionCategory category_ = OptionCategory::Setting, u8 defaultOption_ = 0, bool defaultHidden_ = false) {
@@ -27,6 +28,16 @@ public:
 
     static Option U8(std::string name_, std::vector<std::string> options_, std::vector<std::string_view> optionDescriptions_, OptionCategory category_  = OptionCategory::Setting, u8 defaultOption_ = 0, bool defaultHidden_ = false) {
         return Option{u8{0}, std::move(name_), std::move(options_), std::move(optionDescriptions_), category_, defaultOption_, defaultHidden_};
+    }
+
+    static Option SubMenu(std::string name_, std::string_view description_, Menu* subMenu_) {
+        Option option{u8{0}, std::move(name_), {""}, {description_}, OptionCategory::Toggle, 0, false};
+        option.subMenu = subMenu_;
+        return option;
+    }
+
+    Menu* GetSubMenu() const {
+        return subMenu;
     }
 
     template <typename T>
@@ -209,6 +220,7 @@ private:
   OptionCategory category;
   u8 defaultOption = 0;
   bool defaultHidden = false;
+  Menu* subMenu = nullptr;
 };
 
 enum class MenuType {
@@ -556,7 +568,10 @@ namespace Settings {
   extern Option TwinmoldTrialSkip;
 
   //Entrance Randomizer stuff
+  extern Option RandomEntranceSettings;
   extern Option ShuffleDungeonEntrances;
+  extern Option ShuffleInteriorEntrances;
+  extern std::vector<Option*> entranceSettingsOptions;
 
   //Cosmetics
   
@@ -596,6 +611,7 @@ namespace Settings {
   extern Menu excludeLocations;
   extern Menu glitchSettings;
   //extern Menu itemSettings;
+  extern Menu entranceSettings;
   extern Menu otherSettings;
   extern Menu startingInventoryOptionals;
   extern Menu startingInventoryInventoryMenu;
@@ -647,9 +663,7 @@ namespace Settings {
 
 
   extern Option LinksPocketItem;
-  //extern bool ShuffleInteriorEntrances;
-  //extern bool ShuffleSpecialIndoorEntrances;
-
+  
   extern u32 LinksPocketRewardBitMask;
   extern std::array<u32, 9> rDungeonRewardOverrides;
 

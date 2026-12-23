@@ -57,9 +57,27 @@ string_view startWithMaxRupeesDesc    = "Start the game with a full wallet.\n"  
 ------------------------------*/                                                           //
 string_view dungeonRandomize          = "Randomize all Dungeon Settings";                  //
 /*------------------------------                                                           //
+|      ENTRANCE SETTINGS       |                                                           //
+------------------------------*/                                                           //
+string_view entranceSettingsDesc        = "Choose which entrances are shuffled.";           //
+/*------------------------------                                                           //
+|   RANDOM ENTRANCE SETTINGS   |                                                           //
+------------------------------*/                                                           //
+string_view randomEntranceSettingsDesc  = "Picks each entrance setting at random for\n"    //
+                                          "every seed.";                                   //
+/*------------------------------                                                           //
 |    SHUFFLE DUNGEON ENTRANCES |                                                           //
 ------------------------------*/                                                           //
 string_view shuffleDungeonEntrancesDesc = "Shuffles Dungeon Entrances amongst themselves"; //
+/*------------------------------                                                           //
+|   SHUFFLE INTERIOR ENTRANCES |                                                           //
+------------------------------*/                                                           //
+string_view interiorEntrancesOffDesc    = "Interior entrances are not shuffled.";          //
+string_view interiorEntrancesSimpleDesc = "Shuffles houses, shops, minigames and Great\n"  //
+                                          "Fairy fountains amongst themselves.";           //
+string_view interiorEntrancesAllDesc    = "Also shuffles both doors of the Stock Pot Inn\n"//
+                                          "and the Observatory. Each door leads \n"        //
+                                          "somewhere different.";                          //
 /*------------------------------                                                           //
 |      BOMBCHUS IN LOGIC       |                                                           //
 ------------------------------*/                                                           //

@@ -197,6 +197,12 @@ void MenuUpdate(u32 kDown) {
       kDown = 0;
     }
   }
+  else if (kDown & KEY_A && currentMenu->mode == OPTION_SUB_MENU && currentSetting->GetSubMenu() != nullptr) {
+    menuList.push_back(currentSetting->GetSubMenu());
+    currentMenu = menuList.back();
+    ModeChangeInit();
+    kDown = 0;
+  }
   //if they're pressing B in the inputs menu check if any options are the same
     if (kDown & KEY_B && currentMenu->name == customInputs.name){
      if (!CheckCustomButtons())
@@ -560,6 +566,7 @@ void UpdatePresetsMenu(u32 kDown) {
   if (kDown & KEY_A && currentMenu->mode == LOAD_PRESET && !presetEntries.empty()) {
     if (LoadPreset(presetEntries[currentMenu->menuIdx], OptionCategory::Setting)) {
       Settings::ResolveExcludedLocationConflicts();
+      Settings::RandomizeAllSettings(); //hide what the preset leaves to chance
       for (Menu* menu : Settings::GetAllOptionMenus()) {
         menu->ResetMenuIndex();
       }
@@ -999,8 +1006,11 @@ void DrawOptionList() {
 
         std::string value = UI::FitToWidth(setting->GetSelectedOptionText(), TXT, 112.0f);
 
-        // 3. Pill Switch with updated toggle positioning
-        if (value == "On" || value == "Off" || value == "Include" || value == "Exclude") {
+        // 3. Pill Switch with updated toggle positioning, only for settings with two choices
+        if (setting->GetSubMenu() != nullptr) {
+            UI::TextRight(isSel ? u8"" : ">", UI::BotW - 14, y + 1.0f, TXT, valCol);
+        } else if (setting->GetOptionCount() == 2 &&
+                   (value == "On" || value == "Off" || value == "Include" || value == "Exclude")) {
             bool isOn = (value == "On" || value == "Exclude");
             DrawToggle(rowX + rowW - 38.0f, y + 1.0f, isOn);
         } else {
@@ -1051,7 +1061,7 @@ void DrawBottomScreen() {
     case OPTION_SUB_MENU: {
       DrawBottomHeader(currentMenu->name);
       DrawOptionList();
-      DrawBottomFooter(u8" Change", true);
+      DrawBottomFooter(currentSetting->GetSubMenu() != nullptr ? u8" Open" : u8" Change", true);
       break;
     }
     case LOAD_PRESET:
@@ -1187,6 +1197,7 @@ u32 MenuHandleTouch() {
         Option* setting = currentMenu->settingsList->at(idx);
         if (setting->IsLocked()) return 0;
         if (idx == currentMenu->menuIdx) {
+          if (setting->GetSubMenu() != nullptr) return KEY_A;
           // tap the selected row again: left half = previous, right half = next
           return (t.px >= UI::BotW / 2) ? KEY_DRIGHT : KEY_DLEFT;
         }

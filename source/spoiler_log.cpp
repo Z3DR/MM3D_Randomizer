@@ -488,7 +488,8 @@ static void WriteSettings(tinyxml2::XMLDocument& spoilerLog, const bool printAll
     //This is a menu of settings, write them
     if (menu->mode == OPTION_SUB_MENU && menu->printInSpoiler) {
       for (const Option* setting : *menu->settingsList) {
-        if (printAll || (!setting->IsHidden() && setting->IsCategory(OptionCategory::Setting))) {
+        const bool shown = !setting->IsHidden() || menu == &Settings::entranceSettings;
+        if (printAll || (shown && setting->IsCategory(OptionCategory::Setting))) {
           auto node = parentNode->InsertNewChildElement("setting");
           node->SetAttribute("name", SanitizedString(setting->GetName()).c_str());
           node->SetText(setting->GetSelectedOptionText().c_str());
@@ -667,6 +668,18 @@ static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool
 
   for (Entrance* entrance : GetShuffleableEntrances(EntranceType::All, false)) {
     if (!entrance->IsShuffled() || entrance->GetReplacement() == nullptr) {
+      continue;
+    }
+    //Many interiors share a region outside, so name their doors after the vanilla building
+    if (entrance->GetType() == EntranceType::Interior || entrance->GetType() == EntranceType::SpecialInterior) {
+      if (entrance->IsPrimary()) {
+        WriteEntranceRow(parentNode, entrance->GetReverse()->GetParentRegion()->regionName + " door",
+                         entrance->GetConnectedRegion()->regionName);
+      } else {
+        WriteEntranceRow(parentNode, entrance->GetParentRegion()->regionName + " exit",
+                         entrance->GetConnectedRegion()->regionName + " (" +
+                             entrance->GetReplacement()->GetParentRegion()->regionName + " door)");
+      }
       continue;
     }
     const std::string from = RegionNameWithout(entrance->GetParentRegion(), " Entrance");

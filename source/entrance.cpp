@@ -386,9 +386,7 @@ static bool ShuffleEntrances(std::vector<Entrance*>& entrances, std::vector<Entr
   return true;
 }
 
-static void ShuffleEntrancePool(std::vector<Entrance*>& entrancePool, std::vector<Entrance*>& targetEntrances) {
-  noRandomEntrances = false;
-  
+static bool ShuffleEntrancePool(std::vector<Entrance*>& entrancePool, std::vector<Entrance*>& targetEntrances) {
   auto splitEntrances = SplitEntrancesByRequirements(entrancePool, targetEntrances);
 
   auto& restrictiveEntrances = splitEntrances[0];
@@ -428,13 +426,11 @@ static void ShuffleEntrancePool(std::vector<Entrance*>& entrancePool, std::vecto
     for (auto& pair : rollbacks) {
       ConfirmReplacement(pair.first, pair.second);
     }
-    break;
+    return true;
   }
 
-  if (retries <= 0) {
-    printf("\x1b[29;0HEntrance Shuffle failed. Entrances will not be\nshuffled");
-    noRandomEntrances = true;
-  }
+  printf("\x1b[29;0HEntrance Shuffle failed. Entrances will not be\nshuffled");
+  return false;
 }
 
 //Process for setting up the shuffling of all entrances to be shuffled
@@ -455,6 +451,93 @@ void ShuffleAllEntrances() {
      {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_ENTRANCE,      STONE_TOWER,                      0xAA20}},
     {{EntranceType::Dungeon,   INVERTED_STONE_TOWER,             STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, 0x2A00},
      {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER,         0xAC10}},
+
+    //Rooms with a single door
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_TRADING_POST,          0x6200},
+     {EntranceType::Interior,  CLOCK_TOWN_TRADING_POST,         W_CLOCK_TOWN,                     0xD450}},
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_BOMB_SHOP,             0xCA00},
+     {EntranceType::Interior,  CLOCK_TOWN_BOMB_SHOP,            W_CLOCK_TOWN,                     0xD460}},
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_POSTMAN_HOUSE,         0x5600},
+     {EntranceType::Interior,  CLOCK_TOWN_POSTMAN_HOUSE,        W_CLOCK_TOWN,                     0xD470}},
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_LOTTERY,               0x6C00},
+     {EntranceType::Interior,  CLOCK_TOWN_LOTTERY,              W_CLOCK_TOWN,                     0xD480}},
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_SWORDSMANS_SCHOOL,     0xA200},
+     {EntranceType::Interior,  CLOCK_TOWN_SWORDSMANS_SCHOOL,    W_CLOCK_TOWN,                     0xD430}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_TREASURE_CHEST_GAME,   0x2800},
+     {EntranceType::Interior,  CLOCK_TOWN_TREASURE_CHEST_GAME,  E_CLOCK_TOWN,                     0xD240}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_HONEY_DARLING,         0x0800},
+     {EntranceType::Interior,  CLOCK_TOWN_HONEY_DARLING,        E_CLOCK_TOWN,                     0xD260}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_ARCHERY,               0x3A00},
+     {EntranceType::Interior,  CLOCK_TOWN_ARCHERY,              E_CLOCK_TOWN,                     0xD280}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_MAYOR_HOUSE,           0x0000},
+     {EntranceType::Interior,  CLOCK_TOWN_MAYOR_HOUSE,          E_CLOCK_TOWN,                     0xD270}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_BAR,                   0x2400},
+     {EntranceType::Interior,  CLOCK_TOWN_BAR,                  E_CLOCK_TOWN,                     0xD2B0}},
+    {{EntranceType::Interior,  N_CLOCK_TOWN,                    CLOCK_TOWN_FAIRY_FOUNTAIN,        0x4600},
+     {EntranceType::Interior,  CLOCK_TOWN_FAIRY_FOUNTAIN,       N_CLOCK_TOWN,                     0xD630}},
+    {{EntranceType::Interior,  N_CLOCK_TOWN,                    CLOCK_TOWN_DEKU_PLAYGROUND,       0x3600},
+     {EntranceType::Interior,  CLOCK_TOWN_DEKU_PLAYGROUND,      N_CLOCK_TOWN,                     0xD640}},
+    {{EntranceType::Interior,  ROAD_TO_SOUTHERN_SWAMP,          ROAD_TO_SOUTHERN_SWAMP_ARCHERY,   0x4200},
+     {EntranceType::Interior,  ROAD_TO_SOUTHERN_SWAMP_ARCHERY,  ROAD_TO_SOUTHERN_SWAMP,           0x7A20}},
+    {{EntranceType::Interior,  SOUTHERN_SWAMP_TERMINA_SIDE,     SWAMP_TOURIST_CENTER,             0xA800},
+     {EntranceType::Interior,  SWAMP_TOURIST_CENTER,            SOUTHERN_SWAMP_TERMINA_SIDE,      0x8410}},
+    {{EntranceType::Interior,  SOUTHERN_SWAMP_TERMINA_SIDE,     SOUTHERN_SWAMP_HAGS_POTION_SHOP,  0x0400},
+     {EntranceType::Interior,  SOUTHERN_SWAMP_HAGS_POTION_SHOP, SOUTHERN_SWAMP_TERMINA_SIDE,      0x8450}},
+    {{EntranceType::Interior,  WOODFALL,                        WOODFALL_FAIRY_FOUNTAIN,          0x4610},
+     {EntranceType::Interior,  WOODFALL_FAIRY_FOUNTAIN,         WOODFALL,                         0x8620}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    ROMANI_RANCH_BARN,                0x0600},
+     {EntranceType::Interior,  ROMANI_RANCH_BARN,               ROMANI_RANCH,                     0x6420}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    ROMANI_RANCH_HOUSE,               0x0610},
+     {EntranceType::Interior,  ROMANI_RANCH_HOUSE,              ROMANI_RANCH,                     0x6430}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    CUCCO_SHACK,                      0x7E00},
+     {EntranceType::Interior,  CUCCO_SHACK,                     ROMANI_RANCH,                     0x6440}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    DOGGY_RACETRACK,                  0x7C00},
+     {EntranceType::Interior,  DOGGY_RACETRACK,                 ROMANI_RANCH,                     0x6450}},
+    {{EntranceType::Interior,  MOUNTAIN_VILLAGE,                MOUNTAIN_SMITHY,                  0x5200},
+     {EntranceType::Interior,  MOUNTAIN_SMITHY,                 MOUNTAIN_VILLAGE,                 0x9A10}},
+    {{EntranceType::Interior,  MOUNTAIN_VILLAGE,                GORON_GRAVEYARD,                  0x9600},
+     {EntranceType::Interior,  GORON_GRAVEYARD,                 MOUNTAIN_VILLAGE,                 0x9A30}},
+    {{EntranceType::Interior,  GORON_VILLAGE_INTERIOR,          GORON_VILLAGE_SHOP,               0x7400},
+     {EntranceType::Interior,  GORON_VILLAGE_SHOP,              GORON_VILLAGE_INTERIOR,           0x5E10}},
+    {{EntranceType::Interior,  SNOWHEAD,                        SNOWHEAD_FAIRY_FOUNTAIN,          0x4620},
+     {EntranceType::Interior,  SNOWHEAD_FAIRY_FOUNTAIN,         SNOWHEAD,                         0xB220}},
+    {{EntranceType::Interior,  GREAT_BAY_COAST,                 FISHERMAN_HUT,                    0x7200},
+     {EntranceType::Interior,  FISHERMAN_HUT,                   GREAT_BAY_COAST,                  0x6840}},
+    {{EntranceType::Interior,  GREAT_BAY_COAST,                 GREAT_BAY_COAST_MARINE_LAB,       0x5800},
+     {EntranceType::Interior,  GREAT_BAY_COAST_MARINE_LAB,      GREAT_BAY_COAST,                  0x6870}},
+    {{EntranceType::Interior,  ZORA_CAPE,                       GREAT_BAY_FAIRY_FOUNTAIN,         0x4630},
+     {EntranceType::Interior,  GREAT_BAY_FAIRY_FOUNTAIN,        ZORA_CAPE,                        0x6A50}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_TIJOS_ROOM,             0x9200},
+     {EntranceType::Interior,  ZORA_HALL_TIJOS_ROOM,            ZORA_HALL,                        0x6060}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_JAPAS_ROOM,             0x9210},
+     {EntranceType::Interior,  ZORA_HALL_JAPAS_ROOM,            ZORA_HALL,                        0x6050}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_LULUS_ROOM,             0x9220},
+     {EntranceType::Interior,  ZORA_HALL_LULUS_ROOM,            ZORA_HALL,                        0x6030}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_EVANS_ROOM,             0x9230},
+     {EntranceType::Interior,  ZORA_HALL_EVANS_ROOM,            ZORA_HALL,                        0x6040}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_SHOP,                   0x9250},
+     {EntranceType::Interior,  ZORA_HALL_SHOP,                  ZORA_HALL,                        0x6020}},
+    {{EntranceType::Interior,  IKANA_CANYON_UPPER,              IKANA_CANYON_POE_HUT,             0x9C00},
+     {EntranceType::Interior,  IKANA_CANYON_POE_HUT,            IKANA_CANYON_UPPER,               0x2010}},
+    {{EntranceType::Interior,  IKANA_CANYON_UPPER,              MUSIC_BOX_HOUSE,                  0xA400},
+     {EntranceType::Interior,  MUSIC_BOX_HOUSE,                 IKANA_CANYON_UPPER,               0x2020}},
+    {{EntranceType::Interior,  IKANA_CANYON_UPPER,              IKANA_CANYON_GREAT_FAIRY_FOUNTAIN,0x4640},
+     {EntranceType::Interior,  IKANA_CANYON_GREAT_FAIRY_FOUNTAIN,IKANA_CANYON_UPPER,               0x20B0}},
+    //The shop and the hideout share a scene, but only a peephole joins them
+    {{EntranceType::Interior,        W_CLOCK_TOWN,                      CLOCK_TOWN_CURIOSITY_SHOP,         0x0E00},
+     {EntranceType::Interior,        CLOCK_TOWN_CURIOSITY_SHOP,         W_CLOCK_TOWN,                      0xD440}},
+    {{EntranceType::Interior,        LAUNDRY_POOL,                      LAUNDRY_POOL_KAFEI_HIDEOUT,        0x0E10},
+     {EntranceType::Interior,        LAUNDRY_POOL_KAFEI_HIDEOUT,        LAUNDRY_POOL,                      0xDA10}},
+
+    //Buildings with two doors, each door its own entrance: once shuffled, the building joins two places
+    {{EntranceType::SpecialInterior, E_CLOCK_TOWN,                      STOCKPOTINN,                       0xBC00},
+     {EntranceType::SpecialInterior, STOCKPOTINN,                       E_CLOCK_TOWN,                      0xD290}},
+    {{EntranceType::SpecialInterior, E_CLOCK_TOWN_INN_BALCONY,          STOCKPOTINN_UPSTAIRS,              0xBC10},
+     {EntranceType::SpecialInterior, STOCKPOTINN_UPSTAIRS,              E_CLOCK_TOWN_INN_BALCONY,          0xD2A0}},
+    {{EntranceType::SpecialInterior, E_CLOCK_TOWN,                      CLOCK_TOWN_BOMBERS_HIDEOUT,        0x4C00},
+     {EntranceType::SpecialInterior, CLOCK_TOWN_BOMBERS_HIDEOUT,        E_CLOCK_TOWN,                      0xD220}},
+    {{EntranceType::SpecialInterior, TERMINA_FIELD_OUTSIDE_OBSERVATORY, CLOCK_TOWN_OBSERVATORY,            0x4C10},
+     {EntranceType::SpecialInterior, CLOCK_TOWN_OBSERVATORY,            TERMINA_FIELD_OUTSIDE_OBSERVATORY, 0x5490}},
   };
 
   SetAllEntrancesData(entranceShuffleTable);
@@ -484,6 +567,12 @@ void ShuffleAllEntrances() {
   }
 
   //interior entrances
+  if (Settings::ShuffleInteriorEntrances) {
+    entrancePools[EntranceType::Interior] = GetShuffleableEntrances(EntranceType::Interior);
+    if (Settings::ShuffleInteriorEntrances.Is((u8)InteriorEntrancesSetting::All)) {
+      AddElementsToPool(entrancePools[EntranceType::Interior], GetShuffleableEntrances(EntranceType::SpecialInterior));
+    }
+  }
 
   //grotto entrances
 
@@ -528,8 +617,11 @@ void ShuffleAllEntrances() {
 
   //shuffle all entrances among pools to shuffle
   for (auto& pool : entrancePools) {
-    ShuffleEntrancePool(pool.second, targetEntrancePools[pool.first]);
+    if (!ShuffleEntrancePool(pool.second, targetEntrancePools[pool.first])) {
+      return; //noRandomEntrances is still set, so the caller puts every door back
+    }
   }
+  noRandomEntrances = false;
   SetBlueWarps();
 }
 
@@ -542,19 +634,7 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
     case 0x2600: return {0x2610};
     case 0x8C00: return {0x8C10};
     case 0x8610: return {0x8630}; //Woodfall from the Deku Princess's room
-    default:     return {};
-  }
-}
-
-//Other entrance indexes for the same door as a table index:
-//Snowhead Temple and Stone Tower Temple without their intro, and Great Bay Temple from the
-//Pirates' cutscene (the turtle ride ends there, or there directly with the cutscene skip).
-static std::vector<u16> GetEntranceAliases(u16 index) {
-  switch (index) {
-    case 0x3C00: return {0x3C10};
-    case 0x2600: return {0x2610};
-    case 0x8C00: return {0x8C10};
-    case 0x8610: return {0x8630}; //Woodfall from the Deku Princess's room
+    case 0x8450: return {0x0C50}; //Thrown out of the potion shop once the swamp is clean
     default:     return {};
   }
 }

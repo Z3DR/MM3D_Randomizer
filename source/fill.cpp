@@ -962,9 +962,12 @@ int Fill() {
         //Entrances are shuffled before any item is placed; the validation assumes every
         //advancement item still in the pool.
         noRandomEntrances = true;
-        if (ShuffleDungeonEntrances) {
+        if (ShuffleDungeonEntrances || ShuffleInteriorEntrances) {
             printf("\x1b[7;10HShuffling Entrances...");
             ShuffleAllEntrances();
+            if (noRandomEntrances) {
+                AreaTable_Init();
+            }
             printf("\x1b[7;32H%s", noRandomEntrances ? "Failed" : "Done");
         }
 

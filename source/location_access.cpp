@@ -293,8 +293,9 @@ void AreaTable_Init() {
 		//Exits
 		Entrance(N_CLOCK_TOWN, {[]{return true;}}),
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
-		Entrance(CLOCK_TOWN_OBSERVATORY, {[]{return BombersNotebook || SkipBombersMinigame;}}),
+		Entrance(CLOCK_TOWN_BOMBERS_HIDEOUT, {[]{return BombersNotebook || SkipBombersMinigame;}}),
 		Entrance(STOCKPOTINN, {[]{return true;}}),//to-Do Stock Pot Inn Night Access
+		Entrance(E_CLOCK_TOWN_INN_BALCONY, {[]{return DekuMask;}}),
 		Entrance(CLOCK_TOWN_BAR, {[]{return RomanisMask;}}),
 		Entrance(CLOCK_TOWN_HONEY_DARLING, {[]{return true;}}),
 		Entrance(CLOCK_TOWN_TREASURE_CHEST_GAME, {[]{return true;}}),
@@ -303,6 +304,17 @@ void AreaTable_Init() {
 		Entrance(S_CLOCK_TOWN, {[]{return true;}}),
 	});
 	
+	areaTable[E_CLOCK_TOWN_INN_BALCONY] = Area("Stock Pot Inn Balcony", "Stock Pot Inn Balcony", E_CLOCK_TOWN, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(E_CLOCK_TOWN, {[]{return true;}}),
+		Entrance(STOCKPOTINN_UPSTAIRS, {[]{return true;}}),
+	});
 	areaTable[STOCKPOTINN] = Area("Stock Pot Inn", "Stock Pot Inn", STOCKPOTINN, {
 		//Events
 		EventAccess(&MilkQuestStart, {[] {return CircusLeadersMask;}}),
@@ -320,9 +332,21 @@ void AreaTable_Init() {
 		Entrance(STOCKPOTINN_GUEST_ROOM, {[]{return RoomKey;}}),
 		Entrance(STOCKPOTINN_STAFF_ROOM, {[]{return  true;}}),
 		Entrance(STOCKPOTINN_GRANDMA_ROOM, {[]{return true;}}),
+		Entrance(STOCKPOTINN_UPSTAIRS, {[]{return true;}}),
 		Entrance(E_CLOCK_TOWN, {[]{return true;}}),
 	});
 
+	areaTable[STOCKPOTINN_UPSTAIRS] = Area("Stock Pot Inn Upstairs", "Stock Pot Inn Upstairs", STOCKPOTINN, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(STOCKPOTINN, {[]{return true;}}),
+		Entrance(E_CLOCK_TOWN_INN_BALCONY, {[]{return true;}}),
+	});
 	areaTable[STOCKPOTINN_GUEST_ROOM] = Area("Stock Pot Inn Guest Room", "Stock Pot Inn Guest Room", NONE, {
 		//Events
 		//Listen to Anju? --probably not needed as its not hard required
@@ -363,10 +387,8 @@ void AreaTable_Init() {
 		Entrance(STOCKPOTINN, {[]{return true;}}),
 	});
 
-	areaTable[CLOCK_TOWN_OBSERVATORY] = Area("Astral Observatory/Bombers Hideout", "Astral Obseravtory/Bombers Hideout", NONE, {
+	areaTable[CLOCK_TOWN_BOMBERS_HIDEOUT] = Area("Bombers' Hideout", "Bombers' Hideout", NONE, {
 		//Events
-		EventAccess(&WatchMoonTearFall, {[]{return true;}}),
-		EventAccess(&ScarecrowSong, {[]{return Ocarina;}}),
 	},
 	{
 		//Locations
@@ -375,7 +397,20 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(E_CLOCK_TOWN, {[]{return true;}}),
-		Entrance(TERMINA_FIELD_OUTSIDE_OBSERVATORY, {[]{return CanUseProjectile;}}),//Trick for using pots?
+		Entrance(CLOCK_TOWN_OBSERVATORY, {[]{return CanUseProjectile;}}),//Trick for using pots?
+	});
+	areaTable[CLOCK_TOWN_OBSERVATORY] = Area("Astral Observatory", "Astral Observatory", NONE, {
+		//Events
+		EventAccess(&WatchMoonTearFall, {[]{return true;}}),
+		EventAccess(&ScarecrowSong, {[]{return Ocarina;}}),
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(CLOCK_TOWN_BOMBERS_HIDEOUT, {[]{return CanUseProjectile;}}),
+		Entrance(TERMINA_FIELD_OUTSIDE_OBSERVATORY, {[]{return true;}}),
 	});
 
 	areaTable[CLOCK_TOWN_BAR] = Area("Milk Bar", "Milk Bar", NONE, {
@@ -386,8 +421,8 @@ void AreaTable_Init() {
 		//Locations
 		LocationAccess(E_CLOCK_TOWN_GORMAN, {[] {return DekuMask && GoronMask && ZoraMask && RomanisMask;}}),
 		LocationAccess(E_CLOCK_TOWN_AROMA_IN_BAR, {[] {return LetterMama && KafeisMask;}}),
-		LocationAccess(E_CLOCK_TOWN_MILK_BAR_MILK, {[] {return AnyBottle;}}),
-		LocationAccess(E_CLOCK_TOWN_MILK_BAR_CHATEAU, {[] {return AnyBottle;}}),
+		LocationAccess(E_CLOCK_TOWN_MILK_BAR_MILK, {[] {return RomanisMask && AnyBottle;}}),
+		LocationAccess(E_CLOCK_TOWN_MILK_BAR_CHATEAU, {[] {return RomanisMask && AnyBottle;}}),
 
 	},
 	{
@@ -2028,7 +2063,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Locations
-		LocationAccess(IKANA_CANYON_PAMELAS_FATHER, {[] {return CanPlay(SongOfHealing);}}),
+		LocationAccess(IKANA_CANYON_PAMELAS_FATHER, {[] {return MusicBoxOn && CanPlay(SongOfHealing);}}),
 	},
 	{
 		//Exits
@@ -4327,17 +4362,20 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 274> allAreas = {
+	static std::array < const AreaKey, 278> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
 		CLOCK_TOWN_FAIRY_FOUNTAIN,
 		CLOCK_TOWN_DEKU_PLAYGROUND,
 		E_CLOCK_TOWN,
+		E_CLOCK_TOWN_INN_BALCONY,
 		STOCKPOTINN,
+		STOCKPOTINN_UPSTAIRS,
 		STOCKPOTINN_GUEST_ROOM,
 		STOCKPOTINN_STAFF_ROOM,
 		STOCKPOTINN_GRANDMA_ROOM,
+		CLOCK_TOWN_BOMBERS_HIDEOUT,
 		CLOCK_TOWN_OBSERVATORY,
 		CLOCK_TOWN_BAR,
 		CLOCK_TOWN_HONEY_DARLING,
@@ -4552,6 +4590,7 @@ namespace Areas {
 		BENEATH_THE_WELL_RIGHT_PATH_CHEST_ROOM,
 		BENEATH_THE_WELL_PRE_MIRROR_SHIELD_ROOM,
 		BENEATH_THE_WELL_MIRROR_SHIELD_ROOM,
+		BENEATH_THE_WELL_MIRROR_SHIELD_ROOM_EXIT,
 		IKANA_CASTLE_EXTERIOR_LOWER,
 		IKANA_CASTLE_SHORTCUT,
 		IKANA_CASTLE_ENTRANCE,
