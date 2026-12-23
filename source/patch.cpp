@@ -165,6 +165,23 @@ bool WriteAllPatches() {
     return false;
   }
 
+  if (grottoOverrides.size() >= GROTTO_OVERRIDES_MAX_COUNT) {
+    return false;
+  }
+  std::vector<rnd::GrottoOverride> grottoPatchData(grottoOverrides);
+  grottoPatchData.push_back({0, 0, 0, 0, 0});
+  patchOffset = V_TO_P(RGROTTOOVERRIDES_ADDR);
+  patchSize = sizeof(rnd::GrottoOverride) * grottoPatchData.size();
+  if (!WritePatch(patchOffset, patchSize, (char*)grottoPatchData.data(), code, bytesWritten, totalRW, buf)) {
+    return false;
+  }
+
+  patchOffset = V_TO_P(GENTRANCETRACKER_ADDR);
+  patchSize = sizeof(rnd::EntranceTracker);
+  if (!WritePatch(patchOffset, patchSize, (char*)&entranceTracker, code, bytesWritten, totalRW, buf)) {
+    return false;
+  }
+
   patchOffset = V_TO_P(RBLUEWARPOVERRIDES_ADDR);
   patchSize = sizeof(u16) * blueWarpOverrides.size();
   if (!WritePatch(patchOffset, patchSize, (char*)blueWarpOverrides.data(), code, bytesWritten, totalRW, buf)) {

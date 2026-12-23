@@ -293,8 +293,9 @@ void AreaTable_Init() {
 		//Exits
 		Entrance(N_CLOCK_TOWN, {[]{return true;}}),
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
-		Entrance(CLOCK_TOWN_OBSERVATORY, {[]{return BombersNotebook || SkipBombersMinigame;}}),
+		Entrance(CLOCK_TOWN_BOMBERS_HIDEOUT, {[]{return BombersNotebook || SkipBombersMinigame;}}),
 		Entrance(STOCKPOTINN, {[]{return true;}}),//to-Do Stock Pot Inn Night Access
+		Entrance(E_CLOCK_TOWN_INN_BALCONY, {[]{return DekuMask;}}),
 		Entrance(CLOCK_TOWN_BAR, {[]{return RomanisMask;}}),
 		Entrance(CLOCK_TOWN_HONEY_DARLING, {[]{return true;}}),
 		Entrance(CLOCK_TOWN_TREASURE_CHEST_GAME, {[]{return true;}}),
@@ -303,6 +304,17 @@ void AreaTable_Init() {
 		Entrance(S_CLOCK_TOWN, {[]{return true;}}),
 	});
 	
+	areaTable[E_CLOCK_TOWN_INN_BALCONY] = Area("Stock Pot Inn Balcony", "Stock Pot Inn Balcony", E_CLOCK_TOWN, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(E_CLOCK_TOWN, {[]{return true;}}),
+		Entrance(STOCKPOTINN_UPSTAIRS, {[]{return true;}}),
+	});
 	areaTable[STOCKPOTINN] = Area("Stock Pot Inn", "Stock Pot Inn", STOCKPOTINN, {
 		//Events
 		EventAccess(&MilkQuestStart, {[] {return CircusLeadersMask;}}),
@@ -320,9 +332,21 @@ void AreaTable_Init() {
 		Entrance(STOCKPOTINN_GUEST_ROOM, {[]{return RoomKey;}}),
 		Entrance(STOCKPOTINN_STAFF_ROOM, {[]{return  true;}}),
 		Entrance(STOCKPOTINN_GRANDMA_ROOM, {[]{return true;}}),
+		Entrance(STOCKPOTINN_UPSTAIRS, {[]{return true;}}),
 		Entrance(E_CLOCK_TOWN, {[]{return true;}}),
 	});
 
+	areaTable[STOCKPOTINN_UPSTAIRS] = Area("Stock Pot Inn Upstairs", "Stock Pot Inn Upstairs", STOCKPOTINN, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(STOCKPOTINN, {[]{return true;}}),
+		Entrance(E_CLOCK_TOWN_INN_BALCONY, {[]{return true;}}),
+	});
 	areaTable[STOCKPOTINN_GUEST_ROOM] = Area("Stock Pot Inn Guest Room", "Stock Pot Inn Guest Room", NONE, {
 		//Events
 		//Listen to Anju? --probably not needed as its not hard required
@@ -363,10 +387,8 @@ void AreaTable_Init() {
 		Entrance(STOCKPOTINN, {[]{return true;}}),
 	});
 
-	areaTable[CLOCK_TOWN_OBSERVATORY] = Area("Astral Observatory/Bombers Hideout", "Astral Obseravtory/Bombers Hideout", NONE, {
+	areaTable[CLOCK_TOWN_BOMBERS_HIDEOUT] = Area("Bombers' Hideout", "Bombers' Hideout", NONE, {
 		//Events
-		EventAccess(&WatchMoonTearFall, {[]{return true;}}),
-		EventAccess(&ScarecrowSong, {[]{return Ocarina;}}),
 	},
 	{
 		//Locations
@@ -375,7 +397,20 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(E_CLOCK_TOWN, {[]{return true;}}),
-		Entrance(TERMINA_FIELD_OUTSIDE_OBSERVATORY, {[]{return CanUseProjectile;}}),//Trick for using pots?
+		Entrance(CLOCK_TOWN_OBSERVATORY, {[]{return CanUseProjectile;}}),//Trick for using pots?
+	});
+	areaTable[CLOCK_TOWN_OBSERVATORY] = Area("Astral Observatory", "Astral Observatory", NONE, {
+		//Events
+		EventAccess(&WatchMoonTearFall, {[]{return true;}}),
+		EventAccess(&ScarecrowSong, {[]{return Ocarina;}}),
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(CLOCK_TOWN_BOMBERS_HIDEOUT, {[]{return CanUseProjectile;}}),
+		Entrance(TERMINA_FIELD_OUTSIDE_OBSERVATORY, {[]{return true;}}),
 	});
 
 	areaTable[CLOCK_TOWN_BAR] = Area("Milk Bar", "Milk Bar", NONE, {
@@ -386,8 +421,8 @@ void AreaTable_Init() {
 		//Locations
 		LocationAccess(E_CLOCK_TOWN_GORMAN, {[] {return DekuMask && GoronMask && ZoraMask && RomanisMask;}}),
 		LocationAccess(E_CLOCK_TOWN_AROMA_IN_BAR, {[] {return LetterMama && KafeisMask;}}),
-		LocationAccess(E_CLOCK_TOWN_MILK_BAR_MILK, {[] {return AnyBottle;}}),
-		LocationAccess(E_CLOCK_TOWN_MILK_BAR_CHATEAU, {[] {return AnyBottle;}}),
+		LocationAccess(E_CLOCK_TOWN_MILK_BAR_MILK, {[] {return RomanisMask && AnyBottle;}}),
+		LocationAccess(E_CLOCK_TOWN_MILK_BAR_CHATEAU, {[] {return RomanisMask && AnyBottle;}}),
 
 	},
 	{
@@ -676,7 +711,10 @@ void AreaTable_Init() {
 		Entrance(TERMINA_FIELD_GRASS_GROTTO, {[]{return true;}}),
 		Entrance(TERMINA_FIELD_BUSINESS_SCRUB_GROTTO, {[]{return true;}}),
 		Entrance(TERMINA_FIELD_COW_GROTTO, {[]{return HasExplosives && MaskOfTruth;}}),//Trick for no MoT?
-		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return CanBlastOrSmash;}}),//Something to break rocks
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO, {[]{return CanBlastOrSmash;}}),//Something to break rocks
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO, {[]{return true;}}),
 		Entrance(ROAD_TO_SOUTHERN_SWAMP, {[]{return true;}}),
 		Entrance(PATH_TO_MOUNTAIN_VILLAGE, {[]{return Bow;}}),// || (HotSpringWater && AnyBottle)
 		Entrance(MILK_ROAD, {[]{return true;}}),
@@ -798,6 +836,7 @@ void AreaTable_Init() {
 		//Exits
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
 	});
+	//The four grottos hold the same stones, and any one of them gives the reward
 	areaTable[TERMINA_FIELD_GOSSIP_STONES_GROTTO] = Area("Termina Field Gossip Stones Grotto","Termina Field Gossip Stones Grotto", NONE, {
 		//Events
 		EventAccess(&Bugs, {[]{return AnyBottle;}}),
@@ -816,6 +855,34 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO, {[]{return false;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO, {[]{return false;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO, {[]{return false;}}),
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO, {[]{return false;}}),
+	});
+
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO] = Area("Termina Field West Gossip Stones Grotto","Termina Field West Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD, {[]{return true;}}),
+	});
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO] = Area("Termina Field South Gossip Stones Grotto","Termina Field South Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD, {[]{return true;}}),
+	});
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO] = Area("Termina Field East Gossip Stones Grotto","Termina Field East Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
+		Entrance(TERMINA_FIELD, {[]{return true;}}),
+	});
+	areaTable[TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO] = Area("Termina Field North Gossip Stones Grotto","Termina Field North Gossip Stones Grotto", NONE, {}, {},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD_GOSSIP_STONES_GROTTO, {[]{return true;}}),
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
 	});
 
@@ -1158,7 +1225,7 @@ void AreaTable_Init() {
 
 	areaTable[GORON_GRAVEYARD] = Area("Goron Graveyard", "Goron Graveyard", NONE, {
 		//Events
-		EventAccess(&HotSpringWater, {[]{return GoronMask && AnyBottle;}}),
+		EventAccess(&HotSpringWater, {[]{return GoronMask && AnyBottle && !ShuffleInteriorEntrances;}}),
 	},
 	{
 		//Locations
@@ -1254,7 +1321,7 @@ void AreaTable_Init() {
 
 	areaTable[TWIN_ISLANDS_SPRING_WATER_GROTTO] = Area("Twin Islands Hot Spring Water Grotto", "Twin Islands Hot Spring Water Grotto", NONE, {
 		//Events
-		EventAccess(&HotSpringWater, {[]{return AnyBottle;}}),
+		EventAccess(&HotSpringWater, {[]{return AnyBottle && !ShuffleGrottoEntrances;}}),
 		EventAccess(&DekuBabaSticks, {[]{return Fighting;}}),
 		EventAccess(&Mushroom, {[]{return false;}}),//Trick for obscure mushroom?
 	},
@@ -2028,7 +2095,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Locations
-		LocationAccess(IKANA_CANYON_PAMELAS_FATHER, {[] {return CanPlay(SongOfHealing);}}),
+		LocationAccess(IKANA_CANYON_PAMELAS_FATHER, {[] {return MusicBoxOn && CanPlay(SongOfHealing);}}),
 	},
 	{
 		//Exits
@@ -2889,7 +2956,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(GREAT_BAY_TEMPLE_PRE_BOSS_ROOM, {[]{return true;}}),
+		Entrance(GREAT_BAY_TEMPLE_PRE_BOSS_ROOM, {[]{return false;}}),//One-way door
 		Entrance(GIANTS_OATH_AREA, {[]{return GreatBayClear;}}),
 		Entrance(ZORA_CAPE, {[]{return ZoraMask && MagicMeter && CanUseProjectile;}}),
 	});
@@ -4327,17 +4394,20 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 274> allAreas = {
+	static std::array < const AreaKey, 282> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
 		CLOCK_TOWN_FAIRY_FOUNTAIN,
 		CLOCK_TOWN_DEKU_PLAYGROUND,
 		E_CLOCK_TOWN,
+		E_CLOCK_TOWN_INN_BALCONY,
 		STOCKPOTINN,
+		STOCKPOTINN_UPSTAIRS,
 		STOCKPOTINN_GUEST_ROOM,
 		STOCKPOTINN_STAFF_ROOM,
 		STOCKPOTINN_GRANDMA_ROOM,
+		CLOCK_TOWN_BOMBERS_HIDEOUT,
 		CLOCK_TOWN_OBSERVATORY,
 		CLOCK_TOWN_BAR,
 		CLOCK_TOWN_HONEY_DARLING,
@@ -4366,6 +4436,10 @@ namespace Areas {
 		TERMINA_FIELD_BUSINESS_SCRUB_GROTTO,
 		TERMINA_FIELD_COW_GROTTO,
 		TERMINA_FIELD_GOSSIP_STONES_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO,
+		TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO,
 		ROAD_TO_SOUTHERN_SWAMP,
 		ROAD_TO_SOUTHERN_SWAMP_ARCHERY,
 		ROAD_TO_SWAMP_GROTTO,
@@ -4552,6 +4626,7 @@ namespace Areas {
 		BENEATH_THE_WELL_RIGHT_PATH_CHEST_ROOM,
 		BENEATH_THE_WELL_PRE_MIRROR_SHIELD_ROOM,
 		BENEATH_THE_WELL_MIRROR_SHIELD_ROOM,
+		BENEATH_THE_WELL_MIRROR_SHIELD_ROOM_EXIT,
 		IKANA_CASTLE_EXTERIOR_LOWER,
 		IKANA_CASTLE_SHORTCUT,
 		IKANA_CASTLE_ENTRANCE,

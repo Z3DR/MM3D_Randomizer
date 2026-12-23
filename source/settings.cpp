@@ -512,7 +512,6 @@ namespace Settings {
     &ShuffleHeartContainers,
     &MoonRemainsRequired,
     &MajoraRemainsRequired,
-    &ShuffleDungeonEntrances,
   };
 
   //Item Pool Settings 
@@ -538,7 +537,10 @@ namespace Settings {
   Option SkipBombersMinigame  = Option::Bool("Skip Bombers' Minigame", {"Off", "On"},                                       { skipBombersMinigameDesc});
   Option IceTrapTypes         = Option::Bool("Extra Ice Trap Types",   { "Off", "On" },                                     { iceTrapTypesDesc });
 
+  Option EntranceSettingsRow = Option::SubMenu("Entrance Settings", entranceSettingsDesc, &entranceSettings);
+
   std::vector<Option*>otherSettingsOptions = {
+      &EntranceSettingsRow,
       &IceTrapValue,
       &IceTrapTypes,
       &SkipBombersMinigame,
@@ -683,7 +685,25 @@ namespace Settings {
   };
 
   /*Entrance Randomizer Stuff*/
+  Option RandomEntranceSettings = Option::Bool("Random Entrance Settings", { "No", "Yes" }, { randomEntranceSettingsDesc });
   Option ShuffleDungeonEntrances = Option::Bool("Shuffle Dungeon Entrances", { "Off", "On" }, { shuffleDungeonEntrancesDesc });
+  Option ShuffleBossEntrances = Option::Bool("Shuffle Boss Entrances", { "Off", "On" }, { shuffleBossEntrancesDesc });
+  Option ShuffleInteriorEntrances = Option::U8("Shuffle Interior Entrances", { "Off", "Simple", "All" }, { interiorEntrancesOffDesc, interiorEntrancesSimpleDesc, interiorEntrancesAllDesc });
+  Option ShuffleShopEntrances = Option::U8("Shuffle Shop Entrances", { "Off", "Themselves", "All Interiors" }, { shopEntrancesOffDesc, shopEntrancesThemselvesDesc, shopEntrancesInteriorsDesc });
+  Option ShuffleFountainEntrances = Option::U8("Shuffle Fountain Entrances", { "Off", "Themselves", "All Interiors" }, { fountainEntrancesOffDesc, fntEntrancesSelfDesc, fntEntrancesIntDesc });
+  Option ShuffleClockTowerEntrance = Option::Bool("Shuffle Clock Tower Door", { "Off", "On" }, { shuffleCTEntDesc });
+  Option ShuffleGrottoEntrances = Option::Bool("Shuffle Grotto Entrances", { "Off", "On" }, { shuffleGrottoEntrancesDesc });
+
+  std::vector<Option*> entranceSettingsOptions = {
+    &RandomEntranceSettings,
+    &ShuffleDungeonEntrances,
+    &ShuffleBossEntrances,
+    &ShuffleInteriorEntrances,
+    &ShuffleShopEntrances,
+    &ShuffleFountainEntrances,
+    &ShuffleClockTowerEntrance,
+    &ShuffleGrottoEntrances,
+  };
 
   /*COSMETICS*/
 
@@ -781,6 +801,7 @@ namespace Settings {
   Menu startingInventory  = Menu::SubMenu("Starting Inventory", &startingInventoryMenu, false);
   Menu excludeLocations   = Menu::SubMenu("Exclude Locations", &excludeLocationsMenu, false);
   Menu glitchSettings     = Menu::SubMenu("Glitch Options",    &GlitchMenu, false);
+  Menu entranceSettings   = Menu::SubMenu("Entrance Settings", &entranceSettingsOptions);
   Menu otherSettings      = Menu::SubMenu("Other Settings", &otherSettingsOptions, false);
   Menu gameSettings       = Menu::SubMenu("Game Settings", &gameOptions);
   
@@ -1316,6 +1337,9 @@ namespace Settings {
     for (auto op : dungeonSettingsOptions) {
       op->SetToDefault();
     }
+    for (auto op : entranceSettingsOptions) {
+      op->SetToDefault();
+    }
 
     for (auto op : itemPoolSettingsOptions) {
       op->SetToDefault();
@@ -1722,7 +1746,7 @@ namespace Settings {
    
 
     //Only hide the options for now, select them later in UpdateSettings()
-    //RandomizeAllSettings();
+    RandomizeAllSettings();
       
 
     //Only show hint options if hints are enabled
@@ -1848,6 +1872,20 @@ namespace Settings {
   // Randomizes all settings in a category if chosen
   // Hides all relevant options
   void RandomizeAllSettings(const bool selectOptions /*= false*/) {
+    // Entrance Settings
+    for (Option* option : entranceSettingsOptions) {
+      if (option == &RandomEntranceSettings) {
+        continue;
+      }
+      if (!RandomEntranceSettings) {
+        option->Unhide();
+        continue;
+      }
+      option->Hide();
+      if (selectOptions) {
+        option->SetSelectedIndex(Random(0, option->GetOptionCount()));
+      }
+    }
   /*
     // Open Settings
     if (RandomizeOpen) {
@@ -1917,7 +1955,6 @@ namespace Settings {
   }
 
   //eventual settings
-  bool ShuffleInteriorEntrances         = false;
   bool ShuffleSpecialIndoorEntrances    = false;
 
   template <typename colorsArray>
@@ -1967,7 +2004,7 @@ namespace Settings {
   //Function to set flags depending on settings
   void UpdateSettings() {
 
-    //RandomizeAllSettings(true); //now select any random options instead of just hiding them
+    RandomizeAllSettings(true); //now select any random options instead of just hiding them
 
     //shuffle the dungeons 
    /* auto dungeons = dungeonList;
@@ -2014,6 +2051,12 @@ namespace Settings {
     std::vector<Menu*> menus;
     if (menu->mode == OPTION_SUB_MENU) {
       menus.push_back(menu);
+      for (const Option* option : *menu->settingsList) {
+        if (option->GetSubMenu() != nullptr) {
+          std::vector<Menu*> foundMenus = GetMenusRecursive(option->GetSubMenu());
+          menus.insert(menus.end(), foundMenus.begin(), foundMenus.end());
+        }
+      }
     } else if (menu->mode == SUB_MENU) {
         for (Menu* subMenu : *menu->itemsList) {
           std::vector<Menu*> foundMenus = GetMenusRecursive(subMenu);

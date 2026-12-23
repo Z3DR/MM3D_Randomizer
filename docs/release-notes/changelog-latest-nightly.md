@@ -1,11 +1,22 @@
 # Latest Nightly Changes
 
-## Features:
-Feat: Include extra Zl/Zr button combos to open menus again.  
+## Features
+- Entrance Randomizer
+  - Included under "Other Settings" is a submenu for Entrance Randomizer.
+  - You can currently shuffle the following:
+    - Dungeon Entrances
+    - Boss Entrances
+    - Interiors, things like Shops, Mini Game areas, Milk Bar, Zora Hall doors. An option exists to shuffle Stock Pot Inn and Observatory as they contain two exits.
+    - Shop Entrances, either by themselves or add them to the "Interior" pool.
+    - Fairy Fountains, either by themselves or add them to the "Interior" pool.
+    - Clock Tower Door - specifically the entrance where the Happy Mask Salesman is will be added into the Interior pool.
+    - Grottos - grottos will be shuffled amongst themselves.
 
-## Bug Fixes:
-Fix: Ensure you cannot change arrow types on the item and mask screens.  
-Fix: Include a 15 frame gap when completing archery mini game close to closing time. This ensure that if you get kicked out, you will still receive the second reward.  
-Fix: Adjust custom menu inputs to behave more like vanilla. This means that button inputs to open menus will be less strict, i.e. you can now move with the circle pad and open your spoiler menu at the same time.
+## Changes:
+- Included some internal counters for damage taken, hearts lost, and times bonked. For later use.
 
-[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-4460b5c.md)  
+
+## Fixes:
+- Vanilla preset now no longer disables comfort settings, only item settings.
+
+[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-30983b.md)  

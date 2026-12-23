@@ -11,7 +11,7 @@
 #include "hint_list.hpp"
 #include "custom_messages.hpp"
 //#include "trial.hpp"
-//#include "entrance.hpp"
+#include "entrance.hpp"
 #include "shops.hpp"
 
 //using namespace CustomMessages;
@@ -109,7 +109,10 @@ constexpr std::array<HintSetting, 4> hintSettingTable{{
   },
 }};
 
-static Area* GetHintRegion(const AreaKey area) {
+static Area* GetHintRegion(const AreaKey originalArea) {
+
+  //A shuffled boss counts as part of the temple it is found in
+  const AreaKey area = GetBossDoorRegion(originalArea);
 
   std::vector<AreaKey> alreadyChecked = {};
   std::vector<AreaKey> spotQueue = {area};
@@ -304,7 +307,7 @@ static void CreateBarrenHint(u8* remainingDungeonBarrenHints, std::vector<Locati
     *remainingDungeonBarrenHints -= 1;
     AreaKey parentRegion = Location(hintedLocation)->GetParentRegionKey();
     // CitraPrint("Barrent Hint: Getting " + Location(hintedLocation)->GetName() + "'s parent region which is " + Location(parentRegion)->GetName());
-    locationText = Hint(AreaTable(parentRegion)->hintKey).GetText();
+    locationText = Hint(AreaTable(GetBossDoorRegion(parentRegion))->hintKey).GetText();
   } else {
     AreaKey parentRegion = Location(hintedLocation)->GetParentRegionKey();
     // CitraPrint("Barrent Hint: Getting " + Location(hintedLocation)->GetName() + "'s parent region which is " + Location(parentRegion)->GetName());

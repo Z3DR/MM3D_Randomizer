@@ -546,7 +546,7 @@ static void FillExcludedLocations() {
 
 //Function to handle the Own Dungeon setting
 static void RandomizeOwnDungeon(const Dungeon::DungeonInfo* dungeon) {
-    std::vector<LocationKey> dungeonLocations = dungeon->GetDungeonLocations();
+    std::vector<LocationKey> dungeonLocations = SwapBossLocations(dungeon->GetDungeonLocations());
     std::vector<ItemKey> dungeonItems;
 
     if (ShuffleSongs.Value<u8>() == 1 /*Song Locations*/) {
@@ -962,9 +962,13 @@ int Fill() {
         //Entrances are shuffled before any item is placed; the validation assumes every
         //advancement item still in the pool.
         noRandomEntrances = true;
-        if (ShuffleDungeonEntrances) {
+        if (ShuffleDungeonEntrances || ShuffleBossEntrances || ShuffleInteriorEntrances || ShuffleShopEntrances || ShuffleFountainEntrances ||
+            ShuffleGrottoEntrances) {
             printf("\x1b[7;10HShuffling Entrances...");
             ShuffleAllEntrances();
+            if (noRandomEntrances) {
+                AreaTable_Init();
+            }
             printf("\x1b[7;32H%s", noRandomEntrances ? "Failed" : "Done");
         }
 

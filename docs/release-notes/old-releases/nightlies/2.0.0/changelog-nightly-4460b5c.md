@@ -21,4 +21,4 @@ Fix: Adjust Multi Location Fill logic to not impact item placement anymore
 Fix: Add checks to ensure Gold Dust and Mystery Milk end up in locations that are obtainable at a time before they are needed  
 
 [Previous Nightly](./changelog-nightly-7334d8.md)  
-[Next Nightly](../../../changelog-latest-nightly.md)  
+[Next Nightly](./changelog-nightly-30983b.md)  

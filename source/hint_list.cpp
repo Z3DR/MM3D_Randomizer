@@ -3697,6 +3697,10 @@ void HintTable_Init() {
     hintTable[TERMINA_FIELD_BUSINESS_SCRUB_GROTTO] = HintText::Region({Text{"Termina Field", "la plaine Termina", "Campo de Términa", "Ebenen von Termina"}});
     hintTable[TERMINA_FIELD_COW_GROTTO] = HintText::Region({Text{"Termina Field", "la plaine Termina", "Campo de Términa", "Ebenen von Termina"}});
     hintTable[TERMINA_FIELD_GOSSIP_STONES_GROTTO] = HintText::Region({Text{"Termina Field", "la plaine Termina", "Campo de Términa", "Ebenen von Termina"}});
+    hintTable[TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO] = HintText::Region({Text{"Termina Field", "la plaine Termina", "Campo de Términa", "Ebenen von Termina"}});
+    hintTable[TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO] = HintText::Region({Text{"Termina Field", "la plaine Termina", "Campo de Términa", "Ebenen von Termina"}});
+    hintTable[TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO] = HintText::Region({Text{"Termina Field", "la plaine Termina", "Campo de Términa", "Ebenen von Termina"}});
+    hintTable[TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO] = HintText::Region({Text{"Termina Field", "la plaine Termina", "Campo de Términa", "Ebenen von Termina"}});
     hintTable[ROAD_TO_SOUTHERN_SWAMP] = HintText::Region({Text{"the Road to Southern Swamp", "la route des marais du Sud", "Camino al Pantano del Sur", "Sumpfweg"}});
     hintTable[ROAD_TO_SOUTHERN_SWAMP_ARCHERY] = HintText::Region({Text{"the Road to Southern Swamp", "la route des marais du Sud", "Camino al Pantano del Sur", "Sumpfweg"}});
     hintTable[ROAD_TO_SWAMP_GROTTO] = HintText::Region({Text{"the Road to Southern Swamp", "la route des marais du Sud", "Camino al Pantano del Sur", "Sumpfweg"}});

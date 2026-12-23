@@ -446,15 +446,6 @@ void SpoilerLog_WriteIngameData() {
     }
 
 
-//Region name without the given suffix, e.g. "Snowhead Temple Entrance" -> "Snowhead Temple"
-static std::string RegionNameWithout(const Area* region, const std::string& suffix) {
-  const std::string& name = region->regionName;
-  if (name.length() > suffix.length() && name.compare(name.length() - suffix.length(), suffix.length(), suffix) == 0) {
-    return name.substr(0, name.length() - suffix.length());
-  }
-  return name;
-}
-
 static void WriteEntranceRow(tinyxml2::XMLElement* parentNode, const std::string& name, const std::string& destination) {
   constexpr size_t LONGEST_NAME = 32;
 
@@ -488,7 +479,8 @@ static void WriteSettings(tinyxml2::XMLDocument& spoilerLog, const bool printAll
     //This is a menu of settings, write them
     if (menu->mode == OPTION_SUB_MENU && menu->printInSpoiler) {
       for (const Option* setting : *menu->settingsList) {
-        if (printAll || (!setting->IsHidden() && setting->IsCategory(OptionCategory::Setting))) {
+        const bool shown = !setting->IsHidden() || menu == &Settings::entranceSettings;
+        if (printAll || (shown && setting->IsCategory(OptionCategory::Setting))) {
           auto node = parentNode->InsertNewChildElement("setting");
           node->SetAttribute("name", SanitizedString(setting->GetName()).c_str());
           node->SetText(setting->GetSelectedOptionText().c_str());
@@ -669,15 +661,13 @@ static void WriteShuffledEntrances(tinyxml2::XMLDocument& spoilerLog, const bool
     if (!entrance->IsShuffled() || entrance->GetReplacement() == nullptr) {
       continue;
     }
-    const std::string from = RegionNameWithout(entrance->GetParentRegion(), " Entrance");
-    const std::string to = RegionNameWithout(entrance->GetConnectedRegion(), " Entrance");
-    WriteEntranceRow(parentNode, from + (entrance->IsPrimary() ? " door" : " exit"), to);
+    WriteEntranceRow(parentNode, GetEntranceSpoilerName(entrance), GetEntranceSpoilerDestination(entrance));
   }
 
   //Blue warps follow the dungeon doors; list where each boss's warp leads
   for (Entrance* blueWarp : GetBlueWarpExits()) {
     if (blueWarp != nullptr) {
-      WriteEntranceRow(parentNode, RegionNameWithout(blueWarp->GetParentRegion(), " Boss Room") + " boss warp",
+      WriteEntranceRow(parentNode, GetBossName(blueWarp->GetParentRegionKey()) + "'s warp",
                        blueWarp->GetConnectedRegion()->regionName);
     }
   }

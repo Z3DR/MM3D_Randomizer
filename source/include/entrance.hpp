@@ -14,13 +14,31 @@
 #include <vector>
 
 extern std::vector<rnd::EntranceOverride> entranceOverrides;
+extern std::vector<rnd::GrottoOverride> grottoOverrides;
 extern std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides;
+extern rnd::EntranceTracker entranceTracker;
+
+enum class InteriorEntrancesSetting : u8 {
+    Off,
+    Simple,
+    All,    //Special entrances (stock pot and observatory)
+};
+
+enum class EntrancePoolSetting : u8 {
+    Off,
+    Themselves,
+    AllInteriors,
+};
 
 enum class EntranceType {
     None,
     Dungeon,
+    Boss,
     Interior,
     SpecialInterior,
+    Shop,
+    FairyFountain,
+    ClockTower,
     Grotto,
     Grave,
     Overworld,
@@ -231,8 +249,14 @@ private:
 
 void ShuffleAllEntrances();
 void CreateEntranceOverrides();
+std::string RegionNameWithout(const Area* region, const std::string& suffix);
+std::string GetBossName(AreaKey bossRoom);
+std::string GetEntranceSpoilerName(const Entrance* entrance);
+std::string GetEntranceSpoilerDestination(const Entrance* entrance);
 
 extern std::vector<std::list<Entrance*>> playthroughEntrances;
 extern bool noRandomEntrances;
+AreaKey GetBossDoorRegion(AreaKey region);
+std::vector<LocationKey> SwapBossLocations(const std::vector<LocationKey>& dungeonLocations);
 std::vector<Entrance*> GetBlueWarpExits();
 Entrance* GetPrincessRoomExit();

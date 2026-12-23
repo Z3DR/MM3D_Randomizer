@@ -57,9 +57,61 @@ string_view startWithMaxRupeesDesc    = "Start the game with a full wallet.\n"  
 ------------------------------*/                                                           //
 string_view dungeonRandomize          = "Randomize all Dungeon Settings";                  //
 /*------------------------------                                                           //
+|      ENTRANCE SETTINGS       |                                                           //
+------------------------------*/                                                           //
+string_view entranceSettingsDesc        = "Choose which entrances are shuffled.";           //
+/*------------------------------                                                           //
+|   RANDOM ENTRANCE SETTINGS   |                                                           //
+------------------------------*/                                                           //
+string_view randomEntranceSettingsDesc  = "Picks each entrance setting at random for\n"    //
+                                          "every seed.";                                   //
+/*------------------------------                                                           //
 |    SHUFFLE DUNGEON ENTRANCES |                                                           //
 ------------------------------*/                                                           //
 string_view shuffleDungeonEntrancesDesc = "Shuffles Dungeon Entrances amongst themselves"; //
+/*------------------------------                                                           //
+|     SHUFFLE BOSS ENTRANCES   |                                                           //
+------------------------------*/                                                           //
+string_view shuffleBossEntrancesDesc    = "Shuffles which boss is behind each temple's\n"  //
+                                          "boss door.";                                    //
+/*------------------------------                                                           //
+|   SHUFFLE INTERIOR ENTRANCES |                                                           //
+------------------------------*/                                                           //
+string_view interiorEntrancesOffDesc    = "Interior entrances are not shuffled.";          //
+string_view interiorEntrancesSimpleDesc = "Shuffles houses, minigames, the Milk Bar and\n" //
+                                          "the Zora Hall rooms amongst themselves.";       //
+string_view interiorEntrancesAllDesc    = "Also shuffles both doors of the Stock Pot Inn\n"//
+                                          "and the Observatory. Each door leads \n"        //
+                                          "somewhere different.";                          //
+/*------------------------------                                                           //
+|    SHUFFLE SHOP ENTRANCES    |                                                           //
+------------------------------*/                                                           //
+string_view shopEntrancesOffDesc        = "Shop entrances are not shuffled.";              //
+string_view shopEntrancesThemselvesDesc = "Shuffles the Trading Post, Bomb Shop,\n"        //
+                                          "Curiosity Shop, Potion Shop, Goron Shop and\n"  //
+                                          "Zora Shop amongst themselves.";                 //
+string_view shopEntrancesInteriorsDesc  = "Adds the shops to the interior entrances,\n"    //
+                                          "so a shop can be behind any of those doors.";   //
+/*------------------------------                                                           //
+|  SHUFFLE FOUNTAIN ENTRANCES  |                                                           //
+------------------------------*/                                                           //
+string_view fountainEntrancesOffDesc    = "Great Fairy fountains are not shuffled.";       //
+string_view fntEntrancesSelfDesc        = "Shuffles the five Great Fairy fountains\n"      //
+                                          "amongst themselves.";                           //
+string_view fntEntrancesIntDesc         = "Adds the fountains to the interior\n"           //
+                                          "entrances, so a fountain can be behind any\n"   //
+                                          "of those doors.";                               //
+/*------------------------------                                                           //
+|   SHUFFLE CLOCK TOWER DOOR   |                                                           //
+------------------------------*/                                                           //
+string_view shuffleCTEntDesc            = "Adds interior clock tower entrance to the \n"   //
+                                          "pool, no effect if no interiors are shuffled."; //
+/*------------------------------                                                           //
+|   SHUFFLE GROTTO ENTRANCES   |                                                           //
+------------------------------*/                                                           //
+string_view shuffleGrottoEntrancesDesc  = "Shuffles the grottos found in holes amongst\n"  //
+                                          "themselves. The Deku Palace garden\n"           //
+                                          "grottos are not included.";                     //
 /*------------------------------                                                           //
 |      BOMBCHUS IN LOGIC       |                                                           //
 ------------------------------*/                                                           //

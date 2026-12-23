@@ -1,4 +1,4 @@
-# Nightly 9ecdca
+# Nightly 9ECDCA
 
 ## Bug Fixes
 Fix: Split Deku Palace Interior into Throne Room and Side Room since while they are the same room they are not connected and have separate entrances. resolves a reachability problem with entrances.

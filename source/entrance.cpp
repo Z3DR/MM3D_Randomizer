@@ -9,12 +9,15 @@
 
 #include <unistd.h>
 
+#include <algorithm>
 #include <vector>
 #include <utility>
 #include <set>
 #include <map>
 
 std::vector<rnd::EntranceOverride> entranceOverrides = {}; //entrance overrides list
+std::vector<rnd::GrottoOverride> grottoOverrides = {}; //holes that lead to another grotto
+rnd::EntranceTracker entranceTracker = {}; //in-game list of shuffled doors
 std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides = {}; //per boss blue warp destination, 0 for vanilla
 bool noRandomEntrances = true;
 
@@ -47,16 +50,12 @@ void SetAllEntrancesData(std::vector<EntranceInfoPair>& entranceShuffleTable) {
     forwardEntrance->SetBlueWarp(forwardEntry.blueWarp);
     forwardEntrance->SetType(forwardEntry.type);
     forwardEntrance->SetAsPrimary();
-    // if type == 'Grotto':
-    //     forward_entrance.data['index'] = 0x1000 + forward_entrance.data['grotto_id']
     if (returnEntry.parentRegion != NONE) {
       Entrance* returnEntrance = AreaTable(returnEntry.parentRegion)->GetExit(returnEntry.connectedRegion);
       returnEntrance->SetIndex(returnEntry.index);
       returnEntrance->SetBlueWarp(returnEntry.blueWarp);
       returnEntrance->SetType(returnEntry.type);
       forwardEntrance->BindTwoWay(returnEntrance);
-      // if type == 'Grotto':
-      //     return_entrance.data['index'] = 0x2000 + return_entrance.data['grotto_id']
     }
   }
 }
@@ -178,6 +177,44 @@ static void ConfirmReplacement(Entrance* entrance, Entrance* targetEntrance) {
   }
 }
 
+
+struct Grotto {
+  AreaKey outside;
+  AreaKey region;
+  u16 entrance;
+  u8 data;
+};
+static const std::vector<Grotto> grottos = {
+  {TERMINA_FIELD,                TERMINA_FIELD_PEAHAT_GROTTO,               0x14D0, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_DODONGO_GROTTO,              0x1470, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_BIO_BABA_GROTTO,             0x14B0, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_PILLAR_GROTTO,               0x1440, 0x9A},
+  {TERMINA_FIELD,                TERMINA_FIELD_GRASS_GROTTO,                0x1440, 0x3F},
+  {TERMINA_FIELD,                TERMINA_FIELD_BUSINESS_SCRUB_GROTTO,       0x1490, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_COW_GROTTO,                  0x14A0, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO,   0x1400, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO,  0x1410, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO,   0x1420, 0x1F},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO,  0x1430, 0x1F},
+  {ROAD_TO_SOUTHERN_SWAMP,       ROAD_TO_SWAMP_GROTTO,                      0x1440, 0x3E},
+  {SOUTHERN_SWAMP_PALACE_SIDE,   SOUTHERN_SWAMP_NEAR_SPIDER_HOUSE_GROTTO,   0x1440, 0x3D},
+  {MYSTERY_WOODS,                SOUTHERN_SWAMP_MYSTERY_WOODS_GROTTO,       0x1440, 0x5C},
+  {DEKU_PALACE,                  DEKU_PALACE_BEAN_GROTTO,                   0x14C0, 0x00},
+  {MOUNTAIN_VILLAGE,             MOUNTAIN_VILLAGE_SPRING_WATER_GROTTO,      0x1440, 0x3B},
+  {TWIN_ISLANDS,                 TWIN_ISLANDS_SPRING_WATER_GROTTO,          0x1450, 0xFF},
+  {GORON_RACETRACK,              TWIN_ISLANDS_GORON_RACETRACK_GROTTO,       0x1440, 0x99},
+  {ROAD_TO_SNOWHEAD,             ROAD_TO_SNOWHEAD_GROTTO,                   0x1440, 0x33},
+  {GREAT_BAY_COAST,              GREAT_BAY_COAST_GROTTO,                    0x1440, 0x37},
+  {GREAT_BAY_COAST,              GREAT_BAY_COAST_COW_GROTTO,                0x14A0, 0xFF},
+  {ZORA_CAPE,                    ZORA_CAPE_GROTTO,                          0x1440, 0x95},
+  {ROAD_TO_IKANA,                ROAD_TO_IKANA_GROTTO,                      0x1440, 0x96},
+  {IKANA_GRAVEYARD,              IKANA_GRAVEYARD_GROTTO,                    0x1440, 0xB8},
+  {IKANA_CANYON,                 IKANA_CANYON_SECRET_SHRINE_GROTTO,         0x1440, 0xB4},
+};
+//Grottos get made-up indexes, as their entrances aren't unique
+constexpr u16 GROTTO_INDEX = 0xE000;
+constexpr u16 GROTTO_RETURN_INDEX = 0xE100;
+
 struct BlueWarpLanding {
   AreaKey outside;
   AreaKey landing;
@@ -196,15 +233,18 @@ struct BlueWarpDungeon {
   AreaKey outside;
   AreaKey bossRoom;
   AreaKey vanillaTarget;
+  AreaKey bossDoor; //Region with the temple's boss door
+  const char* boss;
 };
 static const std::array<BlueWarpDungeon, BLUE_WARP_OVERRIDES_COUNT> blueWarpDungeons = {{
-  {WOODFALL_TEMPLE_ENTRANCE,    WOODFALL,                  WOODFALL_TEMPLE_BOSS_ROOM,    WOODFALL_TEMPLE_PRINCESS_ROOM},
-  {SNOWHEAD_TEMPLE_ENTRANCE,    SNOWHEAD,                  SNOWHEAD_TEMPLE_BOSS_ROOM,    SNOWHEAD},
+  {WOODFALL_TEMPLE_ENTRANCE,    WOODFALL,                  WOODFALL_TEMPLE_BOSS_ROOM,    WOODFALL_TEMPLE_PRINCESS_ROOM, WOODFALL_TEMPLE_PRE_BOSS_ROOM,    "Odolwa"},
+  {SNOWHEAD_TEMPLE_ENTRANCE,    SNOWHEAD,                  SNOWHEAD_TEMPLE_BOSS_ROOM,    SNOWHEAD,                      SNOWHEAD_TEMPLE_MAIN_ROOM_4F,     "Goht"},
   //Twinmold is reached through the inverted temple, so its warp follows that door and not the upright one
-  {STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER, STONE_TOWER_TEMPLE_BOSS_ROOM, IKANA_CANYON},
-  {GREAT_BAY_TEMPLE_ENTRANCE,   ZORA_CAPE_TEMPLE_PLATFORM, GREAT_BAY_TEMPLE_BOSS_ROOM,   ZORA_CAPE},
+  {STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER, STONE_TOWER_TEMPLE_BOSS_ROOM, IKANA_CANYON,                  STONE_TOWER_TEMPLE_PRE_BOSS_ROOM, "Twinmold"},
+  {GREAT_BAY_TEMPLE_ENTRANCE,   ZORA_CAPE_TEMPLE_PLATFORM, GREAT_BAY_TEMPLE_BOSS_ROOM,   ZORA_CAPE,                     GREAT_BAY_TEMPLE_PRE_BOSS_ROOM,   "Gyorg"},
 }};
 static std::array<Entrance*, BLUE_WARP_OVERRIDES_COUNT> blueWarpExits = {};
+static std::array<Entrance*, BLUE_WARP_OVERRIDES_COUNT> bossDoors = {};
 static Entrance* princessRoomExit = nullptr;
 
 static Entrance* GetDungeonExit(AreaKey dungeonEntrance) {
@@ -216,9 +256,19 @@ static Entrance* GetDungeonExit(AreaKey dungeonEntrance) {
   return nullptr;
 }
 
-//Region outside the door that now leads to this dungeon, or NONE if its exit isn't placed yet
-static AreaKey GetDungeonOutside(const BlueWarpDungeon& dungeon) {
-  Entrance* dungeonExit = GetDungeonExit(dungeon.entrance);
+//Temple whose boss door leads to this boss room, or nullptr if the boss isn't placed yet
+static const BlueWarpDungeon* GetBossTemple(AreaKey bossRoom) {
+  for (size_t i = 0; i < bossDoors.size(); i++) {
+    if (bossDoors[i]->GetConnectedRegionKey() == bossRoom) {
+      return &blueWarpDungeons[i];
+    }
+  }
+  return nullptr;
+}
+
+static AreaKey GetBossOutside(const BlueWarpDungeon& dungeon) {
+  const BlueWarpDungeon* temple = GetBossTemple(dungeon.bossRoom);
+  Entrance* dungeonExit = temple == nullptr ? nullptr : GetDungeonExit(temple->entrance);
   return dungeonExit == nullptr ? NONE : dungeonExit->GetConnectedRegionKey();
 }
 
@@ -234,20 +284,21 @@ static const BlueWarpLanding* GetBlueWarpLanding(AreaKey outside) {
 static void FindBlueWarpExits() {
   for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
     blueWarpExits[i] = AreaTable(blueWarpDungeons[i].bossRoom)->GetExit(blueWarpDungeons[i].vanillaTarget);
+    bossDoors[i] = AreaTable(blueWarpDungeons[i].bossDoor)->GetExit(blueWarpDungeons[i].bossRoom);
   }
   princessRoomExit = AreaTable(WOODFALL_TEMPLE_PRINCESS_ROOM)->GetExit(WOODFALL);
 }
 
 static void SetBlueWarps() {
-  const AreaKey woodfallTempleOutside = GetDungeonOutside(blueWarpDungeons[0]);
-  princessRoomExit->Connect(woodfallTempleOutside == NONE ? WOODFALL : woodfallTempleOutside);
+  const AreaKey odolwaOutside = GetBossOutside(blueWarpDungeons[0]);
+  princessRoomExit->Connect(odolwaOutside == NONE ? WOODFALL : odolwaOutside);
 
   for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
     const BlueWarpDungeon& dungeon = blueWarpDungeons[i];
     if (dungeon.bossRoom == WOODFALL_TEMPLE_BOSS_ROOM) {
       continue;
     }
-    const AreaKey outside = GetDungeonOutside(dungeon);
+    const AreaKey outside = GetBossOutside(dungeon);
     const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
     if (outside == dungeon.outside || landing == nullptr) {
       blueWarpExits[i]->Connect(dungeon.vanillaTarget);
@@ -386,9 +437,7 @@ static bool ShuffleEntrances(std::vector<Entrance*>& entrances, std::vector<Entr
   return true;
 }
 
-static void ShuffleEntrancePool(std::vector<Entrance*>& entrancePool, std::vector<Entrance*>& targetEntrances) {
-  noRandomEntrances = false;
-  
+static bool ShuffleEntrancePool(std::vector<Entrance*>& entrancePool, std::vector<Entrance*>& targetEntrances) {
   auto splitEntrances = SplitEntrancesByRequirements(entrancePool, targetEntrances);
 
   auto& restrictiveEntrances = splitEntrances[0];
@@ -428,13 +477,11 @@ static void ShuffleEntrancePool(std::vector<Entrance*>& entrancePool, std::vecto
     for (auto& pair : rollbacks) {
       ConfirmReplacement(pair.first, pair.second);
     }
-    break;
+    return true;
   }
 
-  if (retries <= 0) {
-    printf("\x1b[29;0HEntrance Shuffle failed. Entrances will not be\nshuffled");
-    noRandomEntrances = true;
-  }
+  printf("\x1b[29;0HEntrance Shuffle failed. Entrances will not be\nshuffled");
+  return false;
 }
 
 //Process for setting up the shuffling of all entrances to be shuffled
@@ -455,7 +502,117 @@ void ShuffleAllEntrances() {
      {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_ENTRANCE,      STONE_TOWER,                      0xAA20}},
     {{EntranceType::Dungeon,   INVERTED_STONE_TOWER,             STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, 0x2A00},
      {EntranceType::Dungeon,   STONE_TOWER_TEMPLE_INVERTED_ENTRANCE, INVERTED_STONE_TOWER,         0xAC10}},
+
+    //Rooms with a single door
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_POSTMAN_HOUSE,         0x5600},
+     {EntranceType::Interior,  CLOCK_TOWN_POSTMAN_HOUSE,        W_CLOCK_TOWN,                     0xD470}},
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_LOTTERY,               0x6C00},
+     {EntranceType::Interior,  CLOCK_TOWN_LOTTERY,              W_CLOCK_TOWN,                     0xD480}},
+    {{EntranceType::Interior,  W_CLOCK_TOWN,                    CLOCK_TOWN_SWORDSMANS_SCHOOL,     0xA200},
+     {EntranceType::Interior,  CLOCK_TOWN_SWORDSMANS_SCHOOL,    W_CLOCK_TOWN,                     0xD430}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_TREASURE_CHEST_GAME,   0x2800},
+     {EntranceType::Interior,  CLOCK_TOWN_TREASURE_CHEST_GAME,  E_CLOCK_TOWN,                     0xD240}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_HONEY_DARLING,         0x0800},
+     {EntranceType::Interior,  CLOCK_TOWN_HONEY_DARLING,        E_CLOCK_TOWN,                     0xD260}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_ARCHERY,               0x3A00},
+     {EntranceType::Interior,  CLOCK_TOWN_ARCHERY,              E_CLOCK_TOWN,                     0xD280}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_MAYOR_HOUSE,           0x0000},
+     {EntranceType::Interior,  CLOCK_TOWN_MAYOR_HOUSE,          E_CLOCK_TOWN,                     0xD270}},
+    {{EntranceType::Interior,  E_CLOCK_TOWN,                    CLOCK_TOWN_BAR,                   0x2400},
+     {EntranceType::Interior,  CLOCK_TOWN_BAR,                  E_CLOCK_TOWN,                     0xD2B0}},
+    {{EntranceType::Interior,  N_CLOCK_TOWN,                    CLOCK_TOWN_DEKU_PLAYGROUND,       0x3600},
+     {EntranceType::Interior,  CLOCK_TOWN_DEKU_PLAYGROUND,      N_CLOCK_TOWN,                     0xD640}},
+    {{EntranceType::Interior,  ROAD_TO_SOUTHERN_SWAMP,          ROAD_TO_SOUTHERN_SWAMP_ARCHERY,   0x4200},
+     {EntranceType::Interior,  ROAD_TO_SOUTHERN_SWAMP_ARCHERY,  ROAD_TO_SOUTHERN_SWAMP,           0x7A20}},
+    {{EntranceType::Interior,  SOUTHERN_SWAMP_TERMINA_SIDE,     SWAMP_TOURIST_CENTER,             0xA800},
+     {EntranceType::Interior,  SWAMP_TOURIST_CENTER,            SOUTHERN_SWAMP_TERMINA_SIDE,      0x8410}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    ROMANI_RANCH_BARN,                0x0600},
+     {EntranceType::Interior,  ROMANI_RANCH_BARN,               ROMANI_RANCH,                     0x6420}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    ROMANI_RANCH_HOUSE,               0x0610},
+     {EntranceType::Interior,  ROMANI_RANCH_HOUSE,              ROMANI_RANCH,                     0x6430}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    CUCCO_SHACK,                      0x7E00},
+     {EntranceType::Interior,  CUCCO_SHACK,                     ROMANI_RANCH,                     0x6440}},
+    {{EntranceType::Interior,  ROMANI_RANCH,                    DOGGY_RACETRACK,                  0x7C00},
+     {EntranceType::Interior,  DOGGY_RACETRACK,                 ROMANI_RANCH,                     0x6450}},
+    {{EntranceType::Interior,  MOUNTAIN_VILLAGE,                MOUNTAIN_SMITHY,                  0x5200},
+     {EntranceType::Interior,  MOUNTAIN_SMITHY,                 MOUNTAIN_VILLAGE,                 0x9A10}},
+    {{EntranceType::Interior,  MOUNTAIN_VILLAGE,                GORON_GRAVEYARD,                  0x9600},
+     {EntranceType::Interior,  GORON_GRAVEYARD,                 MOUNTAIN_VILLAGE,                 0x9A30}},
+    {{EntranceType::Interior,  GREAT_BAY_COAST,                 FISHERMAN_HUT,                    0x7200},
+     {EntranceType::Interior,  FISHERMAN_HUT,                   GREAT_BAY_COAST,                  0x6840}},
+    {{EntranceType::Interior,  GREAT_BAY_COAST,                 GREAT_BAY_COAST_MARINE_LAB,       0x5800},
+     {EntranceType::Interior,  GREAT_BAY_COAST_MARINE_LAB,      GREAT_BAY_COAST,                  0x6870}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_TIJOS_ROOM,             0x9200},
+     {EntranceType::Interior,  ZORA_HALL_TIJOS_ROOM,            ZORA_HALL,                        0x6060}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_JAPAS_ROOM,             0x9210},
+     {EntranceType::Interior,  ZORA_HALL_JAPAS_ROOM,            ZORA_HALL,                        0x6050}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_LULUS_ROOM,             0x9220},
+     {EntranceType::Interior,  ZORA_HALL_LULUS_ROOM,            ZORA_HALL,                        0x6030}},
+    {{EntranceType::Interior,  ZORA_HALL,                       ZORA_HALL_EVANS_ROOM,             0x9230},
+     {EntranceType::Interior,  ZORA_HALL_EVANS_ROOM,            ZORA_HALL,                        0x6040}},
+    {{EntranceType::Interior,  IKANA_CANYON_UPPER,              IKANA_CANYON_POE_HUT,             0x9C00},
+     {EntranceType::Interior,  IKANA_CANYON_POE_HUT,            IKANA_CANYON_UPPER,               0x2010}},
+    {{EntranceType::Interior,  IKANA_CANYON_UPPER,              MUSIC_BOX_HOUSE,                  0xA400},
+     {EntranceType::Interior,  MUSIC_BOX_HOUSE,                 IKANA_CANYON_UPPER,               0x2020}},
+    {{EntranceType::Interior,        LAUNDRY_POOL,                      LAUNDRY_POOL_KAFEI_HIDEOUT,        0x0E10},
+     {EntranceType::Interior,        LAUNDRY_POOL_KAFEI_HIDEOUT,        LAUNDRY_POOL,                      0xDA10}},
+
+    //Shops. The curiosity shop shares a scene with the hideout above, but only a peephole joins them
+    {{EntranceType::Shop,          W_CLOCK_TOWN,                     CLOCK_TOWN_TRADING_POST,           0x6200},
+     {EntranceType::Shop,          CLOCK_TOWN_TRADING_POST,          W_CLOCK_TOWN,                      0xD450}},
+    {{EntranceType::Shop,          W_CLOCK_TOWN,                     CLOCK_TOWN_BOMB_SHOP,              0xCA00},
+     {EntranceType::Shop,          CLOCK_TOWN_BOMB_SHOP,             W_CLOCK_TOWN,                      0xD460}},
+    {{EntranceType::Shop,          SOUTHERN_SWAMP_TERMINA_SIDE,      SOUTHERN_SWAMP_HAGS_POTION_SHOP,   0x0400},
+     {EntranceType::Shop,          SOUTHERN_SWAMP_HAGS_POTION_SHOP,  SOUTHERN_SWAMP_TERMINA_SIDE,       0x8450}},
+    {{EntranceType::Shop,          GORON_VILLAGE_INTERIOR,           GORON_VILLAGE_SHOP,                0x7400},
+     {EntranceType::Shop,          GORON_VILLAGE_SHOP,               GORON_VILLAGE_INTERIOR,            0x5E10}},
+    {{EntranceType::Shop,          ZORA_HALL,                        ZORA_HALL_SHOP,                    0x9250},
+     {EntranceType::Shop,          ZORA_HALL_SHOP,                   ZORA_HALL,                         0x6020}},
+    {{EntranceType::Shop,          W_CLOCK_TOWN,                     CLOCK_TOWN_CURIOSITY_SHOP,         0x0E00},
+     {EntranceType::Shop,          CLOCK_TOWN_CURIOSITY_SHOP,        W_CLOCK_TOWN,                      0xD440}},
+
+    //Great Fairy fountains
+    {{EntranceType::FairyFountain, N_CLOCK_TOWN,                     CLOCK_TOWN_FAIRY_FOUNTAIN,         0x4600},
+     {EntranceType::FairyFountain, CLOCK_TOWN_FAIRY_FOUNTAIN,        N_CLOCK_TOWN,                      0xD630}},
+    {{EntranceType::FairyFountain, WOODFALL,                         WOODFALL_FAIRY_FOUNTAIN,           0x4610},
+     {EntranceType::FairyFountain, WOODFALL_FAIRY_FOUNTAIN,          WOODFALL,                          0x8620}},
+    {{EntranceType::FairyFountain, SNOWHEAD,                         SNOWHEAD_FAIRY_FOUNTAIN,           0x4620},
+     {EntranceType::FairyFountain, SNOWHEAD_FAIRY_FOUNTAIN,          SNOWHEAD,                          0xB220}},
+    {{EntranceType::FairyFountain, ZORA_CAPE,                        GREAT_BAY_FAIRY_FOUNTAIN,          0x4630},
+     {EntranceType::FairyFountain, GREAT_BAY_FAIRY_FOUNTAIN,         ZORA_CAPE,                         0x6A50}},
+    {{EntranceType::FairyFountain, IKANA_CANYON_UPPER,               IKANA_CANYON_GREAT_FAIRY_FOUNTAIN, 0x4640},
+     {EntranceType::FairyFountain, IKANA_CANYON_GREAT_FAIRY_FOUNTAIN,IKANA_CANYON_UPPER,                0x20B0}},
+
+    {{EntranceType::ClockTower,    S_CLOCK_TOWN,                     CLOCK_TOWER,                       0xC010},
+     {EntranceType::ClockTower,    CLOCK_TOWER,                      S_CLOCK_TOWN,                      0xD800}},
+
+    //Buildings with two doors, each door its own entrance: once shuffled, the building joins two places
+    {{EntranceType::SpecialInterior, E_CLOCK_TOWN,                      STOCKPOTINN,                       0xBC00},
+     {EntranceType::SpecialInterior, STOCKPOTINN,                       E_CLOCK_TOWN,                      0xD290}},
+    {{EntranceType::SpecialInterior, E_CLOCK_TOWN_INN_BALCONY,          STOCKPOTINN_UPSTAIRS,              0xBC10},
+     {EntranceType::SpecialInterior, STOCKPOTINN_UPSTAIRS,              E_CLOCK_TOWN_INN_BALCONY,          0xD2A0}},
+    {{EntranceType::SpecialInterior, E_CLOCK_TOWN,                      CLOCK_TOWN_BOMBERS_HIDEOUT,        0x4C00},
+     {EntranceType::SpecialInterior, CLOCK_TOWN_BOMBERS_HIDEOUT,        E_CLOCK_TOWN,                      0xD220}},
+    {{EntranceType::SpecialInterior, TERMINA_FIELD_OUTSIDE_OBSERVATORY, CLOCK_TOWN_OBSERVATORY,            0x4C10},
+     {EntranceType::SpecialInterior, CLOCK_TOWN_OBSERVATORY,            TERMINA_FIELD_OUTSIDE_OBSERVATORY, 0x5490}},
   };
+
+  for (size_t i = 0; i < grottos.size(); i++) {
+    const Grotto& grotto = grottos[i];
+    entranceShuffleTable.push_back({
+      {EntranceType::Grotto, grotto.outside, grotto.region, static_cast<u16>(GROTTO_INDEX + i)},
+      {EntranceType::Grotto, grotto.region, grotto.outside, static_cast<u16>(GROTTO_RETURN_INDEX + i)},
+    });
+  }
+
+  //Boss doors are one-way
+  const std::array<u16, BLUE_WARP_OVERRIDES_COUNT> bossIndexes = {0x3800, 0x8200, 0x6600, 0xB800};
+  for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
+    entranceShuffleTable.push_back({
+      {EntranceType::Boss, blueWarpDungeons[i].bossDoor, blueWarpDungeons[i].bossRoom, bossIndexes[i]},
+      {EntranceType::Boss, NONE, NONE, 0},
+    });
+  }
 
   SetAllEntrancesData(entranceShuffleTable);
   FindBlueWarpExits();
@@ -483,9 +640,36 @@ void ShuffleAllEntrances() {
     //decoupled entrances stuff
   }
 
+  //boss doors
+  if (Settings::ShuffleBossEntrances) {
+    entrancePools[EntranceType::Boss] = GetShuffleableEntrances(EntranceType::Boss);
+  }
+
   //interior entrances
+  if (Settings::ShuffleInteriorEntrances) {
+    entrancePools[EntranceType::Interior] = GetShuffleableEntrances(EntranceType::Interior);
+    if (Settings::ShuffleInteriorEntrances.Is((u8)InteriorEntrancesSetting::All)) {
+      AddElementsToPool(entrancePools[EntranceType::Interior], GetShuffleableEntrances(EntranceType::SpecialInterior));
+    }
+  }
+
+  const auto addToPool = [&](const Option& setting, EntranceType type) {
+    if (setting.Is((u8)EntrancePoolSetting::Off)) {
+      return;
+    }
+    const bool joinsInteriors = setting.Is((u8)EntrancePoolSetting::AllInteriors);
+    AddElementsToPool(entrancePools[joinsInteriors ? EntranceType::Interior : type], GetShuffleableEntrances(type));
+  };
+  addToPool(Settings::ShuffleShopEntrances, EntranceType::Shop);
+  addToPool(Settings::ShuffleFountainEntrances, EntranceType::FairyFountain);
+  if (Settings::ShuffleClockTowerEntrance && entrancePools.count(EntranceType::Interior) > 0) {
+    AddElementsToPool(entrancePools[EntranceType::Interior], GetShuffleableEntrances(EntranceType::ClockTower));
+  }
 
   //grotto entrances
+  if (Settings::ShuffleGrottoEntrances) {
+    entrancePools[EntranceType::Grotto] = GetShuffleableEntrances(EntranceType::Grotto);
+  }
 
   //overworld entrances
   /*if (Settings::ShuffleOverworldEntrances) {
@@ -528,8 +712,11 @@ void ShuffleAllEntrances() {
 
   //shuffle all entrances among pools to shuffle
   for (auto& pool : entrancePools) {
-    ShuffleEntrancePool(pool.second, targetEntrancePools[pool.first]);
+    if (!ShuffleEntrancePool(pool.second, targetEntrancePools[pool.first])) {
+      return; //noRandomEntrances is still set, so the caller puts every door back
+    }
   }
+  noRandomEntrances = false;
   SetBlueWarps();
 }
 
@@ -541,20 +728,106 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
     case 0x3C00: return {0x3C10};
     case 0x2600: return {0x2610};
     case 0x8C00: return {0x8C10};
-    case 0x8610: return {0x8630}; //Woodfall from the Deku Princess's room
+    case 0x8450: return {0x0C50}; //Thrown out of the potion shop once the swamp is clean
     default:     return {};
   }
+}
+
+std::string RegionNameWithout(const Area* region, const std::string& suffix) {
+  const std::string& name = region->regionName;
+  if (name.length() > suffix.length() && name.compare(name.length() - suffix.length(), suffix.length(), suffix) == 0) {
+    return name.substr(0, name.length() - suffix.length());
+  }
+  return name;
+}
+
+std::string GetBossName(AreaKey bossRoom) {
+  for (const BlueWarpDungeon& dungeon : blueWarpDungeons) {
+    if (dungeon.bossRoom == bossRoom) {
+      return dungeon.boss;
+    }
+  }
+  return "";
+}
+
+//What the spoiler log and the in-game tracker call this door
+std::string GetEntranceSpoilerName(const Entrance* entrance) {
+  if (entrance->GetType() == EntranceType::Dungeon) {
+    return RegionNameWithout(entrance->GetParentRegion(), " Entrance") + (entrance->IsPrimary() ? " door" : " exit");
+  }
+  if (entrance->GetType() == EntranceType::Boss) {
+    for (const BlueWarpDungeon& dungeon : blueWarpDungeons) {
+      if (dungeon.bossDoor == entrance->GetParentRegionKey()) {
+        return RegionNameWithout(AreaTable(dungeon.bossRoom), " Boss Room") + " boss door";
+      }
+    }
+  }
+  if (!entrance->IsPrimary()) {
+    return entrance->GetParentRegion()->regionName + " exit";
+  }
+  //Many of these share a region outside, so name them after what they lead to in the vanilla game
+  return entrance->GetReverse()->GetParentRegion()->regionName +
+         (entrance->GetType() == EntranceType::Grotto ? " hole" : " door");
+}
+
+std::string GetEntranceSpoilerDestination(const Entrance* entrance) {
+  if (entrance->GetType() == EntranceType::Dungeon) {
+    return RegionNameWithout(entrance->GetConnectedRegion(), " Entrance");
+  }
+  if (entrance->GetType() == EntranceType::Boss) {
+    return GetBossName(entrance->GetConnectedRegionKey());
+  }
+  const std::string& destination = entrance->GetConnectedRegion()->regionName;
+  if (entrance->IsPrimary()) {
+    return destination;
+  }
+  return destination + " (" + GetEntranceSpoilerName(entrance->GetReplacement()->GetReverse()) + ")";
+}
+
+static u16 AddTrackerString(size_t& used, const std::string& text) {
+  constexpr size_t LONGEST_TEXT = 49; //What fits on the bottom screen
+  const std::string shown = text.substr(0, LONGEST_TEXT);
+  if (used + shown.size() + 1 > ENTRANCE_TRACKER_STRING_SIZE) {
+    return 0; //Offset of the empty string
+  }
+  const size_t offset = used;
+  shown.copy(&entranceTracker.stringData[offset], shown.size());
+  used += shown.size() + 1;
+  return offset;
+}
+
+//One row per shuffled door. Returns each door's row number, counted from 1. The way out of a building
+//belongs to the row of the door it leads to.
+static std::map<const Entrance*, u16> CreateEntranceTracker() {
+  std::map<const Entrance*, u16> rows = {};
+  size_t used = 1;
+  for (Entrance* entrance : GetShuffleableEntrances(EntranceType::All)) {
+    if (!entrance->IsShuffled() || entranceTracker.rowCount >= SAVEFILE_ENTRANCES_MAX) {
+      continue;
+    }
+    auto& row = entranceTracker.rows[entranceTracker.rowCount++];
+    row.doorStrOffset = AddTrackerString(used, GetEntranceSpoilerName(entrance));
+    row.leadsToStrOffset = AddTrackerString(used, GetEntranceSpoilerDestination(entrance));
+    rows[entrance] = entranceTracker.rowCount;
+    if (entrance->GetReplacement()->GetReverse() != nullptr) {
+      rows[entrance->GetReplacement()->GetReverse()] = entranceTracker.rowCount;
+    }
+  }
+  return rows;
 }
 
 //Create the set of entrances that will be overridden
 void CreateEntranceOverrides() {
   entranceOverrides.clear();
+  grottoOverrides.clear();
+  entranceTracker = {};
   blueWarpOverrides = {};
   if (noRandomEntrances) {
     return;
   }
   PlacementLog_Msg("\nCREATING ENTRANCE OVERRIDES\n");
   auto allShuffleableEntrances = GetShuffleableEntrances(EntranceType::All, false);
+  auto trackerRows = CreateEntranceTracker();
 
   for (Entrance* entrance : allShuffleableEntrances) {
 
@@ -568,23 +841,37 @@ void CreateEntranceOverrides() {
 
     u16 originalIndex = entrance->GetIndex();
     u16 replacementIndex = entrance->GetReplacement()->GetIndex();
-    if (originalIndex == replacementIndex) {
+    const u16 trackerRow = trackerRows[entrance];
+
+    if (entrance->GetType() == EntranceType::Grotto) {
+      if (entrance->IsPrimary()) {
+        const Grotto& hole = grottos[originalIndex - GROTTO_INDEX];
+        const Grotto& destination = grottos[replacementIndex - GROTTO_INDEX];
+        grottoOverrides.push_back({
+          .entrance = hole.entrance,
+          .override = destination.entrance,
+          .data = hole.data,
+          .overrideData = destination.data,
+          .trackerRow = trackerRow,
+        });
+      }
       continue;
     }
 
+    //Doors that kept their own destination are listed too, so the tracker notices them being used
     entranceOverrides.push_back({
       .index = originalIndex,
       .override = replacementIndex,
       .flags = 0,
-      .reserved = 0,
+      .trackerRow = trackerRow,
     });
     //Other indexes the game uses for the same door lead to the same replacement
     for (u16 alias : GetEntranceAliases(originalIndex)) {
       entranceOverrides.push_back({
         .index = alias,
-        .override = replacementIndex,
+        .override = originalIndex == replacementIndex ? alias : replacementIndex,
         .flags = 0,
-        .reserved = 0,
+        .trackerRow = trackerRow,
       });
     }
 
@@ -594,13 +881,64 @@ void CreateEntranceOverrides() {
     PlacementLog_Msg(message);
   }
 
+  if (Settings::ShuffleDungeonEntrances || Settings::ShuffleBossEntrances) {
+    constexpr u16 PRINCESS_ROOM_EXIT = 0x8630;
+    const AreaKey outside = GetBossOutside(blueWarpDungeons[0]);
+    const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
+    entranceOverrides.push_back({
+      .index = PRINCESS_ROOM_EXIT,
+      .override = outside == WOODFALL || landing == nullptr ? PRINCESS_ROOM_EXIT : landing->index,
+      .flags = 0,
+      .trackerRow = trackerRows[GetDungeonExit(GetBossTemple(WOODFALL_TEMPLE_BOSS_ROOM)->entrance)],
+    });
+  }
+
   for (size_t i = 0; i < blueWarpDungeons.size(); i++) {
-    const AreaKey outside = GetDungeonOutside(blueWarpDungeons[i]);
+    const AreaKey outside = GetBossOutside(blueWarpDungeons[i]);
     const BlueWarpLanding* landing = GetBlueWarpLanding(outside);
     if (outside != blueWarpDungeons[i].outside && landing != nullptr) {
       blueWarpOverrides[i] = landing->index;
     }
   }
+}
+
+//For a shuffled boss's room, the region with the door that leads to it. Other regions are returned as they are.
+AreaKey GetBossDoorRegion(AreaKey region) {
+  if (noRandomEntrances) {
+    return region;
+  }
+  const BlueWarpDungeon* temple = GetBossTemple(region);
+  return temple == nullptr || temple->bossRoom == region ? region : temple->bossDoor;
+}
+
+//Replaces the locations of a temple's own boss with those of the boss that is now in it
+std::vector<LocationKey> SwapBossLocations(const std::vector<LocationKey>& dungeonLocations) {
+  if (noRandomEntrances) {
+    return dungeonLocations;
+  }
+  std::vector<LocationKey> swapped = {};
+  for (LocationKey loc : dungeonLocations) {
+    const AreaKey region = Location(loc)->GetParentRegionKey();
+    size_t boss = 0;
+    while (boss < blueWarpDungeons.size() && blueWarpDungeons[boss].bossRoom != region) {
+      boss++;
+    }
+    if (boss == blueWarpDungeons.size()) {
+      swapped.push_back(loc);
+      continue;
+    }
+    const AreaKey newRoom = bossDoors[boss]->GetConnectedRegionKey();
+    if (newRoom == region) {
+      swapped.push_back(loc);
+      continue;
+    }
+    for (const LocationAccess& access : AreaTable(newRoom)->locations) {
+      if (std::find(swapped.begin(), swapped.end(), access.GetLocation()) == swapped.end()) {
+        swapped.push_back(access.GetLocation());
+      }
+    }
+  }
+  return swapped;
 }
 
 std::vector<Entrance*> GetBlueWarpExits() {
