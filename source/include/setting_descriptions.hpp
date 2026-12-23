@@ -215,6 +215,7 @@ extern string_view shopEntrancesInteriorsDesc;
 extern string_view fountainEntrancesOffDesc;
 extern string_view fntEntrancesSelfDesc;
 extern string_view fntEntrancesIntDesc;
+extern string_view shuffleCTEntDesc;
 extern string_view shuffleGrottoEntrancesDesc;
 extern string_view bombchuInLogicDesc;
 extern string_view ammoDropDesc;

@@ -690,6 +690,7 @@ namespace Settings {
   Option ShuffleInteriorEntrances = Option::U8("Shuffle Interior Entrances", { "Off", "Simple", "All" }, { interiorEntrancesOffDesc, interiorEntrancesSimpleDesc, interiorEntrancesAllDesc });
   Option ShuffleShopEntrances = Option::U8("Shuffle Shop Entrances", { "Off", "Themselves", "All Interiors" }, { shopEntrancesOffDesc, shopEntrancesThemselvesDesc, shopEntrancesInteriorsDesc });
   Option ShuffleFountainEntrances = Option::U8("Shuffle Fountain Entrances", { "Off", "Themselves", "All Interiors" }, { fountainEntrancesOffDesc, fntEntrancesSelfDesc, fntEntrancesIntDesc });
+  Option ShuffleClockTowerEntrance = Option::Bool("Shuffle Clock Tower Door", { "Off", "On" }, { shuffleCTEntDesc });
   Option ShuffleGrottoEntrances = Option::Bool("Shuffle Grotto Entrances", { "Off", "On" }, { shuffleGrottoEntrancesDesc });
 
   std::vector<Option*> entranceSettingsOptions = {
@@ -698,6 +699,7 @@ namespace Settings {
     &ShuffleInteriorEntrances,
     &ShuffleShopEntrances,
     &ShuffleFountainEntrances,
+    &ShuffleClockTowerEntrance,
     &ShuffleGrottoEntrances,
   };
 

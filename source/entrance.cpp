@@ -568,6 +568,9 @@ void ShuffleAllEntrances() {
     {{EntranceType::FairyFountain, IKANA_CANYON_UPPER,               IKANA_CANYON_GREAT_FAIRY_FOUNTAIN, 0x4640},
      {EntranceType::FairyFountain, IKANA_CANYON_GREAT_FAIRY_FOUNTAIN,IKANA_CANYON_UPPER,                0x20B0}},
 
+    {{EntranceType::ClockTower,    S_CLOCK_TOWN,                     CLOCK_TOWER,                       0xC010},
+     {EntranceType::ClockTower,    CLOCK_TOWER,                      S_CLOCK_TOWN,                      0xD800}},
+
     //Buildings with two doors, each door its own entrance: once shuffled, the building joins two places
     {{EntranceType::SpecialInterior, E_CLOCK_TOWN,                      STOCKPOTINN,                       0xBC00},
      {EntranceType::SpecialInterior, STOCKPOTINN,                       E_CLOCK_TOWN,                      0xD290}},
@@ -630,6 +633,9 @@ void ShuffleAllEntrances() {
   };
   addToPool(Settings::ShuffleShopEntrances, EntranceType::Shop);
   addToPool(Settings::ShuffleFountainEntrances, EntranceType::FairyFountain);
+  if (Settings::ShuffleClockTowerEntrance && entrancePools.count(EntranceType::Interior) > 0) {
+    AddElementsToPool(entrancePools[EntranceType::Interior], GetShuffleableEntrances(EntranceType::ClockTower));
+  }
 
   //grotto entrances
   if (Settings::ShuffleGrottoEntrances) {

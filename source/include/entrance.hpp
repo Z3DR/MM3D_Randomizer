@@ -37,6 +37,7 @@ enum class EntranceType {
     SpecialInterior,
     Shop,
     FairyFountain,
+    ClockTower,
     Grotto,
     Grave,
     Overworld,

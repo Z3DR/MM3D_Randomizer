@@ -97,6 +97,11 @@ string_view fntEntrancesIntDesc         = "Adds the fountains to the interior\n"
                                           "entrances, so a fountain can be behind any\n"   //
                                           "of those doors.";                               //
 /*------------------------------                                                           //
+|   SHUFFLE CLOCK TOWER DOOR   |                                                           //
+------------------------------*/                                                           //
+string_view shuffleCTEntDesc            = "Adds interior clock tower entrance to the \n"   //
+                                          "pool, no effect if no interiors are shuffled."; //
+/*------------------------------                                                           //
 |   SHUFFLE GROTTO ENTRANCES   |                                                           //
 ------------------------------*/                                                           //
 string_view shuffleGrottoEntrancesDesc  = "Shuffles the grottos found in holes amongst\n"  //
