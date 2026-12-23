@@ -20,5 +20,5 @@
 - Collecting multiple stray fairies at once should now allow sequential get items, so no get items get overridden.
 - Toilet hand doesn't give repeat rewards.
 
-[Previous Nightly](./changelog-nightly-9e9333.md)
+[Previous Nightly](./changelog-nightly-9e9333.md)  
 [Next Nightly](../../../changelog-latest-nightly.md)  
