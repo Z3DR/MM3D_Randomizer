@@ -3716,6 +3716,7 @@ void HintTable_Init() {
     hintTable[DEKU_PALACE_INTERIOR_THRONE_ROOM] = HintText::Region({Text{"the Deku Palace", "le palais mojo", "Palacio Deku", "Deku-Palast"}});
     hintTable[DEKU_PALACE_INTERIOR_SIDE_ROOM] = HintText::Region({Text{"the Deku Palace", "le palais mojo", "Palacio Deku", "Deku-Palast"}});
     hintTable[DEKU_PALACE_BEAN_GROTTO] = HintText::Region({Text{"the Deku Palace", "le palais mojo", "Palacio Deku", "Deku-Palast"}});
+    hintTable[DEKU_PALACE_OUTER_BEAN_GROTTO] = HintText::Region({Text{"the Deku Palace", "le palais mojo", "Palacio Deku", "Deku-Palast"}});
     hintTable[DEKU_SHRINE] = HintText::Region({Text{"the Deku Palace", "le palais mojo", "Palacio Deku", "Deku-Palast"}});
     hintTable[WOODFALL] = HintText::Region({Text{"Woodfall", "Boisé-les-Cascades", "Bosque Catarata", "Dämmerwald", "", "Bois-Cascade", ""}});
     hintTable[WOODFALL_FAIRY_FOUNTAIN] = HintText::Region({Text{"Woodfall’s Fairy Fountain", "la fontaine des fées de Boisé-les-Cascades", "Fuente de las hadas del Bosque Catarata", "Dämmerwald-Feen-Quelle", "", "la fontaine des fées de Bois-Cascade", ""}});

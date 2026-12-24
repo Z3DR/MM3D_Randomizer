@@ -15,6 +15,7 @@
 
 extern std::vector<rnd::EntranceOverride> entranceOverrides;
 extern std::vector<rnd::GrottoOverride> grottoOverrides;
+extern std::array<rnd::GrottoReturn, GROTTO_RETURNS_COUNT> grottoReturns;
 extern std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides;
 extern rnd::EntranceTracker entranceTracker;
 
