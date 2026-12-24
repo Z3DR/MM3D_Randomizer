@@ -1095,7 +1095,8 @@ void AreaTable_Init() {
 		Entrance(SOUTHERN_SWAMP_TOP, {[]{return DekuMask;}}),
 		Entrance(DEKU_PALACE_INTERIOR_THRONE_ROOM, {[]{return DekuMask;}}),
 		Entrance(DEKU_PALACE_INTERIOR_SIDE_ROOM, {[]{return DekuMask && BeansAndWater;}}),
-		Entrance(DEKU_PALACE_BEAN_GROTTO, {[]{return DekuMask || WoodfallClear;}}),
+		Entrance(DEKU_PALACE_BEAN_GROTTO, {[]{return DekuMask;}}),//Past the guards
+		Entrance(DEKU_PALACE_OUTER_BEAN_GROTTO, {[]{return DekuMask || WoodfallClear;}}),
 		Entrance(DEKU_SHRINE, {[]{return WoodfallClear;}}),
 	});
 
@@ -1124,7 +1125,7 @@ void AreaTable_Init() {
 		Entrance(DEKU_PALACE, {[]{return true;}}),
 	});
 
-	areaTable[DEKU_PALACE_BEAN_GROTTO] = Area("Deku Palace Bean Grotto", "Deku Palace Bean Grotto", NONE, {
+	areaTable[DEKU_PALACE_BEAN_GROTTO] = Area("Deku Palace Inner Bean Grotto", "Deku Palace Inner Bean Grotto", NONE, {
 		//Events
 		EventAccess(&LimitlessBeans, {[]{return CanBuyBeans;}}),
 		EventAccess(&SpringWater, {[]{return AnyBottle;}}),
@@ -1139,6 +1140,19 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(DEKU_PALACE, {[] {return true;}}),
+		Entrance(DEKU_PALACE_OUTER_BEAN_GROTTO, {[] {return true;}}),
+	});
+
+	areaTable[DEKU_PALACE_OUTER_BEAN_GROTTO] = Area("Deku Palace Outer Bean Grotto", "Deku Palace Outer Bean Grotto", NONE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(DEKU_PALACE, {[] {return true;}}),
+		Entrance(DEKU_PALACE_BEAN_GROTTO, {[] {return true;}}),
 	});
 
 	areaTable[DEKU_SHRINE] = Area("Deku Shrine", "Deku Shrine", NONE, {
@@ -4394,7 +4408,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 282> allAreas = {
+	static std::array < const AreaKey, 283> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4455,6 +4469,7 @@ namespace Areas {
 		DEKU_PALACE_INTERIOR_THRONE_ROOM,
 		DEKU_PALACE_INTERIOR_SIDE_ROOM,
 		DEKU_PALACE_BEAN_GROTTO,
+		DEKU_PALACE_OUTER_BEAN_GROTTO,
 		DEKU_SHRINE,
 		WOODFALL,
 		WOODFALL_FAIRY_FOUNTAIN,

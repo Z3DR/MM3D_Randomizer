@@ -15,8 +15,21 @@
 
 extern std::vector<rnd::EntranceOverride> entranceOverrides;
 extern std::vector<rnd::GrottoOverride> grottoOverrides;
+extern std::array<rnd::GrottoReturn, GROTTO_RETURNS_COUNT> grottoReturns;
 extern std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides;
 extern rnd::EntranceTracker entranceTracker;
+
+enum class InteriorEntrancesSetting : u8 {
+    Off,
+    Simple,
+    All,    //Special entrances (stock pot and observatory)
+};
+
+enum class EntrancePoolSetting : u8 {
+    Off,
+    Themselves,
+    AllInteriors,
+};
 
 enum class InteriorEntrancesSetting : u8 {
     Off,

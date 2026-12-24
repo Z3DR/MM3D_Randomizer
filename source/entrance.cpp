@@ -17,6 +17,7 @@
 
 std::vector<rnd::EntranceOverride> entranceOverrides = {}; //entrance overrides list
 std::vector<rnd::GrottoOverride> grottoOverrides = {}; //holes that lead to another grotto
+std::array<rnd::GrottoReturn, GROTTO_RETURNS_COUNT> grottoReturns = {};
 rnd::EntranceTracker entranceTracker = {}; //in-game list of shuffled doors
 std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides = {}; //per boss blue warp destination, 0 for vanilla
 bool noRandomEntrances = true;
@@ -124,12 +125,18 @@ static std::array<std::vector<Entrance*>, 2> SplitEntrancesByRequirements(std::v
   return {restrictiveEntrances, softEntrances};
 }
 
+static bool CanLeadToBeanGrotto(const Entrance* entrance);
 static bool AreEntrancesCompatible(Entrance* entrance, Entrance* target, std::vector<EntrancePair>& rollbacks) {
 
   //Entrances shouldn't connect to their own scene, fail in this situation
   if (entrance->GetParentRegion()->scene != "" && entrance->GetParentRegion()->scene == target->GetConnectedRegion()->scene) {
     auto message = "Entrance " + entrance->GetName() + " attempted to connect with own scene target " + target->to_string() + ". Connection failed.\n";
     PlacementLog_Msg(message);
+    return false;
+  }
+
+  if (entrance->GetType() == EntranceType::Grotto && !CanLeadToBeanGrotto(entrance) &&
+      (target->GetConnectedRegionKey() == DEKU_PALACE_BEAN_GROTTO || target->GetConnectedRegionKey() == DEKU_PALACE_OUTER_BEAN_GROTTO)) {
     return false;
   }
 
@@ -183,37 +190,56 @@ struct Grotto {
   AreaKey region;
   u16 entrance;
   u8 data;
+  //Where to come out of the hole after entering the bean grotto by its other end.
+  u16 returnEntrance;
+  u8 room;
+  s16 pos[3];
+  s16 degrees;
 };
 static const std::vector<Grotto> grottos = {
-  {TERMINA_FIELD,                TERMINA_FIELD_PEAHAT_GROTTO,               0x14D0, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_DODONGO_GROTTO,              0x1470, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_BIO_BABA_GROTTO,             0x14B0, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_PILLAR_GROTTO,               0x1440, 0x9A},
-  {TERMINA_FIELD,                TERMINA_FIELD_GRASS_GROTTO,                0x1440, 0x3F},
-  {TERMINA_FIELD,                TERMINA_FIELD_BUSINESS_SCRUB_GROTTO,       0x1490, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_COW_GROTTO,                  0x14A0, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO,   0x1400, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO,  0x1410, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO,   0x1420, 0x1F},
-  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO,  0x1430, 0x1F},
-  {ROAD_TO_SOUTHERN_SWAMP,       ROAD_TO_SWAMP_GROTTO,                      0x1440, 0x3E},
-  {SOUTHERN_SWAMP_PALACE_SIDE,   SOUTHERN_SWAMP_NEAR_SPIDER_HOUSE_GROTTO,   0x1440, 0x3D},
-  {MYSTERY_WOODS,                SOUTHERN_SWAMP_MYSTERY_WOODS_GROTTO,       0x1440, 0x5C},
-  {DEKU_PALACE,                  DEKU_PALACE_BEAN_GROTTO,                   0x14C0, 0x00},
-  {MOUNTAIN_VILLAGE,             MOUNTAIN_VILLAGE_SPRING_WATER_GROTTO,      0x1440, 0x3B},
-  {TWIN_ISLANDS,                 TWIN_ISLANDS_SPRING_WATER_GROTTO,          0x1450, 0xFF},
-  {GORON_RACETRACK,              TWIN_ISLANDS_GORON_RACETRACK_GROTTO,       0x1440, 0x99},
-  {ROAD_TO_SNOWHEAD,             ROAD_TO_SNOWHEAD_GROTTO,                   0x1440, 0x33},
-  {GREAT_BAY_COAST,              GREAT_BAY_COAST_GROTTO,                    0x1440, 0x37},
-  {GREAT_BAY_COAST,              GREAT_BAY_COAST_COW_GROTTO,                0x14A0, 0xFF},
-  {ZORA_CAPE,                    ZORA_CAPE_GROTTO,                          0x1440, 0x95},
-  {ROAD_TO_IKANA,                ROAD_TO_IKANA_GROTTO,                      0x1440, 0x96},
-  {IKANA_GRAVEYARD,              IKANA_GRAVEYARD_GROTTO,                    0x1440, 0xB8},
-  {IKANA_CANYON,                 IKANA_CANYON_SECRET_SHRINE_GROTTO,         0x1440, 0xB4},
+  {TERMINA_FIELD,                TERMINA_FIELD_PEAHAT_GROTTO,               0x14D0, 0x1F, 0x5400, 0, {-2317, -219, 3418}, 119},
+  {TERMINA_FIELD,                TERMINA_FIELD_DODONGO_GROTTO,              0x1470, 0x1F, 0x5400, 0, {-2385, -279, -3326}, 58},
+  {TERMINA_FIELD,                TERMINA_FIELD_BIO_BABA_GROTTO,             0x14B0, 0x1F, 0x5400, 0, {-5159, -279, -571}, 0},
+  {TERMINA_FIELD,                TERMINA_FIELD_PILLAR_GROTTO,               0x1440, 0x9A, 0x5400, 0, {2367, 319, -192}, 0},
+  {TERMINA_FIELD,                TERMINA_FIELD_GRASS_GROTTO,                0x1440, 0x3F, 0x5400, 0, {1012, -219, 3642}, 239},
+  {TERMINA_FIELD,                TERMINA_FIELD_BUSINESS_SCRUB_GROTTO,       0x1490, 0x1F, 0x5400, 0, {3223, 219, 1417}, 253},
+  {TERMINA_FIELD,                TERMINA_FIELD_COW_GROTTO,                  0x14A0, 0x1F, 0x5400, 0, {-375, -220, 3976}, 180},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_WEST_GROTTO,   0x1400, 0x1F, 0x5400, 0, {-2782, 50, -1654}, 329},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_SOUTH_GROTTO,  0x1410, 0x1F, 0x5400, 0, {-1592, -219, 4622}, 244},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO,   0x1420, 0x1F, 0x5400, 0, {4450, 256, 925}, 211},
+  {TERMINA_FIELD,                TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO,  0x1430, 0x1F, 0x5400, 0, {192, 50, -3138}, 298},
+  {ROAD_TO_SOUTHERN_SWAMP,       ROAD_TO_SWAMP_GROTTO,                      0x1440, 0x3E, 0x7A00, 0, {104, -182, 2202}, 23},
+  {SOUTHERN_SWAMP_PALACE_SIDE,   SOUTHERN_SWAMP_NEAR_SPIDER_HOUSE_GROTTO,   0x1440, 0x3D, 0x8400, 1, {-1700, 38, 1800}, 330},
+  {MYSTERY_WOODS,                SOUTHERN_SWAMP_MYSTERY_WOODS_GROTTO,       0x1440, 0x5C, 0xC200, 2, {2, 0, -889}, 0},
+  {DEKU_PALACE,                  DEKU_PALACE_BEAN_GROTTO,                   0x14C0, 0x00, 0x5000, 1, {1205, 0, 1016}, 0},
+  {DEKU_PALACE,                  DEKU_PALACE_OUTER_BEAN_GROTTO,             0x1460, 0x00, 0x0000, 0, {0, 0, 0}, 0},
+  {MOUNTAIN_VILLAGE,             MOUNTAIN_VILLAGE_SPRING_WATER_GROTTO,      0x1440, 0x3B, 0x0000, 0, {0, 0, 0}, 0},
+  {TWIN_ISLANDS,                 TWIN_ISLANDS_SPRING_WATER_GROTTO,          0x1450, 0xFF, 0x0000, 0, {0, 0, 0}, 0},
+  {GORON_RACETRACK,              TWIN_ISLANDS_GORON_RACETRACK_GROTTO,       0x1440, 0x99, 0x0000, 0, {0, 0, 0}, 0},
+  {ROAD_TO_SNOWHEAD,             ROAD_TO_SNOWHEAD_GROTTO,                   0x1440, 0x33, 0xB000, 0, {-987, 360, -2339}, 253},
+  {GREAT_BAY_COAST,              GREAT_BAY_COAST_GROTTO,                    0x1440, 0x37, 0x6800, 0, {1316, 82, 5036}, 298},
+  {GREAT_BAY_COAST,              GREAT_BAY_COAST_COW_GROTTO,                0x14A0, 0xFF, 0x6800, 0, {2077, 333, -215}, 285},
+  {ZORA_CAPE,                    ZORA_CAPE_GROTTO,                          0x1440, 0x95, 0x6A00, 0, {-562, 81, 2707}, 283},
+  {ROAD_TO_IKANA,                ROAD_TO_IKANA_GROTTO,                      0x1440, 0x96, 0xA000, 0, {-428, 200, -335}, 253},
+  {IKANA_GRAVEYARD,              IKANA_GRAVEYARD_GROTTO,                    0x1440, 0xB8, 0x8000, 1, {106, 316, -1777}, 205},
+  {IKANA_CANYON,                 IKANA_CANYON_SECRET_SHRINE_GROTTO,         0x1440, 0xB4, 0x2000, 2, {-2475, -505, 2475}, 230},
 };
 //Grottos get made-up indexes, as their entrances aren't unique
 constexpr u16 GROTTO_INDEX = 0xE000;
 constexpr u16 GROTTO_RETURN_INDEX = 0xE100;
+
+//The two ends of the bean grotto and the exit each one uses
+static u16 GetBeanGrottoExit(AreaKey region) {
+  switch (region) {
+    case DEKU_PALACE_BEAN_GROTTO:       return 0x5090;
+    case DEKU_PALACE_OUTER_BEAN_GROTTO: return 0x5080;
+    default:                            return 0;
+  }
+}
+
+static bool CanLeadToBeanGrotto(const Entrance* entrance) {
+  return grottos[entrance->GetIndex() - GROTTO_INDEX].returnEntrance != 0;
+}
 
 struct BlueWarpLanding {
   AreaKey outside;
@@ -820,6 +846,7 @@ static std::map<const Entrance*, u16> CreateEntranceTracker() {
 void CreateEntranceOverrides() {
   entranceOverrides.clear();
   grottoOverrides.clear();
+  grottoReturns = {};
   entranceTracker = {};
   blueWarpOverrides = {};
   if (noRandomEntrances) {
@@ -847,6 +874,17 @@ void CreateEntranceOverrides() {
       if (entrance->IsPrimary()) {
         const Grotto& hole = grottos[originalIndex - GROTTO_INDEX];
         const Grotto& destination = grottos[replacementIndex - GROTTO_INDEX];
+        const u16 beanGrottoExit = GetBeanGrottoExit(destination.region);
+        if (beanGrottoExit != 0) {
+          grottoReturns[destination.region == DEKU_PALACE_BEAN_GROTTO ? 0 : 1] = {
+            .exit = beanGrottoExit,
+            .entrance = hole.returnEntrance,
+            .pos = {hole.pos[0], hole.pos[1], hole.pos[2]},
+            .yaw = static_cast<s16>(hole.degrees * 0x10000 / 360),
+            .room = hole.room,
+            .trackerRow = trackerRow,
+          };
+        }
         grottoOverrides.push_back({
           .entrance = hole.entrance,
           .override = destination.entrance,

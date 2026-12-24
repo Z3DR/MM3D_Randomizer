@@ -176,6 +176,12 @@ bool WriteAllPatches() {
     return false;
   }
 
+  patchOffset = V_TO_P(RGROTTORETURNS_ADDR);
+  patchSize = sizeof(rnd::GrottoReturn) * grottoReturns.size();
+  if (!WritePatch(patchOffset, patchSize, (char*)grottoReturns.data(), code, bytesWritten, totalRW, buf)) {
+    return false;
+  }
+
   patchOffset = V_TO_P(GENTRANCETRACKER_ADDR);
   patchSize = sizeof(rnd::EntranceTracker);
   if (!WritePatch(patchOffset, patchSize, (char*)&entranceTracker, code, bytesWritten, totalRW, buf)) {
