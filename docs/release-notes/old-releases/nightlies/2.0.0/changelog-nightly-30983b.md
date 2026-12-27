@@ -9,4 +9,4 @@ Fix: Include a 15 frame gap when completing archery mini game close to closing t
 Fix: Adjust custom menu inputs to behave more like vanilla. This means that button inputs to open menus will be less strict, i.e. you can now move with the circle pad and open your spoiler menu at the same time.
 
 [Previous Nightly](./changelog-nightly-4460b5c.md)  
-[Next Nightly](../../../changelog-latest-nightly.md)  
+[Next Nightly](./changelog-nightly-8b1645.md)  
