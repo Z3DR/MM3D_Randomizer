@@ -1,22 +1,15 @@
 # Latest Nightly Changes
 
 ## Features
-- Entrance Randomizer
-  - Included under "Other Settings" is a submenu for Entrance Randomizer.
-  - You can currently shuffle the following:
-    - Dungeon Entrances
-    - Boss Entrances
-    - Interiors, things like Shops, Mini Game areas, Milk Bar, Zora Hall doors. An option exists to shuffle Stock Pot Inn and Observatory as they contain two exits.
-    - Shop Entrances, either by themselves or add them to the "Interior" pool.
-    - Fairy Fountains, either by themselves or add them to the "Interior" pool.
-    - Clock Tower Door - specifically the entrance where the Happy Mask Salesman is will be added into the Interior pool.
-    - Grottos - grottos will be shuffled amongst themselves.
+- N/A
 
 ## Changes:
-- Included some internal counters for damage taken, hearts lost, and times bonked. For later use.
+- N/A
 
 
 ## Fixes:
-- Vanilla preset now no longer disables comfort settings, only item settings.
+- The Deku Palace Bean Grotto now has two separate entrances when shuffling grottos, the inner one past the guards and the outer one outside. Each exit takes you back to the hole that leads to it.  
+- Being sent out of the Mountain Smithy after paying for a sword upgrade now takes you to the shuffled exit instead of always to Mountain Village.  
+- Being kicked out of shops and houses at closing time now takes you to the shuffled exit instead of the vanilla one.  
 
-[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-30983b.md)  
+[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-8b1645.md)  
