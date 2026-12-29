@@ -38,6 +38,12 @@ enum class MixEntrancePoolsSetting : u8 {
     Everything,
 };
 
+enum class MixEntrancePoolsSetting : u8 {
+    Off,
+    Indoors,
+    Everything,
+};
+
 enum class EntranceType {
     None,
     Dungeon,

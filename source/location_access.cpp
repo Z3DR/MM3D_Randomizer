@@ -1167,6 +1167,18 @@ void AreaTable_Init() {
 		Entrance(SOUTHERN_SWAMP_TOP, {[]{return true;}}),
 	});
 
+	areaTable[DEKU_PALACE_LEDGE] = Area("Deku Palace Ledge", "Deku Palace", DEKU_PALACE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(DEKU_PALACE, {[]{return DekuMask || WoodfallClear;}}),
+		Entrance(SOUTHERN_SWAMP_TOP, {[]{return true;}}),
+	});
+
 	areaTable[DEKU_PALACE_INTERIOR_THRONE_ROOM] = Area("Deku Palace Throne Room", "Deku Palace Throne Room", NONE, {
 		//Events
 		EventAccess(&DekuPrincessReturned, {[]{return DekuMask && DekuPrincess;}}),
