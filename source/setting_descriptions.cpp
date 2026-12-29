@@ -113,11 +113,33 @@ string_view shuffleGrottoEntrancesDesc  = "Shuffles the grottos found in holes a
                                           "themselves. The Deku Palace garden\n"           //
                                           "grottos are not included.";                     //
 /*------------------------------                                                           //
+|    SHUFFLE MINI-DUNGEONS     |                                                           //
+------------------------------*/                                                           //
+string_view shuffleMiniDungeonEntDesc   = "Shuffles Pirates' Fortress, both spider\n"      //
+                                          "houses, Secret Shrine, Lens of Truth Cave,\n"   //
+                                          "Beneath the Well and Ikana Castle.";            //
+/*------------------------------                                                           //
+|     SHUFFLE PIRATE ROOMS     |                                                           //
+------------------------------*/                                                           //
+string_view shufflePirateRoomEntDesc    = "Shuffles the five front doors of the rooms\n"   //
+                                          "inside Pirates' Fortress. Their back doors\n"   //
+                                          "still lead to the fortress.";                   //
+/*------------------------------                                                           //
 | SHUFFLE OVERWORLD ENTRANCES  |                                                           //
 ------------------------------*/                                                           //
 string_view shuffleOverworldEntDesc     = "Shuffles the borders between outdoor areas,\n"  //
                                           "including those inside Clock Town. Going back\n"//
                                           "always returns you to where you came from.";    //
+/*------------------------------                                                           //
+|     MIX ENTRANCE POOLS       |                                                           //
+------------------------------*/                                                           //
+string_view mixEntPoolsOffDesc          = "Shuffles each kind of entrance separately.";    //
+string_view mixEntPoolsIndoorsDesc      = "Mixes the indoor entrances you shuffle. A\n"    //
+                                          "shop door may lead to a dungeon. Bosses stay\n" //
+                                          "separate.";                                     //
+string_view mixEntPoolsAllDesc          = "Mixes every entrance you shuffle. A shop door\n"//
+                                          "may lead outside. Bosses stay separate, as do\n"//
+                                          "shops and fountains set to Themselves.";        //
 /*------------------------------                                                           //
 |      BOMBCHUS IN LOGIC       |                                                           //
 ------------------------------*/                                                           //

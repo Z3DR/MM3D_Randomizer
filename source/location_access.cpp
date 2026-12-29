@@ -1705,9 +1705,22 @@ void AreaTable_Init() {
 		Entrance(ZORA_CAPE,  {[]{return true;}}),
 		Entrance(GREAT_BAY_COAST_GROTTO, {[]{return true;}}),
 		Entrance(GREAT_BAY_COAST_COW_GROTTO, {[]{return Hookshot;}}),
-		Entrance(PIRATE_FORTRESS_EXTERIOR, {[]{return ZoraMask;}}),
+		Entrance(GREAT_BAY_COAST_FORTRESS, {[]{return ZoraMask;}}),
 		Entrance(PINNACLE_ROCK, {[]{return ZoraMask;}}),
 		Entrance(FISHERMAN_HUT, {[]{return true;}}),
+	});
+
+	//The water between the planks and the fortress entrance
+	areaTable[GREAT_BAY_COAST_FORTRESS] = Area("Great Bay Coast", "Great Bay Coast", GREAT_BAY_COAST, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(GREAT_BAY_COAST, {[]{return ZoraMask;}}),
+		Entrance(PIRATE_FORTRESS_EXTERIOR, {[]{return true;}}),
 	});
 
 	areaTable[GREAT_BAY_COAST_MARINE_LAB] = Area("Great Bay Marine Lab", "Great Bay Marine Lab", NONE, {
@@ -3466,7 +3479,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(ZORA_CAPE, {[]{return ZoraMask;}}),
+		Entrance(GREAT_BAY_COAST_FORTRESS, {[]{return true;}}),//The patch opens this exit to players without the Zora Mask
 		Entrance(PIRATE_FORTRESS_MAZE_ROOM, {[]{return ZoraMask && MagicMeter && GoronMask;}}),//Trick to avoid Skullfish without shield?
 		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return Hookshot;}}),
 	});
@@ -3570,10 +3583,11 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
+		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
+		Entrance(PIRATE_FORTRESS_BALCONY, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
 	});
 
-	areaTable[PIRATE_FORTRESS_LAVA_ROOM] = Area("Pirate Fortress Lava Room", "Pirate Fortress Lava Room", PIRATE_FORTRESS, {
+	areaTable[PIRATE_FORTRESS_LAVA_ROOM] = Area("Pirates Fortress Lava Room", "Pirates Fortress Lava Room", PIRATE_FORTRESS, {
 		//Events
 		EventAccess(&PiratePicture, {[]{return Pictobox && StoneMask;}}),//Trick for no Stone Mask?
 	},
@@ -3584,7 +3598,8 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
+		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
+		Entrance(PIRATE_FORTRESS_BALCONY, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
 	});
 
 	areaTable[PIRATE_FORTRESS_GUARD_ROOM] = Area("Pirates Fortress Guard Room", "Pirates Fortress Guard Room", PIRATE_FORTRESS, {
@@ -3599,7 +3614,20 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
+		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
+		Entrance(PIRATE_FORTRESS_BALCONY, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
+	});
+
+	//The back doors of the rooms lead here
+	areaTable[PIRATE_FORTRESS_BALCONY] = Area("Pirates Fortress Balcony", "Pirates Fortress Balcony", PIRATE_FORTRESS, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
 	});
 
 	areaTable[BENEATH_THE_WELL_ENTRANCE] = Area("Beneath The Well Entrance", "Beneath The Well Entrance", BENEATH_THE_WELL, {
@@ -4547,7 +4575,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 294> allAreas = {
+	static std::array < const AreaKey, 296> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4767,6 +4795,7 @@ namespace Areas {
 		STONE_TOWER_TEMPLE_PRE_BOSS_ROOM,
 		STONE_TOWER_TEMPLE_BOSS_ROOM,
 		GIANTS_OATH_AREA,
+		GREAT_BAY_COAST_FORTRESS,
 		PIRATE_FORTRESS_EXTERIOR,
 		PIRATE_FORTRESS_MAZE_ROOM,
 		PIRATE_FORTRESS_CAGE_ROOM,
@@ -4777,6 +4806,7 @@ namespace Areas {
 		PIRATE_FORTRESS_BARREL_MAZE,
 		PIRATE_FORTRESS_LAVA_ROOM,
 		PIRATE_FORTRESS_GUARD_ROOM,
+		PIRATE_FORTRESS_BALCONY,
 		BENEATH_THE_WELL_ENTRANCE,
 		BENEATH_THE_WELL_LEFT_PATH_ROOM,
 		BENEATH_THE_WELL_LEFT_PATH_HOT_WATER_ROOM,

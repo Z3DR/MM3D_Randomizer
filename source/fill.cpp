@@ -963,13 +963,18 @@ int Fill() {
         //advancement item still in the pool.
         noRandomEntrances = true;
         if (ShuffleDungeonEntrances || ShuffleBossEntrances || ShuffleInteriorEntrances || ShuffleShopEntrances || ShuffleFountainEntrances ||
-            ShuffleGrottoEntrances || ShuffleOverworldEntrances) {
+            ShuffleGrottoEntrances || ShuffleMiniDungeonEntrances || ShufflePirateRoomEntrances || ShuffleOverworldEntrances) {
             printf("\x1b[7;10HShuffling Entrances...");
-            ShuffleAllEntrances();
-            if (noRandomEntrances) {
-                AreaTable_Init();
+            for (int tries = 0; tries < 10 && noRandomEntrances; tries++) {
+                ShuffleAllEntrances();
+                if (noRandomEntrances) {
+                    AreaTable_Init();
+                }
             }
             printf("\x1b[7;32H%s", noRandomEntrances ? "Failed" : "Done");
+            if (noRandomEntrances) {
+                printf("\x1b[29;0HEntrance Shuffle failed. Entrances will not be\nshuffled");
+            }
         }
 
         //Shop prices have to exist before anything is placed: logic checks them (CanBuy) from the
