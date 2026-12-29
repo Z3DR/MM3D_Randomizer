@@ -218,6 +218,7 @@ extern string_view fntEntrancesSelfDesc;
 extern string_view fntEntrancesIntDesc;
 extern string_view shuffleCTEntDesc;
 extern string_view shuffleGrottoEntrancesDesc;
+extern string_view shuffleOverworldEntDesc;
 extern string_view bombchuInLogicDesc;
 extern string_view ammoDropDesc;
 extern string_view heartDropDesc;

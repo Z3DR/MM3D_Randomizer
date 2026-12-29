@@ -113,6 +113,12 @@ string_view shuffleGrottoEntrancesDesc  = "Shuffles the grottos found in holes a
                                           "themselves. The Deku Palace garden\n"           //
                                           "grottos are not included.";                     //
 /*------------------------------                                                           //
+| SHUFFLE OVERWORLD ENTRANCES  |                                                           //
+------------------------------*/                                                           //
+string_view shuffleOverworldEntDesc     = "Shuffles the borders between outdoor areas,\n"  //
+                                          "including those inside Clock Town. Going back\n"//
+                                          "always returns you to where you came from.";    //
+/*------------------------------                                                           //
 |      BOMBCHUS IN LOGIC       |                                                           //
 ------------------------------*/                                                           //
 string_view bombchuInLogicDesc          = "**OPTION CURRENTLY WIP**\n"                     //

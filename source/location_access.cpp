@@ -302,6 +302,7 @@ void AreaTable_Init() {
 		Entrance(CLOCK_TOWN_ARCHERY, {[]{return true;}}),
 		Entrance(CLOCK_TOWN_MAYOR_HOUSE, {[]{return true;}}),
 		Entrance(S_CLOCK_TOWN, {[]{return true;}}),
+		Entrance(S_CLOCK_TOWN_UPPER, {[]{return true;}}),
 	});
 	
 	areaTable[E_CLOCK_TOWN_INN_BALCONY] = Area("Stock Pot Inn Balcony", "Stock Pot Inn Balcony", E_CLOCK_TOWN, {
@@ -492,6 +493,7 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(S_CLOCK_TOWN, {[]{return true;}}),
+		Entrance(S_CLOCK_TOWN_UPPER, {[]{return true;}}),
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
 		Entrance(CLOCK_TOWN_SWORDSMANS_SCHOOL, {[]{return true;}}),
 		Entrance(CLOCK_TOWN_POSTMAN_HOUSE, {[]{return true;}}),
@@ -611,10 +613,25 @@ void AreaTable_Init() {
 		Entrance(N_CLOCK_TOWN,  {[]{return true;}}),
 		Entrance(E_CLOCK_TOWN,  {[]{return true;}}),
 		Entrance(W_CLOCK_TOWN,  {[]{return true;}}),
-		Entrance(LAUNDRY_POOL,  {[]{return true;}}),
+		Entrance(LAUNDRY_POOL, {[]{return true;}}),
+		Entrance(S_CLOCK_TOWN_UPPER, {[]{return true;}}),
 		Entrance(CLOCK_TOWER,   {[]{return true;}}),
 		Entrance(CLOCK_TOWER_ROOF, {[]{return true;}}),
 		Entrance(TERMINA_FIELD, {[]{return true;}}),
+	});
+
+	//South Clock Town has two paths each to East and West Clock Town
+	areaTable[S_CLOCK_TOWN_UPPER] = Area("South Clock Town Upper", "South Clock Town", S_CLOCK_TOWN, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(S_CLOCK_TOWN, {[]{return true;}}),
+		Entrance(E_CLOCK_TOWN, {[]{return true;}}),
+		Entrance(W_CLOCK_TOWN, {[]{return true;}}),
 	});
 
 	areaTable[CLOCK_TOWER] = Area("Clock Tower Interior", "Clock Tower Interior", CLOCK_TOWER, {
@@ -716,11 +733,35 @@ void AreaTable_Init() {
 		Entrance(TERMINA_FIELD_GOSSIP_STONES_EAST_GROTTO, {[]{return true;}}),
 		Entrance(TERMINA_FIELD_GOSSIP_STONES_NORTH_GROTTO, {[]{return true;}}),
 		Entrance(ROAD_TO_SOUTHERN_SWAMP, {[]{return true;}}),
-		Entrance(PATH_TO_MOUNTAIN_VILLAGE, {[]{return Bow;}}),// || (HotSpringWater && AnyBottle)
+		Entrance(TERMINA_FIELD_BEHIND_ICICLES, {[]{return Bow;}}),// || (HotSpringWater && AnyBottle)
 		Entrance(MILK_ROAD, {[]{return true;}}),
-		Entrance(GREAT_BAY_COAST, {[]{return CanPlay(EponasSong);}}),
+		Entrance(TERMINA_FIELD_GREAT_BAY_FENCE, {[]{return CanPlay(EponasSong);}}),
 		Entrance(ROAD_TO_IKANA, {[]{return true;}}),
 		Entrance(TERMINA_FIELD_OUTSIDE_OBSERVATORY, {[]{return DekuMask;}}),
+	});
+
+	areaTable[TERMINA_FIELD_BEHIND_ICICLES] = Area("Termina Field Behind Icicles", "Termina Field", TERMINA_FIELD, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD, {[]{return Bow;}}),
+		Entrance(PATH_TO_MOUNTAIN_VILLAGE, {[]{return true;}}),
+	});
+
+	areaTable[TERMINA_FIELD_GREAT_BAY_FENCE] = Area("Termina Field Behind Great Bay Fence", "Termina Field", TERMINA_FIELD, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(TERMINA_FIELD, {[]{return CanPlay(EponasSong);}}),
+		Entrance(GREAT_BAY_COAST, {[]{return true;}}),
 	});
 
 	areaTable[TERMINA_FIELD_OUTSIDE_OBSERVATORY] = Area("Termina Field Outside Observatory","Termina Field Outside Observatory", NONE, {
@@ -1066,7 +1107,7 @@ void AreaTable_Init() {
 		Entrance(SOUTHERN_SWAMP_PALACE_SIDE, {[]{return true;}}),
 	});
 
-	areaTable[SOUTHERN_SWAMP_TOP] = Area("Southern Swamp Top Route", "Southern Swamp Top Route", SOUTHERN_SWAMP_TERMINA_SIDE, {
+	areaTable[SOUTHERN_SWAMP_TOP] = Area("Southern Swamp Top Route", "Southern Swamp", SOUTHERN_SWAMP_TERMINA_SIDE, {
 		//Events
 	},
 	{
@@ -1075,7 +1116,21 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(SOUTHERN_SWAMP_PALACE_SIDE, {[]{return true;}}),//just fall off
-		Entrance(WOODFALL, {[]{return DekuMask;}}),
+		Entrance(SOUTHERN_SWAMP_TOP_WOODFALL_SIDE, {[]{return DekuMask;}}),
+		Entrance(DEKU_PALACE_LEDGE, {[]{return true;}}),
+	});
+
+	areaTable[SOUTHERN_SWAMP_TOP_WOODFALL_SIDE] = Area("Southern Swamp Top Route Woodfall Side", "Southern Swamp", SOUTHERN_SWAMP_TERMINA_SIDE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(SOUTHERN_SWAMP_TOP, {[]{return DekuMask;}}),
+		Entrance(SOUTHERN_SWAMP_PALACE_SIDE, {[]{return DekuMask || WoodfallClear;}}),//Lands in the poison otherwise
+		Entrance(WOODFALL, {[]{return true;}}),
 	});
 
 	areaTable[DEKU_PALACE] = Area("Deku Palace", "Deku Palace", DEKU_PALACE, {
@@ -1092,12 +1147,24 @@ void AreaTable_Init() {
 		Entrance(SOUTHERN_SWAMP_PALACE_SIDE, {[]{return true;}}),
 		//SOUTHERN_SWAMP_TOP might not be needed but theres two entrances/exits from deku palace that lead to southern swamp
 		//BUT only the top route can reach woodfall
-		Entrance(SOUTHERN_SWAMP_TOP, {[]{return DekuMask;}}),
+		Entrance(DEKU_PALACE_LEDGE, {[]{return DekuMask;}}),
 		Entrance(DEKU_PALACE_INTERIOR_THRONE_ROOM, {[]{return DekuMask;}}),
 		Entrance(DEKU_PALACE_INTERIOR_SIDE_ROOM, {[]{return DekuMask && BeansAndWater;}}),
 		Entrance(DEKU_PALACE_BEAN_GROTTO, {[]{return DekuMask;}}),//Past the guards
 		Entrance(DEKU_PALACE_OUTER_BEAN_GROTTO, {[]{return DekuMask || WoodfallClear;}}),
 		Entrance(DEKU_SHRINE, {[]{return WoodfallClear;}}),
+	});
+
+	areaTable[DEKU_PALACE_LEDGE] = Area("Deku Palace Ledge", "Deku Palace", DEKU_PALACE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(DEKU_PALACE, {[]{return DekuMask || WoodfallClear;}}),
+		Entrance(SOUTHERN_SWAMP_TOP, {[]{return true;}}),
 	});
 
 	areaTable[DEKU_PALACE_INTERIOR_THRONE_ROOM] = Area("Deku Palace Throne Room", "Deku Palace Throne Room", NONE, {
@@ -1180,7 +1247,7 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(WOODFALL_TEMPLE_ENTRANCE, {[]{return DekuMask && CanPlay(SonataOfAwakening) && (Fighting || CanUseProjectile);}}),
-		Entrance(SOUTHERN_SWAMP_TOP, {[]{return true;}}),
+		Entrance(SOUTHERN_SWAMP_TOP_WOODFALL_SIDE, {[]{return true;}}),
 		Entrance(WOODFALL_FAIRY_FOUNTAIN, {[]{return DekuMask && (Fighting || CanUseProjectile);}}),
 		Entrance(WOODFALL_TEMPLE_PRINCESS_ROOM, {[]{return WoodfallClear;}}),
 	});
@@ -1208,8 +1275,20 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(TERMINA_FIELD, {[]{return true;}}),
-		Entrance(MOUNTAIN_VILLAGE, {[]{return HasExplosives || CanUse(FIRE_ARROWS) || GoronMask;}}),
+		Entrance(TERMINA_FIELD_BEHIND_ICICLES, {[]{return true;}}),
+		Entrance(PATH_TO_MOUNTAIN_VILLAGE_UPPER, {[]{return HasExplosives || CanUse(FIRE_ARROWS) || GoronMask;}}),
+	});
+
+	areaTable[PATH_TO_MOUNTAIN_VILLAGE_UPPER] = Area("Path to Mountain Village Upper", "Path to Mountain Village", PATH_TO_MOUNTAIN_VILLAGE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(PATH_TO_MOUNTAIN_VILLAGE, {[]{return HasExplosives || CanUse(FIRE_ARROWS) || GoronMask;}}),
+		Entrance(MOUNTAIN_VILLAGE, {[]{return true;}}),
 	});
 
 	areaTable[MOUNTAIN_VILLAGE] = Area("Mountain Village", "Mountain Village", MOUNTAIN_VILLAGE, {
@@ -1229,7 +1308,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(PATH_TO_MOUNTAIN_VILLAGE, {[]{return true;}}),
+		Entrance(PATH_TO_MOUNTAIN_VILLAGE_UPPER, {[]{return true;}}),
 		Entrance(TWIN_ISLANDS, {[]{return true;}}),
 		Entrance(GORON_GRAVEYARD, {[]{return CanUse(LENS_OF_TRUTH);}}),
 		Entrance(ROAD_TO_SNOWHEAD, {[]{return true;}}),
@@ -1239,7 +1318,7 @@ void AreaTable_Init() {
 
 	areaTable[GORON_GRAVEYARD] = Area("Goron Graveyard", "Goron Graveyard", NONE, {
 		//Events
-		EventAccess(&HotSpringWater, {[]{return GoronMask && AnyBottle && !ShuffleInteriorEntrances;}}),
+		EventAccess(&HotSpringWater, {[]{return GoronMask && AnyBottle && !ShuffleInteriorEntrances && !ShuffleOverworldEntrances;}}),
 	},
 	{
 		//Locations
@@ -1427,9 +1506,21 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(ROAD_TO_SNOWHEAD_GROTTO, {[]{return GoronMask && MagicMeter && HasExplosives && MaskOfTruth;}}),//Trick for no MoT?
+		Entrance(ROAD_TO_SNOWHEAD_UPPER, {[]{return GoronMask && MagicMeter;}}),//Trick for no magic?
 		Entrance(MOUNTAIN_VILLAGE, {[]{return true;}}),
-		Entrance(SNOWHEAD, {[]{return GoronMask && MagicMeter;}}),//Trick for no magic?
+	});
+
+	areaTable[ROAD_TO_SNOWHEAD_UPPER] = Area("Road To Snowhead Upper", "Road To Snowhead", ROAD_TO_SNOWHEAD, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(ROAD_TO_SNOWHEAD, {[]{return GoronMask && MagicMeter;}}),
+		Entrance(ROAD_TO_SNOWHEAD_GROTTO, {[]{return HasExplosives && MaskOfTruth;}}),//Trick for no MoT?
+		Entrance(SNOWHEAD, {[]{return true;}}),
 	});
 
 	areaTable[ROAD_TO_SNOWHEAD_GROTTO] = Area("Road To Snowhead Grotto", "Road to Snowhead Grotto", NONE, {
@@ -1446,7 +1537,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(ROAD_TO_SNOWHEAD, {[]{return true;}}),
+		Entrance(ROAD_TO_SNOWHEAD_UPPER, {[]{return true;}}),
 	});
 
 	areaTable[SNOWHEAD] = Area("Snowhead", "Snowhead", SNOWHEAD, {
@@ -1460,7 +1551,7 @@ void AreaTable_Init() {
 		//Exits
 		Entrance(SNOWHEAD_TEMPLE_ENTRANCE, {[]{return GoronMask && MagicMeter && CanPlay(ProgressiveLullaby >= 2);}}),
 		Entrance(SNOWHEAD_FAIRY_FOUNTAIN, {[]{return GoronMask && MagicMeter && CanPlay(ProgressiveLullaby >= 2);}}),
-		Entrance(ROAD_TO_SNOWHEAD, {[]{return true;}}),
+		Entrance(ROAD_TO_SNOWHEAD_UPPER, {[]{return true;}}),
 	});
 
 	areaTable[SNOWHEAD_FAIRY_FOUNTAIN] = Area("Snowhead Fairy Fountain", "Snowhead Fairy Fountain", NONE, {
@@ -1608,7 +1699,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(TERMINA_FIELD, {[]{return CanPlay(EponasSong);}}),
+		Entrance(TERMINA_FIELD_GREAT_BAY_FENCE, {[]{return true;}}),
 		Entrance(OSH_ENTRANCE, {[]{return true;}}),
 		Entrance(GREAT_BAY_COAST_MARINE_LAB, {[]{return true;}}),
 		Entrance(ZORA_CAPE,  {[]{return true;}}),
@@ -1710,12 +1801,36 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(GREAT_BAY_COAST, {[]{return true;}}),
-		Entrance(ZORA_HALL, {[]{return ZoraMask && MagicMeter;}}),//Trick to avoid Skullfish without shield?
+		Entrance(ZORA_CAPE_UNDERWATER, {[]{return ZoraMask && MagicMeter;}}),//Trick to avoid Skullfish without shield?
 		Entrance(WATERFALL_RAPIDS, {[]{return Hookshot;}}),
 		Entrance(GREAT_BAY_FAIRY_FOUNTAIN, {[]{return Hookshot;}}),
 		Entrance(ZORA_CAPE_GROTTO, {[]{return CanBlastOrSmash;}}),
 		Entrance(ZORA_CAPE_TEMPLE_PLATFORM, {[]{return Hookshot;}}),
-		Entrance(ZORA_HALL_BACK_ENTRANCE, {[]{return (ZoraMask && MagicMeter) || Hookshot;}}),//Trick to avoid Skullfish without shield?
+		Entrance(ZORA_CAPE_PENINSULA, {[]{return (ZoraMask && MagicMeter) || Hookshot;}}),//Trick to avoid Skullfish without shield?
+	});
+
+	areaTable[ZORA_CAPE_UNDERWATER] = Area("Zora Cape Underwater", "Zora Cape", ZORA_CAPE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(ZORA_CAPE, {[]{return ZoraMask;}}),
+		Entrance(ZORA_HALL, {[]{return true;}}),
+	});
+
+	areaTable[ZORA_CAPE_PENINSULA] = Area("Zora Cape Peninsula", "Zora Cape", ZORA_CAPE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(ZORA_CAPE, {[]{return ZoraMask || Hookshot;}}),
+		Entrance(ZORA_HALL_BACK_ENTRANCE, {[]{return true;}}),
 	});
 
 	//Where Link lands when leaving Great Bay Temple. Kept apart from Zora Cape so the Hookshot needed to
@@ -1787,7 +1902,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(ZORA_CAPE, {[]{return ZoraMask;}}),
+		Entrance(ZORA_CAPE_UNDERWATER, {[]{return ZoraMask;}}),
 		Entrance(ZORA_HALL_BACK_ENTRANCE, {[]{return true;}}),
 		Entrance(ZORA_HALL_EVANS_ROOM, {[]{return ZoraMask;}}),
 		Entrance(ZORA_HALL_LULUS_ROOM, {[]{return ZoraMask;}}),
@@ -1861,7 +1976,7 @@ void AreaTable_Init() {
 	});
 
 	//This one might not be needed?? but there's two entrances/exits to Zora Hall that both go to Zora Cape
-	areaTable[ZORA_HALL_BACK_ENTRANCE] = Area("Zora Hall Back Entrance", "Zora Hall Back Entrance", ZORA_HALL, {
+	areaTable[ZORA_HALL_BACK_ENTRANCE] = Area("Zora Hall Back Entrance", "Zora Hall", ZORA_HALL, {
 		//Events
 	},
 	{
@@ -1869,7 +1984,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(ZORA_CAPE, {[]{return true;}}),
+		Entrance(ZORA_CAPE_PENINSULA, {[]{return true;}}),
 		Entrance(ZORA_HALL, {[]{return true;}}),
 	});
 
@@ -1883,10 +1998,34 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(TERMINA_FIELD, {[]{return CanPlay(EponasSong);}}),
-		Entrance(IKANA_GRAVEYARD, {[]{return CanPlay(EponasSong);}}),
-		Entrance(IKANA_CANYON, {[]{return Hookshot && GarosMask && CanPlay(EponasSong);}}),//Trick for Gibdo Mask?
+		Entrance(TERMINA_FIELD, {[]{return true;}}),
+		Entrance(ROAD_TO_IKANA_BEHIND_FENCE, {[]{return CanPlay(EponasSong);}}),
 		Entrance(ROAD_TO_IKANA_GROTTO, {[]{return GoronMask;}}),//Goron-only boulder
+	});
+
+	areaTable[ROAD_TO_IKANA_BEHIND_FENCE] = Area("Road To Ikana Behind Fence", "Road To Ikana", ROAD_TO_IKANA, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(ROAD_TO_IKANA, {[]{return CanPlay(EponasSong);}}),
+		Entrance(IKANA_GRAVEYARD, {[]{return true;}}),
+		Entrance(ROAD_TO_IKANA_CANYON_SIDE, {[]{return Hookshot && GarosMask;}}),//Trick for Gibdo Mask?
+	});
+
+	areaTable[ROAD_TO_IKANA_CANYON_SIDE] = Area("Road To Ikana Canyon Side", "Road To Ikana", ROAD_TO_IKANA, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(ROAD_TO_IKANA_BEHIND_FENCE, {[]{return true;}}),//just fall off
+		Entrance(IKANA_CANYON, {[]{return true;}}),
 	});
 
 	areaTable[ROAD_TO_IKANA_GROTTO] = Area("Road To Ikana Grotto", "Road to Ikana Grotto", NONE, {
@@ -1910,7 +2049,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(ROAD_TO_IKANA, {[]{return true;}}),
+		Entrance(ROAD_TO_IKANA_BEHIND_FENCE, {[]{return true;}}),
 		Entrance(IKANA_GRAVEYARD_BELOW_GRAVE1, {[]{return CaptainsHat;}}),
 		Entrance(IKANA_GRAVEYARD_BELOW_GRAVE2, {[]{return CaptainsHat;}}),
 		Entrance(IKANA_GRAVEYARD_BELOW_GRAVE3, {[]{return CaptainsHat;}}),
@@ -2033,7 +2172,7 @@ void AreaTable_Init() {
 		Entrance(IKANA_GRAVEYARD_BELOW_GRAVE3, {[]{return false;}}),//I think this one is one way? if not easy fix
 	});
 
-	areaTable[IKANA_CANYON] = Area("Lower Ikana Canyon", "Lower Ikana Canyon", IKANA_CANYON, {
+	areaTable[IKANA_CANYON] = Area("Lower Ikana Canyon", "Ikana Canyon", IKANA_CANYON, {
 		//Events
 		EventAccess(&EnterSakonHideout, {[]{return SpokeToKafei;}}),//Sakon spawns if Kafei was met in Laundry Pool
 		EventAccess(&CanTradeOceanDeed, {[] {return OceanTitle && ZoraMask;}}),
@@ -2049,15 +2188,15 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(ROAD_TO_IKANA, {[]{return true;}}),
+		Entrance(ROAD_TO_IKANA_CANYON_SIDE, {[]{return true;}}),
 		Entrance(SAKONS_HIDEOUT, {[]{return EnterSakonHideout;}}),
 		Entrance(SECRET_SHRINE_ENTRANCE, {[]{return true;}}),//slow swim but don't NEED zora mask
 		Entrance(IKANA_CANYON_SECRET_SHRINE_GROTTO, {[]{return true;}}),
-		Entrance(SOUTHERN_SWAMP_PALACE_SIDE, {[]{return true;}}),//end of river
+		Entrance(SOUTHERN_SWAMP_TERMINA_SIDE, {[]{return true;}}),//end of river, by the potion shop
 		Entrance(IKANA_CANYON_UPPER, {[]{return CanUse(ICE_ARROWS) && Hookshot;}}),
 	});
 
-	areaTable[IKANA_CANYON_UPPER] = Area("Upper Ikana Canyon", "Upper Ikana Canyon", IKANA_CANYON, {
+	areaTable[IKANA_CANYON_UPPER] = Area("Upper Ikana Canyon", "Ikana Canyon", IKANA_CANYON, {
 		//Events
 		EventAccess(&WinnerPicture, {[]{return false;}}),//Trick for picture of Tingle instead of Deku King?
 	},
@@ -4408,7 +4547,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 283> allAreas = {
+	static std::array < const AreaKey, 294> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4436,11 +4575,14 @@ namespace Areas {
 		CLOCK_TOWN_TRADING_POST,
 		CLOCK_TOWN_CURIOSITY_SHOP,
 		S_CLOCK_TOWN,
+		S_CLOCK_TOWN_UPPER,
 		CLOCK_TOWER,
 		CLOCK_TOWER_ROOF,
 		LAUNDRY_POOL,
 		LAUNDRY_POOL_KAFEI_HIDEOUT,
 		TERMINA_FIELD,
+		TERMINA_FIELD_GREAT_BAY_FENCE,
+		TERMINA_FIELD_BEHIND_ICICLES,
 		TERMINA_FIELD_OUTSIDE_OBSERVATORY,
 		TERMINA_FIELD_PEAHAT_GROTTO,
 		TERMINA_FIELD_DODONGO_GROTTO,
@@ -4465,7 +4607,9 @@ namespace Areas {
 		SOUTHERN_SWAMP_MYSTERY_WOODS_GROTTO,
 		SOUTHERN_SWAMP_NEAR_SPIDER_HOUSE_GROTTO,
 		SOUTHERN_SWAMP_TOP,
+		SOUTHERN_SWAMP_TOP_WOODFALL_SIDE,
 		DEKU_PALACE,
+		DEKU_PALACE_LEDGE,
 		DEKU_PALACE_INTERIOR_THRONE_ROOM,
 		DEKU_PALACE_INTERIOR_SIDE_ROOM,
 		DEKU_PALACE_BEAN_GROTTO,
@@ -4474,6 +4618,7 @@ namespace Areas {
 		WOODFALL,
 		WOODFALL_FAIRY_FOUNTAIN,
 		PATH_TO_MOUNTAIN_VILLAGE,
+		PATH_TO_MOUNTAIN_VILLAGE_UPPER,
 		MOUNTAIN_VILLAGE,
 		GORON_GRAVEYARD,
 		MOUNTAIN_SMITHY,
@@ -4487,6 +4632,7 @@ namespace Areas {
 		GORON_VILLAGE_INTERIOR,
 		GORON_VILLAGE_SHOP,
 		ROAD_TO_SNOWHEAD,
+		ROAD_TO_SNOWHEAD_UPPER,
 		ROAD_TO_SNOWHEAD_GROTTO,
 		SNOWHEAD,
 		SNOWHEAD_FAIRY_FOUNTAIN,
@@ -4504,6 +4650,8 @@ namespace Areas {
 		FISHERMAN_HUT,
 		PINNACLE_ROCK,
 		ZORA_CAPE,
+		ZORA_CAPE_UNDERWATER,
+		ZORA_CAPE_PENINSULA,
 		ZORA_CAPE_TEMPLE_PLATFORM,
 		WATERFALL_RAPIDS,
 		GREAT_BAY_FAIRY_FOUNTAIN,
@@ -4516,6 +4664,8 @@ namespace Areas {
 		ZORA_HALL_SHOP,
 		ZORA_HALL_BACK_ENTRANCE,
 		ROAD_TO_IKANA,
+		ROAD_TO_IKANA_BEHIND_FENCE,
+		ROAD_TO_IKANA_CANYON_SIDE,
 		ROAD_TO_IKANA_GROTTO,
 		IKANA_GRAVEYARD,
 		IKANA_GRAVEYARD_GROTTO,
