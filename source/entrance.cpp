@@ -617,8 +617,8 @@ void ShuffleAllEntrances() {
     //Great Fairy fountains
     {{EntranceType::FairyFountain, N_CLOCK_TOWN,                     CLOCK_TOWN_FAIRY_FOUNTAIN,         0x4600},
      {EntranceType::FairyFountain, CLOCK_TOWN_FAIRY_FOUNTAIN,        N_CLOCK_TOWN,                      0xD630}},
-    {{EntranceType::FairyFountain, WOODFALL,                         WOODFALL_FAIRY_FOUNTAIN,           0x4610},
-     {EntranceType::FairyFountain, WOODFALL_FAIRY_FOUNTAIN,          WOODFALL,                          0x8620}},
+    {{EntranceType::FairyFountain, WOODFALL_FOUNTAIN_PLATFORM,       WOODFALL_FAIRY_FOUNTAIN,           0x4610},
+     {EntranceType::FairyFountain, WOODFALL_FAIRY_FOUNTAIN,          WOODFALL_FOUNTAIN_PLATFORM,        0x8620}},
     {{EntranceType::FairyFountain, SNOWHEAD,                         SNOWHEAD_FAIRY_FOUNTAIN,           0x4620},
      {EntranceType::FairyFountain, SNOWHEAD_FAIRY_FOUNTAIN,          SNOWHEAD,                          0xB220}},
     {{EntranceType::FairyFountain, ZORA_CAPE,                        GREAT_BAY_FAIRY_FOUNTAIN,          0x4630},

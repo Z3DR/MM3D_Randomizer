@@ -1248,8 +1248,20 @@ void AreaTable_Init() {
 		//Exits
 		Entrance(WOODFALL_TEMPLE_ENTRANCE, {[]{return DekuMask && CanPlay(SonataOfAwakening) && (Fighting || CanUseProjectile);}}),
 		Entrance(SOUTHERN_SWAMP_TOP_WOODFALL_SIDE, {[]{return true;}}),
-		Entrance(WOODFALL_FAIRY_FOUNTAIN, {[]{return DekuMask && (Fighting || CanUseProjectile);}}),
+		Entrance(WOODFALL_FOUNTAIN_PLATFORM, {[]{return DekuMask && (Fighting || CanUseProjectile);}}),
 		Entrance(WOODFALL_TEMPLE_PRINCESS_ROOM, {[]{return WoodfallClear;}}),
+	});
+
+	areaTable[WOODFALL_FOUNTAIN_PLATFORM] = Area("Woodfall", "Woodfall", WOODFALL, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(WOODFALL, {[]{return DekuMask || WoodfallClear;}}),//Lands in the poison otherwise
+		Entrance(WOODFALL_FAIRY_FOUNTAIN, {[]{return true;}}),
 	});
 
 	areaTable[WOODFALL_FAIRY_FOUNTAIN] = Area("Woodfall Great Fairy Fountain", "Woodfall Great Fairy Fountain", NONE, {
@@ -1261,7 +1273,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(WOODFALL, {[]{return true;}}),
+		Entrance(WOODFALL_FOUNTAIN_PLATFORM, {[]{return true;}}),
 	});
 
 	areaTable[PATH_TO_MOUNTAIN_VILLAGE] = Area("Path to Mountain Village", "Path to Mountain Village", PATH_TO_MOUNTAIN_VILLAGE, {
@@ -4575,7 +4587,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 296> allAreas = {
+	static std::array < const AreaKey, 297> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4645,6 +4657,7 @@ namespace Areas {
 		DEKU_SHRINE,
 		WOODFALL,
 		WOODFALL_FAIRY_FOUNTAIN,
+		WOODFALL_FOUNTAIN_PLATFORM,
 		PATH_TO_MOUNTAIN_VILLAGE,
 		PATH_TO_MOUNTAIN_VILLAGE_UPPER,
 		MOUNTAIN_VILLAGE,
