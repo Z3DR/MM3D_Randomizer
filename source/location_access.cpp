@@ -1152,7 +1152,7 @@ void AreaTable_Init() {
 		Entrance(DEKU_PALACE_INTERIOR_SIDE_ROOM, {[]{return DekuMask && BeansAndWater;}}),
 		Entrance(DEKU_PALACE_BEAN_GROTTO, {[]{return DekuMask;}}),//Past the guards
 		Entrance(DEKU_PALACE_OUTER_BEAN_GROTTO, {[]{return DekuMask || WoodfallClear;}}),
-		Entrance(DEKU_SHRINE, {[]{return WoodfallClear;}}),
+		Entrance(DEKU_PALACE_SHRINE_DOOR, {[]{return WoodfallClear;}}),
 	});
 
 	areaTable[DEKU_PALACE_LEDGE] = Area("Deku Palace Ledge", "Deku Palace", DEKU_PALACE, {
@@ -1222,7 +1222,19 @@ void AreaTable_Init() {
 		Entrance(DEKU_PALACE_BEAN_GROTTO, {[] {return true;}}),
 	});
 
-	areaTable[DEKU_SHRINE] = Area("Deku Shrine", "Deku Shrine", NONE, {
+	areaTable[DEKU_PALACE_SHRINE_DOOR] = Area("Deku Palace", "Deku Palace", DEKU_PALACE, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(DEKU_PALACE, {[]{return DekuMask || WoodfallClear;}}),//Lands in the poison otherwise
+		Entrance(DEKU_SHRINE, {[]{return true;}}),
+	});
+
+	areaTable[DEKU_SHRINE] = Area("Deku Butler Race", "Deku Butler Race", NONE, {
 		//Events
 	},
 	{
@@ -1231,7 +1243,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(DEKU_PALACE, {[]{return true;}}),
+		Entrance(DEKU_PALACE_SHRINE_DOOR, {[]{return true;}}),
 	});
 
 	areaTable[WOODFALL] = Area("Woodfall", "Woodfall", WOODFALL, {
@@ -1805,7 +1817,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(GREAT_BAY_COAST, {[]{return ZoraMask;}}),
+		Entrance(GREAT_BAY_COAST, {[]{return true;}}),//The patch opens this exit to players without the Zora Mask
 	});
 
 	areaTable[ZORA_CAPE] = Area("Zora Cape", "Zora Cape", ZORA_CAPE, {
@@ -1872,7 +1884,7 @@ void AreaTable_Init() {
 		Entrance(GREAT_BAY_TEMPLE_ENTRANCE, {[]{return ZoraMask && MagicMeter && CanPlay(NewWaveBossaNova);}}),//Trick to avoid Skullfish without shield?
 	});
 
-	areaTable[WATERFALL_RAPIDS] = Area("Waterfall Rapids", "Waterfall Rapids", NONE, {
+	areaTable[WATERFALL_RAPIDS] = Area("Beaver Race", "Beaver Race", NONE, {
 		//Events
 	},
 	{
@@ -2098,7 +2110,7 @@ void AreaTable_Init() {
 		Entrance(IKANA_GRAVEYARD, {[]{return true;}}),
 	});
 
-	areaTable[IKANA_GRAVEYARD_BELOW_GRAVE1] = Area("Ikana Graveyard Below Grave Day 1", "Ikana Graveyard Below Grave Day 1", NONE, {
+	areaTable[IKANA_GRAVEYARD_BELOW_GRAVE1] = Area("Ikana Grave Night 1", "Ikana Grave Night 1", NONE, {
 		//Events
 	},
 	{
@@ -2135,7 +2147,7 @@ void AreaTable_Init() {
 		Entrance(IKANA_GRAVEYARD_BATS_ROOM, {[]{return true;}}),
 	});
 
-	areaTable[IKANA_GRAVEYARD_BELOW_GRAVE2] = Area("Ikana Graveyard Below Graves Day 2", "Ikana Graveyard Below Graves Day 2", NONE, {
+	areaTable[IKANA_GRAVEYARD_BELOW_GRAVE2] = Area("Ikana Grave Night 2", "Ikana Grave Night 2", NONE, {
 		//Events
 	},
 	{
@@ -2171,7 +2183,7 @@ void AreaTable_Init() {
 		Entrance(IKANA_GRAVEYARD_BELOW_GRAVE2, {[]{return true;}}),
 	});
 
-	areaTable[IKANA_GRAVEYARD_BELOW_GRAVE3] = Area("Ikana Graveyard Below Graves Day 3", "Ikana Graveyard Below Graves Day 3", NONE, {
+	areaTable[IKANA_GRAVEYARD_BELOW_GRAVE3] = Area("Ikana Grave Night 3", "Ikana Grave Night 3", NONE, {
 		//Events
 	},
 	{
@@ -2179,7 +2191,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(IKANA_GRAVEYARD, {[]{return true;}}),
+		Entrance(IKANA_GRAVEYARD, {[]{return false;}}),//No way back up, the only way out is Dampe's door
 		Entrance(DAMPES_HUT, {[]{return true;}}),
 	});
 
@@ -2244,7 +2256,7 @@ void AreaTable_Init() {
 		Entrance(IKANA_CANYON, {[]{return true;}}),
 	});
 
-	areaTable[IKANA_CANYON_CAVE] = Area("Ikana Canyon Cave", "Ikana Canyon Cave", NONE, {
+	areaTable[IKANA_CANYON_CAVE] = Area("Sharp's Cave", "Sharp's Cave", NONE, {
 		//Events
 		EventAccess(&MusicBoxOn, {[]{return CanPlay(SongOfStorms);}}),
 	},
@@ -4587,7 +4599,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 297> allAreas = {
+	static std::array < const AreaKey, 298> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4658,6 +4670,7 @@ namespace Areas {
 		WOODFALL,
 		WOODFALL_FAIRY_FOUNTAIN,
 		WOODFALL_FOUNTAIN_PLATFORM,
+		DEKU_PALACE_SHRINE_DOOR,
 		PATH_TO_MOUNTAIN_VILLAGE,
 		PATH_TO_MOUNTAIN_VILLAGE_UPPER,
 		MOUNTAIN_VILLAGE,

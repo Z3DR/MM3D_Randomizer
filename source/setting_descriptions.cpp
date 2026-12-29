@@ -113,11 +113,14 @@ string_view shuffleGrottoEntrancesDesc  = "Shuffles the grottos found in holes a
                                           "themselves. The Deku Palace garden\n"           //
                                           "grottos are not included.";                     //
 /*------------------------------                                                           //
-|    SHUFFLE MINI-DUNGEONS     |                                                           //
+|    SHUFFLE SPECIAL AREAS     |                                                           //
 ------------------------------*/                                                           //
-string_view shuffleMiniDungeonEntDesc   = "Shuffles Pirates' Fortress, both spider\n"      //
+string_view shuffleSpecialAreaEntDesc   = "Shuffles Pirates' Fortress, both spider\n"      //
                                           "houses, Secret Shrine, Lens of Truth Cave,\n"   //
-                                          "Beneath the Well and Ikana Castle.";            //
+                                          "Beneath the Well, Ikana Castle, the Ikana\n"    //
+                                          "graves, Pinnacle Rock, Sharp's Cave, Goron\n"   //
+                                          "Racetrack, and the Deku Butler and Beaver\n"    //
+                                          "races.";                                        //
 /*------------------------------                                                           //
 |     SHUFFLE PIRATE ROOMS     |                                                           //
 ------------------------------*/                                                           //

@@ -576,7 +576,7 @@ namespace Settings {
   extern Option ShuffleFountainEntrances;
   extern Option ShuffleClockTowerEntrance;
   extern Option ShuffleGrottoEntrances;
-  extern Option ShuffleMiniDungeonEntrances;
+  extern Option ShuffleSpecialAreaEntrances;
   extern Option ShufflePirateRoomEntrances;
   extern Option ShuffleOverworldEntrances;
   extern Option MixEntrancePools;

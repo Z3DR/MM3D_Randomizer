@@ -49,7 +49,7 @@ enum class EntranceType {
     ClockTower,
     Grotto,
     Grave,
-    MiniDungeon,
+    SpecialArea,
     PirateRoom,
     Overworld,
     Spawn,

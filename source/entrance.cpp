@@ -74,7 +74,7 @@ static bool IsDeadEnd(const Entrance* entrance) {
       return true;
     case EntranceType::Grotto:
       return GetBeanGrottoExit(entrance->GetConnectedRegionKey()) == 0;
-    case EntranceType::MiniDungeon:
+    case EntranceType::SpecialArea:
       //A passage connects the well and the castle
       return entrance->GetConnectedRegionKey() != BENEATH_THE_WELL_ENTRANCE && entrance->GetConnectedRegionKey() != IKANA_CASTLE_SHORTCUT;
     default:
@@ -629,21 +629,37 @@ void ShuffleAllEntrances() {
     {{EntranceType::ClockTower,    S_CLOCK_TOWN,                     CLOCK_TOWER,                       0xC010},
      {EntranceType::ClockTower,    CLOCK_TOWER,                      S_CLOCK_TOWN,                      0xD800}},
 
-    //Mini-dungeons and caves
-    {{EntranceType::MiniDungeon, SOUTHERN_SWAMP_PALACE_SIDE,      SSH_ENTRANCE,                      0x4800},
-     {EntranceType::MiniDungeon, SSH_ENTRANCE,                    SOUTHERN_SWAMP_PALACE_SIDE,        0x8480}},
-    {{EntranceType::MiniDungeon, GORON_VILLAGE,                   GORON_VILLAGE_LENS_CAVE,           0x1500},
-     {EntranceType::MiniDungeon, GORON_VILLAGE_LENS_CAVE,         GORON_VILLAGE,                     0x9430}},
-    {{EntranceType::MiniDungeon, GREAT_BAY_COAST_FORTRESS,        PIRATE_FORTRESS_EXTERIOR,          0x7000},
-     {EntranceType::MiniDungeon, PIRATE_FORTRESS_EXTERIOR,        GREAT_BAY_COAST_FORTRESS,          0x6850}},
-    {{EntranceType::MiniDungeon, GREAT_BAY_COAST,                 OSH_ENTRANCE,                      0x4A00},
-     {EntranceType::MiniDungeon, OSH_ENTRANCE,                    GREAT_BAY_COAST,                   0x6880}},
-    {{EntranceType::MiniDungeon, IKANA_CANYON,                    SECRET_SHRINE_ENTRANCE,            0xBA00},
-     {EntranceType::MiniDungeon, SECRET_SHRINE_ENTRANCE,          IKANA_CANYON,                      0x20C0}},
-    {{EntranceType::MiniDungeon, IKANA_CANYON_UPPER,              BENEATH_THE_WELL_ENTRANCE,         0x9000},
-     {EntranceType::MiniDungeon, BENEATH_THE_WELL_ENTRANCE,       IKANA_CANYON_UPPER,                0x2050}},
-    {{EntranceType::MiniDungeon, IKANA_CANYON_UPPER,              IKANA_CASTLE_SHORTCUT,             0x3410},
-     {EntranceType::MiniDungeon, IKANA_CASTLE_SHORTCUT,           IKANA_CANYON_UPPER,                0x2080}},
+    //Special areas
+    {{EntranceType::SpecialArea, SOUTHERN_SWAMP_PALACE_SIDE,      SSH_ENTRANCE,                      0x4800},
+     {EntranceType::SpecialArea, SSH_ENTRANCE,                    SOUTHERN_SWAMP_PALACE_SIDE,        0x8480}},
+    {{EntranceType::SpecialArea, GORON_VILLAGE,                   GORON_VILLAGE_LENS_CAVE,           0x1500},
+     {EntranceType::SpecialArea, GORON_VILLAGE_LENS_CAVE,         GORON_VILLAGE,                     0x9430}},
+    {{EntranceType::SpecialArea, GREAT_BAY_COAST_FORTRESS,        PIRATE_FORTRESS_EXTERIOR,          0x7000},
+     {EntranceType::SpecialArea, PIRATE_FORTRESS_EXTERIOR,        GREAT_BAY_COAST_FORTRESS,          0x6850}},
+    {{EntranceType::SpecialArea, GREAT_BAY_COAST,                 OSH_ENTRANCE,                      0x4A00},
+     {EntranceType::SpecialArea, OSH_ENTRANCE,                    GREAT_BAY_COAST,                   0x6880}},
+    {{EntranceType::SpecialArea, IKANA_CANYON,                    SECRET_SHRINE_ENTRANCE,            0xBA00},
+     {EntranceType::SpecialArea, SECRET_SHRINE_ENTRANCE,          IKANA_CANYON,                      0x20C0}},
+    {{EntranceType::SpecialArea, IKANA_CANYON_UPPER,              BENEATH_THE_WELL_ENTRANCE,         0x9000},
+     {EntranceType::SpecialArea, BENEATH_THE_WELL_ENTRANCE,       IKANA_CANYON_UPPER,                0x2050}},
+    {{EntranceType::SpecialArea, IKANA_CANYON_UPPER,              IKANA_CASTLE_SHORTCUT,             0x3410},
+     {EntranceType::SpecialArea, IKANA_CASTLE_SHORTCUT,           IKANA_CANYON_UPPER,                0x2080}},
+    {{EntranceType::SpecialArea, DEKU_PALACE_SHRINE_DOOR,         DEKU_SHRINE,                       0x9E00},
+     {EntranceType::SpecialArea, DEKU_SHRINE,                     DEKU_PALACE_SHRINE_DOOR,           0x5040}},
+    {{EntranceType::SpecialArea, TWIN_ISLANDS,                    GORON_RACETRACK,                   0xD000},
+     {EntranceType::SpecialArea, GORON_RACETRACK,                 TWIN_ISLANDS,                      0xB420}},
+    {{EntranceType::SpecialArea, GREAT_BAY_COAST,                 PINNACLE_ROCK,                     0x4400},
+     {EntranceType::SpecialArea, PINNACLE_ROCK,                   GREAT_BAY_COAST,                   0x6830}},
+    {{EntranceType::SpecialArea, ZORA_CAPE,                       WATERFALL_RAPIDS,                  0x8E00},
+     {EntranceType::SpecialArea, WATERFALL_RAPIDS,                ZORA_CAPE,                         0x6A40}},
+    {{EntranceType::SpecialArea, IKANA_CANYON_UPPER,              IKANA_CANYON_CAVE,                 0x20E0},
+     {EntranceType::SpecialArea, IKANA_CANYON_CAVE,               IKANA_CANYON_UPPER,                0x20D0}},
+    {{EntranceType::SpecialArea, IKANA_GRAVEYARD,                 IKANA_GRAVEYARD_BELOW_GRAVE1,      0x0A10},
+     {EntranceType::SpecialArea, IKANA_GRAVEYARD_BELOW_GRAVE1,    IKANA_GRAVEYARD,                   0x8030}},
+    {{EntranceType::SpecialArea, IKANA_GRAVEYARD,                 IKANA_GRAVEYARD_BELOW_GRAVE2,      0x0A00},
+     {EntranceType::SpecialArea, IKANA_GRAVEYARD_BELOW_GRAVE2,    IKANA_GRAVEYARD,                   0x8020}},
+    {{EntranceType::SpecialArea, IKANA_GRAVEYARD,                 IKANA_GRAVEYARD_BELOW_GRAVE3,      0x5A00},
+     {EntranceType::SpecialArea, IKANA_GRAVEYARD_BELOW_GRAVE3,    IKANA_GRAVEYARD,                   0x8010}},
 
     //Front doors of the rooms inside Pirates' Fortress
     {{EntranceType::PirateRoom, PIRATE_FORTRESS_INTERIOR,        PIRATE_FORTRESS_HOOKSHOT_ROOM,     0x4000},
@@ -727,8 +743,6 @@ void ShuffleAllEntrances() {
      {EntranceType::Overworld,     GORMAN_TRACK,                    MILK_ROAD,                         0x3E30}},
     {{EntranceType::Overworld,     GREAT_BAY_COAST,                 ZORA_CAPE,                         0x6A00},
      {EntranceType::Overworld,     ZORA_CAPE,                       GREAT_BAY_COAST,                   0x6810}},
-    {{EntranceType::Overworld,     GREAT_BAY_COAST,                 PINNACLE_ROCK,                     0x4400},
-     {EntranceType::Overworld,     PINNACLE_ROCK,                   GREAT_BAY_COAST,                   0x6830}},
     {{EntranceType::Overworld,     ZORA_CAPE_UNDERWATER,            ZORA_HALL,                         0x6000},
      {EntranceType::Overworld,     ZORA_HALL,                       ZORA_CAPE_UNDERWATER,              0x6A10}},
     {{EntranceType::Overworld,     ZORA_CAPE_PENINSULA,             ZORA_HALL_BACK_ENTRANCE,           0x6010},
@@ -815,9 +829,9 @@ void ShuffleAllEntrances() {
     entrancePools[EntranceType::Grotto] = GetShuffleableEntrances(EntranceType::Grotto);
   }
 
-  //mini-dungeon entrances
-  if (Settings::ShuffleMiniDungeonEntrances) {
-    entrancePools[EntranceType::MiniDungeon] = GetShuffleableEntrances(EntranceType::MiniDungeon);
+  //special areas
+  if (Settings::ShuffleSpecialAreaEntrances) {
+    entrancePools[EntranceType::SpecialArea] = GetShuffleableEntrances(EntranceType::SpecialArea);
   }
 
   //rooms inside Pirates' Fortress
@@ -833,7 +847,7 @@ void ShuffleAllEntrances() {
   //combine the pools when mixing
   if (Settings::MixEntrancePools) {
     std::vector<EntranceType> typesToMix = {EntranceType::Dungeon, EntranceType::Interior, EntranceType::Grotto,
-                                            EntranceType::MiniDungeon, EntranceType::PirateRoom};
+                                            EntranceType::SpecialArea, EntranceType::PirateRoom};
     if (Settings::MixEntrancePools.Is((u8)MixEntrancePoolsSetting::Everything)) {
       typesToMix.push_back(EntranceType::Overworld);
     }
@@ -962,7 +976,7 @@ static std::string GetOverworldName(const Entrance* side) {
 }
 
 //What the spoiler log and the in-game tracker call this door
-static std::string GetMiniDungeonName(const Area* region) {
+static std::string GetSpecialAreaName(const Area* region) {
   for (const char* suffix : {" Entrance", " Exterior", " Shortcut"}) {
     const std::string name = RegionNameWithout(region, suffix);
     if (name != region->regionName) {
@@ -973,9 +987,9 @@ static std::string GetMiniDungeonName(const Area* region) {
 }
 
 std::string GetEntranceSpoilerName(const Entrance* entrance) {
-  if (entrance->GetType() == EntranceType::MiniDungeon) {
-    return entrance->IsPrimary() ? GetMiniDungeonName(entrance->GetReverse()->GetParentRegion()) + " door"
-                                 : GetMiniDungeonName(entrance->GetParentRegion()) + " exit";
+  if (entrance->GetType() == EntranceType::SpecialArea) {
+    return entrance->IsPrimary() ? GetSpecialAreaName(entrance->GetReverse()->GetParentRegion()) + " door"
+                                 : GetSpecialAreaName(entrance->GetParentRegion()) + " exit";
   }
   if (entrance->GetType() == EntranceType::Dungeon) {
     return RegionNameWithout(entrance->GetParentRegion(), " Entrance") + (entrance->IsPrimary() ? " door" : " exit");
@@ -1011,7 +1025,7 @@ std::string GetEntranceSpoilerDestination(const Entrance* entrance) {
   }
   const std::string& destination = entrance->GetConnectedRegion()->regionName;
   if (replacement->IsPrimary()) {
-    return replacement->GetType() == EntranceType::MiniDungeon ? GetMiniDungeonName(entrance->GetConnectedRegion()) : destination;
+    return replacement->GetType() == EntranceType::SpecialArea ? GetSpecialAreaName(entrance->GetConnectedRegion()) : destination;
   }
   if (replacement->GetType() == EntranceType::PirateRoom) {
     const std::string prefix = "Pirates Fortress ";
