@@ -1180,7 +1180,7 @@ void AreaTable_Init() {
 		Entrance(DEKU_PALACE, {[]{return true;}}),
 	});
 
-	areaTable[DEKU_PALACE_INTERIOR_SIDE_ROOM] = Area("Deku Palace Side Room", "Deku Palace Side Room", NONE, {
+	areaTable[DEKU_PALACE_INTERIOR_SIDE_ROOM] = Area("Deku Palace Monkey Cell", "Deku Palace Monkey Cell", NONE, {
 		//Events
 	},
 	{
@@ -1491,7 +1491,7 @@ void AreaTable_Init() {
 		Entrance(GORON_VILLAGE, {[]{return true;}}),
 	});
 
-	areaTable[GORON_VILLAGE_INTERIOR] = Area("Goron Village Interior", "Goron Village Interior", GORON_VILLAGE, {
+	areaTable[GORON_VILLAGE_INTERIOR] = Area("Goron Shrine", "Goron Shrine", GORON_VILLAGE, {
 		//Events
 		EventAccess(&SpokeToBabyGoron, {[]{return true;}}),
 		EventAccess(&RockSirloin, {[]{return GoronMask && MagicMeter && (CanUse(FIRE_ARROWS) || (CanPlay(ProgressiveLullaby >= 1) && HasFireSourceWithTorch));}}),
@@ -1502,7 +1502,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(GORON_VILLAGE, {[]{return GoronMask;}}),
+		Entrance(GORON_VILLAGE, {[]{return true;}}),
 		Entrance(GORON_VILLAGE_SHOP, {[]{return true;}}),
 	});
 
@@ -4126,8 +4126,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(THE_MOON_TREE_ROOM, {[]{return true;}}),//Talk to child
-		Entrance(THE_MOON_DEKU_TRIAL, {[]{return true;}}),
+		Entrance(THE_MOON_DEKU_TRIAL, {[]{return true;}}),//The child at the end uses this exit too
 	});
 
 	areaTable[THE_MOON_GORON_TRIAL] = Area("The Moon Goron Trial", "The Moon Goron Trial", THE_MOON, {
@@ -4158,8 +4157,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(THE_MOON_TREE_ROOM, {[]{return true;}}),//Talk to child
-		Entrance(THE_MOON_GORON_TRIAL, {[]{return true;}}),
+		Entrance(THE_MOON_GORON_TRIAL, {[]{return true;}}),//The child at the end uses this exit too
 	});
 
 	areaTable[THE_MOON_ZORA_TRIAL] = Area("The Moon Zora Trial", "The Moon Zora Trial", THE_MOON, {
@@ -4190,8 +4188,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(THE_MOON_TREE_ROOM, {[]{return true;}}),//Talk to child
-		Entrance(THE_MOON_ZORA_TRIAL, {[]{return true;}}),
+		Entrance(THE_MOON_ZORA_TRIAL, {[]{return true;}}),//The child at the end uses this exit too
 	});
 
 	areaTable[THE_MOON_LINK_TRIAL_ENTRANCE] = Area("The Moon Link Trial Entrance", "The Moon Link Trial Entrance", THE_MOON, {
@@ -4299,7 +4296,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
-		Entrance(THE_MOON_TREE_ROOM, {[]{return true;}}),//Talk to child
+		Entrance(THE_MOON_LINK_TRIAL_ENTRANCE, {[]{return true;}}),//The child at the end uses this exit too
 		Entrance(THE_MOON_LINK_TRIAL_PIECE_OF_HEART_ROOM, {[]{return true;}}),
 	});
 

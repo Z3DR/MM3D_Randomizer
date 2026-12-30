@@ -122,6 +122,15 @@ string_view shuffleSpecialAreaEntDesc   = "Shuffles Pirates' Fortress, both spid
                                           "Racetrack, and the Deku Butler and Beaver\n"    //
                                           "races.";                                        //
 /*------------------------------                                                           //
+|     SHUFFLE MOON TRIALS      |                                                           //
+------------------------------*/                                                           //
+string_view moonTrialEntOffDesc         = "The Moon trials are not shuffled.";             //
+string_view moonTrialEntSelfDesc        = "Shuffles the four Moon trials amongst\n"        //
+                                          "themselves. Each child still asks for its\n"    //
+                                          "usual number of masks.";                        //
+string_view moonTrialEntSpclDesc        = "Adds the Moon trials to the special areas.\n"   //
+                                          "A child may send you to one of those areas.";   //
+/*------------------------------                                                           //
 |     SHUFFLE PIRATE ROOMS     |                                                           //
 ------------------------------*/                                                           //
 string_view shufflePirateRoomEntDesc    = "Shuffles the five front doors of the rooms\n"   //

@@ -71,6 +71,7 @@ static bool IsDeadEnd(const Entrance* entrance) {
     case EntranceType::Interior:
     case EntranceType::Shop:
     case EntranceType::FairyFountain:
+    case EntranceType::MoonTrial:
       return true;
     case EntranceType::Grotto:
       return GetBeanGrottoExit(entrance->GetConnectedRegionKey()) == 0;
@@ -359,11 +360,26 @@ static std::vector<LocationKey> reachableBeforeShuffle = {};
 
 static void SearchWithAllAdvancementItems() {
   Logic::LogicReset();
-  std::vector<ItemKey> itemsToPlace = FilterFromPool(ItemPool, [](const ItemKey i){ return ItemTable(i).IsAdvancement();});
+  //Vanilla remains must be collected from the bosses, because the Moon trials need them
+  const bool hasVanillaRewards = Settings::Logic.Is(LogicSetting::LOGIC_VANILLA) ||
+                                 Settings::ShuffleRewards.Is((u8)RewardShuffleSetting::REWARDSHUFFLE_END_OF_DUNGEON);
+  std::vector<ItemKey> itemsToPlace = FilterFromPool(ItemPool, [&](const ItemKey i){
+    return ItemTable(i).IsAdvancement() && !(hasVanillaRewards && ItemTable(i).GetItemType() == ITEMTYPE_DUNGEONREWARD);
+  });
   for (ItemKey unplacedItem : itemsToPlace) {
     ItemTable(unplacedItem).ApplyEffect();
   }
+  if (hasVanillaRewards) {
+    for (LocationKey loc : dungeonRewardLocations) {
+      Location(loc)->PlaceVanillaItem();
+    }
+  }
   GetAccessibleLocations(allLocations, SearchMode::AllLocationsReachable);
+  if (hasVanillaRewards) {
+    for (LocationKey loc : dungeonRewardLocations) {
+      Location(loc)->SetPlacedItem(NONE);
+    }
+  }
 }
 
 static void RecordReachableBeforeShuffle() {
@@ -486,6 +502,11 @@ static bool ShuffleEntrancePool(std::vector<Entrance*>& entrancePool, std::vecto
 
   auto& restrictiveEntrances = splitEntrances[0];
   auto& softEntrances = splitEntrances[1];
+  //Place the Moon trial doors first. Few areas can go behind them, because the Moon can need all four remains.
+  for (auto entrances : {&softEntrances, &restrictiveEntrances}) {
+    auto trials = FilterAndEraseFromPool(*entrances, [](const Entrance* entrance){return entrance->GetType() == EntranceType::MoonTrial;});
+    restrictiveEntrances.insert(restrictiveEntrances.begin(), trials.begin(), trials.end());
+  }
 
   int retries = 20;
   while (retries > 0) {
@@ -577,6 +598,12 @@ void ShuffleAllEntrances() {
      {EntranceType::Interior,  CUCCO_SHACK,                     ROMANI_RANCH,                     0x6440}},
     {{EntranceType::Interior,  ROMANI_RANCH,                    DOGGY_RACETRACK,                  0x7C00},
      {EntranceType::Interior,  DOGGY_RACETRACK,                 ROMANI_RANCH,                     0x6450}},
+    {{EntranceType::Interior,  GORON_VILLAGE,                   GORON_VILLAGE_INTERIOR,           0x5E00},
+     {EntranceType::Interior,  GORON_VILLAGE_INTERIOR,          GORON_VILLAGE,                    0x9420}},
+    {{EntranceType::Interior,  DEKU_PALACE,                     DEKU_PALACE_INTERIOR_THRONE_ROOM, 0x7600},
+     {EntranceType::Interior,  DEKU_PALACE_INTERIOR_THRONE_ROOM,DEKU_PALACE,                      0x5020}},
+    {{EntranceType::Interior,  DEKU_PALACE,                     DEKU_PALACE_INTERIOR_SIDE_ROOM,   0x7610},
+     {EntranceType::Interior,  DEKU_PALACE_INTERIOR_SIDE_ROOM,  DEKU_PALACE,                      0x5030}},
     {{EntranceType::Interior,  MOUNTAIN_VILLAGE,                MOUNTAIN_SMITHY,                  0x5200},
      {EntranceType::Interior,  MOUNTAIN_SMITHY,                 MOUNTAIN_VILLAGE,                 0x9A10}},
     {{EntranceType::Interior,  MOUNTAIN_VILLAGE,                GORON_GRAVEYARD,                  0x9600},
@@ -660,6 +687,16 @@ void ShuffleAllEntrances() {
      {EntranceType::SpecialArea, IKANA_GRAVEYARD_BELOW_GRAVE2,    IKANA_GRAVEYARD,                   0x8020}},
     {{EntranceType::SpecialArea, IKANA_GRAVEYARD,                 IKANA_GRAVEYARD_BELOW_GRAVE3,      0x5A00},
      {EntranceType::SpecialArea, IKANA_GRAVEYARD_BELOW_GRAVE3,    IKANA_GRAVEYARD,                   0x8010}},
+
+    //Patch checks the scene to tell them apart
+    {{EntranceType::MoonTrial, THE_MOON_TREE_ROOM,              THE_MOON_DEKU_TRIAL,               0x4E00},
+     {EntranceType::MoonTrial, THE_MOON_DEKU_TRIAL,             THE_MOON_TREE_ROOM,                TRIAL_EXIT_INDEX + 0x00}},
+    {{EntranceType::MoonTrial, THE_MOON_TREE_ROOM,              THE_MOON_GORON_TRIAL,              0x7800},
+     {EntranceType::MoonTrial, THE_MOON_GORON_TRIAL,            THE_MOON_TREE_ROOM,                TRIAL_EXIT_INDEX + 0x10}},
+    {{EntranceType::MoonTrial, THE_MOON_TREE_ROOM,              THE_MOON_ZORA_TRIAL,               0x8800},
+     {EntranceType::MoonTrial, THE_MOON_ZORA_TRIAL,             THE_MOON_TREE_ROOM,                TRIAL_EXIT_INDEX + 0x20}},
+    {{EntranceType::MoonTrial, THE_MOON_TREE_ROOM,              THE_MOON_LINK_TRIAL_ENTRANCE,      0xC600},
+     {EntranceType::MoonTrial, THE_MOON_LINK_TRIAL_ENTRANCE,    THE_MOON_TREE_ROOM,                TRIAL_EXIT_INDEX + 0x30}},
 
     //Front doors of the rooms inside Pirates' Fortress
     {{EntranceType::PirateRoom, PIRATE_FORTRESS_INTERIOR,        PIRATE_FORTRESS_HOOKSHOT_ROOM,     0x4000},
@@ -811,15 +848,15 @@ void ShuffleAllEntrances() {
     }
   }
 
-  const auto addToPool = [&](const Option& setting, EntranceType type) {
+  const auto addToPool = [&](const Option& setting, EntranceType type, EntranceType joinedType) {
     if (setting.Is((u8)EntrancePoolSetting::Off)) {
       return;
     }
-    const bool joinsInteriors = setting.Is((u8)EntrancePoolSetting::AllInteriors);
-    AddElementsToPool(entrancePools[joinsInteriors ? EntranceType::Interior : type], GetShuffleableEntrances(type));
+    const bool isJoining = setting.IsNot((u8)EntrancePoolSetting::Themselves);
+    AddElementsToPool(entrancePools[isJoining ? joinedType : type], GetShuffleableEntrances(type));
   };
-  addToPool(Settings::ShuffleShopEntrances, EntranceType::Shop);
-  addToPool(Settings::ShuffleFountainEntrances, EntranceType::FairyFountain);
+  addToPool(Settings::ShuffleShopEntrances, EntranceType::Shop, EntranceType::Interior);
+  addToPool(Settings::ShuffleFountainEntrances, EntranceType::FairyFountain, EntranceType::Interior);
   if (Settings::ShuffleClockTowerEntrance && entrancePools.count(EntranceType::Interior) > 0) {
     AddElementsToPool(entrancePools[EntranceType::Interior], GetShuffleableEntrances(EntranceType::ClockTower));
   }
@@ -833,6 +870,7 @@ void ShuffleAllEntrances() {
   if (Settings::ShuffleSpecialAreaEntrances) {
     entrancePools[EntranceType::SpecialArea] = GetShuffleableEntrances(EntranceType::SpecialArea);
   }
+  addToPool(Settings::ShuffleMoonTrialEntrances, EntranceType::MoonTrial, EntranceType::SpecialArea);
 
   //rooms inside Pirates' Fortress
   if (Settings::ShufflePirateRoomEntrances) {
@@ -987,7 +1025,7 @@ static std::string GetSpecialAreaName(const Area* region) {
 }
 
 std::string GetEntranceSpoilerName(const Entrance* entrance) {
-  if (entrance->GetType() == EntranceType::SpecialArea) {
+  if (entrance->GetType() == EntranceType::SpecialArea || entrance->GetType() == EntranceType::MoonTrial) {
     return entrance->IsPrimary() ? GetSpecialAreaName(entrance->GetReverse()->GetParentRegion()) + " door"
                                  : GetSpecialAreaName(entrance->GetParentRegion()) + " exit";
   }
@@ -1025,7 +1063,7 @@ std::string GetEntranceSpoilerDestination(const Entrance* entrance) {
   }
   const std::string& destination = entrance->GetConnectedRegion()->regionName;
   if (replacement->IsPrimary()) {
-    return replacement->GetType() == EntranceType::SpecialArea ? GetSpecialAreaName(entrance->GetConnectedRegion()) : destination;
+    return replacement->GetType() == EntranceType::SpecialArea || replacement->GetType() == EntranceType::MoonTrial ? GetSpecialAreaName(entrance->GetConnectedRegion()) : destination;
   }
   if (replacement->GetType() == EntranceType::PirateRoom) {
     const std::string prefix = "Pirates Fortress ";

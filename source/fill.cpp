@@ -976,7 +976,7 @@ int Fill() {
         //advancement item still in the pool.
         noRandomEntrances = true;
         if (ShuffleDungeonEntrances || ShuffleBossEntrances || ShuffleInteriorEntrances || ShuffleShopEntrances || ShuffleFountainEntrances ||
-            ShuffleGrottoEntrances || ShuffleSpecialAreaEntrances || ShufflePirateRoomEntrances || ShuffleOverworldEntrances) {
+            ShuffleGrottoEntrances || ShuffleSpecialAreaEntrances || ShuffleMoonTrialEntrances || ShufflePirateRoomEntrances || ShuffleOverworldEntrances) {
             printf("\x1b[7;10HShuffling Entrances...");
             for (int tries = 0; tries < 10 && noRandomEntrances; tries++) {
                 ShuffleAllEntrances();

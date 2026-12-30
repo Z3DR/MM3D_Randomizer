@@ -29,7 +29,7 @@ enum class InteriorEntrancesSetting : u8 {
 enum class EntrancePoolSetting : u8 {
     Off,
     Themselves,
-    AllInteriors,
+    OtherPool,
 };
 
 enum class MixEntrancePoolsSetting : u8 {
@@ -50,6 +50,7 @@ enum class EntranceType {
     Grotto,
     Grave,
     SpecialArea,
+    MoonTrial,
     PirateRoom,
     Overworld,
     Spawn,
