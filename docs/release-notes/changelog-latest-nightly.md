@@ -2,28 +2,17 @@
 
 ## Features
 - Entrance Randomizer
-  - You can now also shuffle the following:
-    - Overworld Entrances - the paths between areas, including Clock Town, Termina Field, the Swamp, the Mountains, Milk Road, Great Bay and Ikana.
-    - Special Areas - these are shuffled with each other:
-      - Swamp Spider House and Ocean Spider House
-      - Deku Butler Race, Goron Racetrack and Beaver Race
-      - Lens of Truth Cave
-      - Pirates' Fortress
-      - Pinnacle Rock
-      - Secret Shrine
-      - Beneath the Well
-      - Ikana Castle
-      - Sharp's Cave
-      - Ikana Graveyard graves for Nights 1, 2 and 3
-    - Moon Trials, either by themselves or add them to the "Special Areas" pool.
-    - Pirate Rooms - the Hookshot Room, Upper Hookshot Room, Guard Room, Barrel Maze and Lava Room inside Pirates' Fortress.
-  - Added Goron Shrine, the Deku Palace Throne Room and the Deku Palace Monkey Cell to the "Interior" pool.
-  - Added "Mix Entrance Pools", which lets different kinds of entrances swap with each other.
-    - Indoors mixes the dungeons, interiors and grottos you shuffle.
-    - Everything mixes every entrance you shuffle. Bosses stay separate, as do shops and fountains set to "Themselves".
+  - Added the Pirates' Fortress Sewers to the "Special Areas" pool. This is the underwater gate outside the fortress.
+    - The sewers' other door still leads to the fortress.
+    - Entering the sewers without the Zora Mask sends you straight back out.
+  - Added the back doors of the three Zora Egg rooms to "Shuffle Pirate Rooms": the Guard Room, Barrel Maze and Lava Room.
+    - The courtyard ledges outside these doors can now be behind other doors. They are listed as "Balcony" in the spoiler log.
+
+## Changes:
+- Logic now expects you to get past the guards and win the sword fight before reaching the Zora Eggs and the tank chest in those three rooms.
 
 
 ## Fixes:
-- N/A
+- Being caught by the guards inside Pirates' Fortress, or losing a sword fight there, now takes you to the shuffled fortress exit instead of always to the outside of the fortress.  
 
-[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-3101e3.md)  
+[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-2fcb52.md)  
