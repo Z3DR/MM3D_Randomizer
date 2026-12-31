@@ -20,4 +20,4 @@
 - Vanilla preset now no longer disables comfort settings, only item settings.
 
 [Previous Nightly](./changelog-nightly-30983b.md)  
-[Next Nightly](../../../changelog-latest-nightly.md)  
+[Next Nightly](./changelog-nightly-3101e3.md)  
