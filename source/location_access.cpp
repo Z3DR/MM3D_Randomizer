@@ -3520,7 +3520,7 @@ void AreaTable_Init() {
 		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return Hookshot;}}),
 	});
 
-	areaTable[PIRATE_FORTRESS_MAZE_ROOM] = Area("Pirates Fortress Maze Room", "Pirates Fortress Maze Room", PIRATE_FORTRESS, {
+	areaTable[PIRATE_FORTRESS_MAZE_ROOM] = Area("Pirates Fortress Sewers", "Pirates Fortress Maze Room", PIRATE_FORTRESS, {
 		//Events
 	},
 	{
@@ -3529,6 +3529,7 @@ void AreaTable_Init() {
 	},
 	{
 		//Exits
+		Entrance(PIRATE_FORTRESS_EXTERIOR, {[]{return true;}}),//The patch sends players without the Zora Mask back out
 		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return ZoraMask;}}),
 		Entrance(PIRATE_FORTRESS_CAGE_ROOM, {[]{return ZoraMask;}}),
 	});
@@ -3615,12 +3616,11 @@ void AreaTable_Init() {
 	},
 	{
 		//Locations
-		LocationAccess(PF_INT_BARREL_MAZE_ZORA_EGG, {[]{return Hookshot && ZoraMask && TwoBottles;}}),//Require at least two bottles for lenience
 	},
 	{
 		//Exits
 		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
-		Entrance(PIRATE_FORTRESS_BALCONY, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
+		Entrance(PIRATE_FORTRESS_BARREL_EGG_ROOM, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
 	});
 
 	areaTable[PIRATE_FORTRESS_LAVA_ROOM] = Area("Pirates Fortress Lava Room", "Pirates Fortress Lava Room", PIRATE_FORTRESS, {
@@ -3629,33 +3629,43 @@ void AreaTable_Init() {
 	},
 	{
 		//Locations
-		LocationAccess(PF_INT_TANK_CHEST, {[] {return Hookshot && ZoraMask;}}),
-		LocationAccess(PF_INT_LAVA_ROOM_ZORA_EGG, {[]{return Hookshot && ZoraMask && TwoBottles;}}),//Require at least two bottles for lenience
 	},
 	{
 		//Exits
 		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
-		Entrance(PIRATE_FORTRESS_BALCONY, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
+		Entrance(PIRATE_FORTRESS_LAVA_EGG_ROOM, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
 	});
 
 	areaTable[PIRATE_FORTRESS_GUARD_ROOM] = Area("Pirates Fortress Guard Room", "Pirates Fortress Guard Room", PIRATE_FORTRESS, {
 		//Events
 		EventAccess(&PiratePicture, {[]{return Pictobox && StoneMask;}}),//Trick for no Stone Mask?
-		EventAccess(&Fish, {[]{return AnyBottle && ZoraMask && Hookshot;}}),
 	},
 	{
 		//Locations
 		LocationAccess(PF_INT_GUARD_ROOM_CHEST, {[] {return CanUseProjectile || StoneMask;}}),
-		LocationAccess(PF_INT_GUARD_ROOM_ZORA_EGG, {[]{return Hookshot && ZoraMask && TwoBottles;}}),//Require at least two bottles for lenience
 	},
 	{
 		//Exits
 		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
-		Entrance(PIRATE_FORTRESS_BALCONY, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
+		Entrance(PIRATE_FORTRESS_GUARD_EGG_ROOM, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),//Projectile/Stone to get past guards, Fighting for swordswoman
 	});
 
-	//The back doors of the rooms lead here
-	areaTable[PIRATE_FORTRESS_BALCONY] = Area("Pirates Fortress Balcony", "Pirates Fortress Balcony", PIRATE_FORTRESS, {
+	//The egg rooms are past a sword fight. Their back doors lead to ledges that can't be reached from the courtyard.
+	areaTable[PIRATE_FORTRESS_GUARD_EGG_ROOM] = Area("Pirates Fortress Guard Egg Room", "Pirates Fortress Guard Egg Room", PIRATE_FORTRESS, {
+		//Events
+		EventAccess(&Fish, {[]{return AnyBottle && ZoraMask && Hookshot;}}),
+	},
+	{
+		//Locations
+		LocationAccess(PF_INT_GUARD_ROOM_ZORA_EGG, {[]{return Hookshot && ZoraMask && TwoBottles;}}),//Require at least two bottles for lenience
+	},
+	{
+		//Exits
+		Entrance(PIRATE_FORTRESS_GUARD_ROOM, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),
+		Entrance(PIRATE_FORTRESS_GUARD_BALCONY, {[]{return true;}}),
+	});
+
+	areaTable[PIRATE_FORTRESS_GUARD_BALCONY] = Area("Pirates Fortress Guard Balcony", "Pirates Fortress Guard Balcony", PIRATE_FORTRESS, {
 		//Events
 	},
 	{
@@ -3664,6 +3674,58 @@ void AreaTable_Init() {
 	{
 		//Exits
 		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
+		Entrance(PIRATE_FORTRESS_GUARD_EGG_ROOM, {[]{return true;}}),
+	});
+
+	areaTable[PIRATE_FORTRESS_BARREL_EGG_ROOM] = Area("Pirates Fortress Barrel Maze Egg Room", "Pirates Fortress Barrel Maze Egg Room", PIRATE_FORTRESS, {
+		//Events
+	},
+	{
+		//Locations
+		LocationAccess(PF_INT_BARREL_MAZE_ZORA_EGG, {[]{return Hookshot && ZoraMask && TwoBottles;}}),//Require at least two bottles for lenience
+	},
+	{
+		//Exits
+		Entrance(PIRATE_FORTRESS_BARREL_MAZE, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),
+		Entrance(PIRATE_FORTRESS_BARREL_BALCONY, {[]{return true;}}),
+	});
+
+	areaTable[PIRATE_FORTRESS_BARREL_BALCONY] = Area("Pirates Fortress Barrel Maze Balcony", "Pirates Fortress Barrel Maze Balcony", PIRATE_FORTRESS, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
+		Entrance(PIRATE_FORTRESS_BARREL_EGG_ROOM, {[]{return true;}}),
+	});
+
+	areaTable[PIRATE_FORTRESS_LAVA_EGG_ROOM] = Area("Pirates Fortress Lava Egg Room", "Pirates Fortress Lava Egg Room", PIRATE_FORTRESS, {
+		//Events
+	},
+	{
+		//Locations
+		LocationAccess(PF_INT_TANK_CHEST, {[] {return Hookshot && ZoraMask;}}),
+		LocationAccess(PF_INT_LAVA_ROOM_ZORA_EGG, {[]{return Hookshot && ZoraMask && TwoBottles;}}),//Require at least two bottles for lenience
+	},
+	{
+		//Exits
+		Entrance(PIRATE_FORTRESS_LAVA_ROOM, {[]{return (CanUseProjectile || StoneMask) && Fighting;}}),
+		Entrance(PIRATE_FORTRESS_LAVA_BALCONY, {[]{return true;}}),
+	});
+
+	areaTable[PIRATE_FORTRESS_LAVA_BALCONY] = Area("Pirates Fortress Lava Balcony", "Pirates Fortress Lava Balcony", PIRATE_FORTRESS, {
+		//Events
+	},
+	{
+		//Locations
+	},
+	{
+		//Exits
+		Entrance(PIRATE_FORTRESS_INTERIOR, {[]{return true;}}),
+		Entrance(PIRATE_FORTRESS_LAVA_EGG_ROOM, {[]{return true;}}),
 	});
 
 	areaTable[BENEATH_THE_WELL_ENTRANCE] = Area("Beneath The Well Entrance", "Beneath The Well Entrance", BENEATH_THE_WELL, {
@@ -4608,7 +4670,7 @@ void AreaTable_Init() {
 }
 
 namespace Areas {
-	static std::array < const AreaKey, 298> allAreas = {
+	static std::array < const AreaKey, 303> allAreas = {
 		ROOT,
 		ROOT_EXITS,
 		N_CLOCK_TOWN,
@@ -4841,7 +4903,12 @@ namespace Areas {
 		PIRATE_FORTRESS_BARREL_MAZE,
 		PIRATE_FORTRESS_LAVA_ROOM,
 		PIRATE_FORTRESS_GUARD_ROOM,
-		PIRATE_FORTRESS_BALCONY,
+		PIRATE_FORTRESS_GUARD_EGG_ROOM,
+		PIRATE_FORTRESS_GUARD_BALCONY,
+		PIRATE_FORTRESS_BARREL_EGG_ROOM,
+		PIRATE_FORTRESS_BARREL_BALCONY,
+		PIRATE_FORTRESS_LAVA_EGG_ROOM,
+		PIRATE_FORTRESS_LAVA_BALCONY,
 		BENEATH_THE_WELL_ENTRANCE,
 		BENEATH_THE_WELL_LEFT_PATH_ROOM,
 		BENEATH_THE_WELL_LEFT_PATH_HOT_WATER_ROOM,
