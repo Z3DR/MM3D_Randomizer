@@ -576,6 +576,11 @@ namespace Settings {
   extern Option ShuffleFountainEntrances;
   extern Option ShuffleClockTowerEntrance;
   extern Option ShuffleGrottoEntrances;
+  extern Option ShuffleSpecialAreaEntrances;
+  extern Option ShuffleMoonTrialEntrances;
+  extern Option ShufflePirateRoomEntrances;
+  extern Option ShuffleOverworldEntrances;
+  extern Option MixEntrancePools;
   extern std::vector<Option*> entranceSettingsOptions;
 
   //Cosmetics

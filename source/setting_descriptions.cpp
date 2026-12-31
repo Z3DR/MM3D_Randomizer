@@ -113,6 +113,46 @@ string_view shuffleGrottoEntrancesDesc  = "Shuffles the grottos found in holes a
                                           "themselves. The Deku Palace garden\n"           //
                                           "grottos are not included.";                     //
 /*------------------------------                                                           //
+|    SHUFFLE SPECIAL AREAS     |                                                           //
+------------------------------*/                                                           //
+string_view shuffleSpecialAreaEntDesc   = "Shuffles Pirates' Fortress, both spider\n"      //
+                                          "houses, Secret Shrine, Lens of Truth Cave,\n"   //
+                                          "Beneath the Well, Ikana Castle, the Ikana\n"    //
+                                          "graves, Pinnacle Rock, Sharp's Cave, Goron\n"   //
+                                          "Racetrack, and the Deku Butler and Beaver\n"    //
+                                          "races.";                                        //
+/*------------------------------                                                           //
+|     SHUFFLE MOON TRIALS      |                                                           //
+------------------------------*/                                                           //
+string_view moonTrialEntOffDesc         = "The Moon trials are not shuffled.";             //
+string_view moonTrialEntSelfDesc        = "Shuffles the four Moon trials amongst\n"        //
+                                          "themselves. Each child still asks for its\n"    //
+                                          "usual number of masks.";                        //
+string_view moonTrialEntSpclDesc        = "Adds the Moon trials to the special areas.\n"   //
+                                          "A child may send you to one of those areas.";   //
+/*------------------------------                                                           //
+|     SHUFFLE PIRATE ROOMS     |                                                           //
+------------------------------*/                                                           //
+string_view shufflePirateRoomEntDesc    = "Shuffles the five front doors of the rooms\n"   //
+                                          "inside Pirates' Fortress. Their back doors\n"   //
+                                          "still lead to the fortress.";                   //
+/*------------------------------                                                           //
+| SHUFFLE OVERWORLD ENTRANCES  |                                                           //
+------------------------------*/                                                           //
+string_view shuffleOverworldEntDesc     = "Shuffles the borders between outdoor areas,\n"  //
+                                          "including those inside Clock Town. Going back\n"//
+                                          "always returns you to where you came from.";    //
+/*------------------------------                                                           //
+|     MIX ENTRANCE POOLS       |                                                           //
+------------------------------*/                                                           //
+string_view mixEntPoolsOffDesc          = "Shuffles each kind of entrance separately.";    //
+string_view mixEntPoolsIndoorsDesc      = "Mixes the indoor entrances you shuffle. A\n"    //
+                                          "shop door may lead to a dungeon. Bosses stay\n" //
+                                          "separate.";                                     //
+string_view mixEntPoolsAllDesc          = "Mixes every entrance you shuffle. A shop door\n"//
+                                          "may lead outside. Bosses stay separate, as do\n"//
+                                          "shops and fountains set to Themselves.";        //
+/*------------------------------                                                           //
 |      BOMBCHUS IN LOGIC       |                                                           //
 ------------------------------*/                                                           //
 string_view bombchuInLogicDesc          = "**OPTION CURRENTLY WIP**\n"                     //

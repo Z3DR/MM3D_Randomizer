@@ -15,7 +15,8 @@
 
 extern std::vector<rnd::EntranceOverride> entranceOverrides;
 extern std::vector<rnd::GrottoOverride> grottoOverrides;
-extern std::array<rnd::GrottoReturn, GROTTO_RETURNS_COUNT> grottoReturns;
+extern std::array<rnd::GrottoDestination, GROTTOS_COUNT> grottoDestinations;
+extern std::array<rnd::GrottoReturn, GROTTOS_COUNT> grottoReturns;
 extern std::array<u16, BLUE_WARP_OVERRIDES_COUNT> blueWarpOverrides;
 extern rnd::EntranceTracker entranceTracker;
 
@@ -28,7 +29,13 @@ enum class InteriorEntrancesSetting : u8 {
 enum class EntrancePoolSetting : u8 {
     Off,
     Themselves,
-    AllInteriors,
+    OtherPool,
+};
+
+enum class MixEntrancePoolsSetting : u8 {
+    Off,
+    Indoors,
+    Everything,
 };
 
 enum class EntranceType {
@@ -42,6 +49,9 @@ enum class EntranceType {
     ClockTower,
     Grotto,
     Grave,
+    SpecialArea,
+    MoonTrial,
+    PirateRoom,
     Overworld,
     Spawn,
     WarpSong,
@@ -74,6 +84,10 @@ public:
             }
         }
         return false;
+    }
+
+    void SetCondition(ConditionFn condition) {
+        conditions_met = {condition, nullptr};
     }
 
     std::string to_string() const {

@@ -15,6 +15,7 @@
 #include "shops.hpp"
 #include "debug.hpp"
 
+#include <set>
 #include <vector>
 #include <unistd.h>
 #include <list>
@@ -249,6 +250,18 @@ static void GeneratePlaythrough() {
 //To reduce searches, some preprocessing is done in playthrough generation to avoid adding obviously unnecessary items
 static void PareDownPlaythrough() {
     std::vector<LocationKey> toAddBackItem;
+    //Take out advancement items the playthrough doesn't collect, so they can't replace the ones it does
+    std::set<LocationKey> inPlaythrough;
+    for (const auto& sphere : playthroughLocations) {
+        inPlaythrough.insert(sphere.begin(), sphere.end());
+    }
+    for (LocationKey loc : allLocations) {
+        if (inPlaythrough.count(loc) == 0 && Location(loc)->GetPlacedItem().IsAdvancement()) {
+            Location(loc)->SetDelayedItem(Location(loc)->GetPlacedItemKey());
+            Location(loc)->SetPlacedItem(NONE);
+            toAddBackItem.push_back(loc);
+        }
+    }
     //Start at sphere before Majora's and count down
     for (int i = playthroughLocations.size() - 2; i >= 0; i--) {
         //Check each item location in sphere
@@ -963,13 +976,18 @@ int Fill() {
         //advancement item still in the pool.
         noRandomEntrances = true;
         if (ShuffleDungeonEntrances || ShuffleBossEntrances || ShuffleInteriorEntrances || ShuffleShopEntrances || ShuffleFountainEntrances ||
-            ShuffleGrottoEntrances) {
+            ShuffleGrottoEntrances || ShuffleSpecialAreaEntrances || ShuffleMoonTrialEntrances || ShufflePirateRoomEntrances || ShuffleOverworldEntrances) {
             printf("\x1b[7;10HShuffling Entrances...");
-            ShuffleAllEntrances();
-            if (noRandomEntrances) {
-                AreaTable_Init();
+            for (int tries = 0; tries < 10 && noRandomEntrances; tries++) {
+                ShuffleAllEntrances();
+                if (noRandomEntrances) {
+                    AreaTable_Init();
+                }
             }
             printf("\x1b[7;32H%s", noRandomEntrances ? "Failed" : "Done");
+            if (noRandomEntrances) {
+                printf("\x1b[29;0HEntrance Shuffle failed. Entrances will not be\nshuffled");
+            }
         }
 
         //Shop prices have to exist before anything is placed: logic checks them (CanBuy) from the
