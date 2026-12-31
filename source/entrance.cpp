@@ -663,6 +663,9 @@ void ShuffleAllEntrances() {
      {EntranceType::SpecialArea, GORON_VILLAGE_LENS_CAVE,         GORON_VILLAGE,                     0x9430}},
     {{EntranceType::SpecialArea, GREAT_BAY_COAST_FORTRESS,        PIRATE_FORTRESS_EXTERIOR,          0x7000},
      {EntranceType::SpecialArea, PIRATE_FORTRESS_EXTERIOR,        GREAT_BAY_COAST_FORTRESS,          0x6850}},
+    //The underwater gate. The sewers' other door still leads to the fortress.
+    {{EntranceType::SpecialArea, PIRATE_FORTRESS_EXTERIOR,        PIRATE_FORTRESS_MAZE_ROOM,         0x4090},
+     {EntranceType::SpecialArea, PIRATE_FORTRESS_MAZE_ROOM,       PIRATE_FORTRESS_EXTERIOR,          0x7020}},
     {{EntranceType::SpecialArea, GREAT_BAY_COAST,                 OSH_ENTRANCE,                      0x4A00},
      {EntranceType::SpecialArea, OSH_ENTRANCE,                    GREAT_BAY_COAST,                   0x6880}},
     {{EntranceType::SpecialArea, IKANA_CANYON,                    SECRET_SHRINE_ENTRANCE,            0xBA00},
@@ -709,6 +712,13 @@ void ShuffleAllEntrances() {
      {EntranceType::PirateRoom, PIRATE_FORTRESS_BARREL_MAZE,     PIRATE_FORTRESS_INTERIOR,          0x2250}},
     {{EntranceType::PirateRoom, PIRATE_FORTRESS_INTERIOR,        PIRATE_FORTRESS_LAVA_ROOM,         0x4060},
      {EntranceType::PirateRoom, PIRATE_FORTRESS_LAVA_ROOM,       PIRATE_FORTRESS_INTERIOR,          0x2270}},
+    //Back doors of the egg rooms. The ledges they lead to can only be reached through them.
+    {{EntranceType::PirateRoom, PIRATE_FORTRESS_GUARD_EGG_ROOM,  PIRATE_FORTRESS_GUARD_BALCONY,     0x2240},
+     {EntranceType::PirateRoom, PIRATE_FORTRESS_GUARD_BALCONY,   PIRATE_FORTRESS_GUARD_EGG_ROOM,    0x4030}},
+    {{EntranceType::PirateRoom, PIRATE_FORTRESS_BARREL_EGG_ROOM, PIRATE_FORTRESS_BARREL_BALCONY,    0x2260},
+     {EntranceType::PirateRoom, PIRATE_FORTRESS_BARREL_BALCONY,  PIRATE_FORTRESS_BARREL_EGG_ROOM,   0x4050}},
+    {{EntranceType::PirateRoom, PIRATE_FORTRESS_LAVA_EGG_ROOM,   PIRATE_FORTRESS_LAVA_BALCONY,      0x2280},
+     {EntranceType::PirateRoom, PIRATE_FORTRESS_LAVA_BALCONY,    PIRATE_FORTRESS_LAVA_EGG_ROOM,     0x4070}},
 
 
     //Buildings with two doors, each door its own entrance: once shuffled, the building joins two places
@@ -963,7 +973,7 @@ static std::vector<u16> GetEntranceAliases(u16 index) {
     case 0x3C00: return {0x3C10};
     case 0x2600: return {0x2610};
     case 0x8C00: return {0x8C10};
-    case 0x6850: return {0x68C0}; //Thrown out of Pirates' Fortress
+    case 0x6850: return {0x68C0, 0x7040}; //Thrown out of Pirates' Fortress, by guards outside and inside
     case 0x8450: return {0x0C50}; //Thrown out of the potion shop once the swamp is clean
     //The clean swamp and the spring versions of the mountain areas are scenes of their own
     case 0x8400: return {0x0C00};

@@ -115,12 +115,12 @@ string_view shuffleGrottoEntrancesDesc  = "Shuffles the grottos found in holes a
 /*------------------------------                                                           //
 |    SHUFFLE SPECIAL AREAS     |                                                           //
 ------------------------------*/                                                           //
-string_view shuffleSpecialAreaEntDesc   = "Shuffles Pirates' Fortress, both spider\n"      //
-                                          "houses, Secret Shrine, Lens of Truth Cave,\n"   //
-                                          "Beneath the Well, Ikana Castle, the Ikana\n"    //
-                                          "graves, Pinnacle Rock, Sharp's Cave, Goron\n"   //
-                                          "Racetrack, and the Deku Butler and Beaver\n"    //
-                                          "races.";                                        //
+string_view shuffleSpecialAreaEntDesc   = "Shuffles Pirates' Fortress and its sewers,\n"   //
+                                          "both spider houses, Secret Shrine, Lens of\n"   //
+                                          "Truth Cave, Beneath the Well, Ikana Castle,\n"  //
+                                          "the Ikana graves, Pinnacle Rock, Sharp's\n"     //
+                                          "Cave, Goron Racetrack, and the Deku Butler\n"   //
+                                          "and Beaver races.";                             //
 /*------------------------------                                                           //
 |     SHUFFLE MOON TRIALS      |                                                           //
 ------------------------------*/                                                           //
@@ -133,9 +133,9 @@ string_view moonTrialEntSpclDesc        = "Adds the Moon trials to the special a
 /*------------------------------                                                           //
 |     SHUFFLE PIRATE ROOMS     |                                                           //
 ------------------------------*/                                                           //
-string_view shufflePirateRoomEntDesc    = "Shuffles the five front doors of the rooms\n"   //
-                                          "inside Pirates' Fortress. Their back doors\n"   //
-                                          "still lead to the fortress.";                   //
+string_view shufflePirateRoomEntDesc    = "Shuffles the rooms inside Pirates' Fortress:\n" //
+                                          "the five front doors, and the back doors of\n"  //
+                                          "the three Zora egg rooms.";                     //
 /*------------------------------                                                           //
 | SHUFFLE OVERWORLD ENTRANCES  |                                                           //
 ------------------------------*/                                                           //
