@@ -1,18 +1,15 @@
 # Latest Nightly Changes
 
 ## Features
-- Entrance Randomizer
-  - Added the Pirates' Fortress Sewers to the "Special Areas" pool. This is the underwater gate outside the fortress.
-    - The sewers' other door still leads to the fortress.
-    - Entering the sewers without the Zora Mask sends you straight back out.
-  - Added the back doors of the three Zora Egg rooms to "Shuffle Pirate Rooms": the Guard Room, Barrel Maze and Lava Room.
-    - The courtyard ledges outside these doors can now be behind other doors. They are listed as "Balcony" in the spoiler log.
+- N/A
 
 ## Changes:
-- Logic now expects you to get past the guards and win the sword fight before reaching the Zora Eggs and the tank chest in those three rooms.
+- N/A
 
 
 ## Fixes:
-- Being caught by the guards inside Pirates' Fortress, or losing a sword fight there, now takes you to the shuffled fortress exit instead of always to the outside of the fortress.  
+- Fixed where pirates send you when they catch you or beat you in a sword fight inside Pirates' Fortress. They ignored shuffled entrances before.
+  - In a shuffled pirate room, they send you out of the door you came in by.
+  - Anywhere else inside the fortress, they send you out of the shuffled fortress exit.
 
-[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-2fcb52.md)  
+[Previous Nightly](./old-releases/nightlies/2.0.0/changelog-nightly-feed2b.md)  

@@ -27,4 +27,4 @@
 - N/A
 
 [Previous Nightly](./changelog-nightly-3101e3.md)  
-[Next Nightly](../../../changelog-latest-nightly.md)  
+[Next Nightly](./changelog-nightly-feed2b.md)    
